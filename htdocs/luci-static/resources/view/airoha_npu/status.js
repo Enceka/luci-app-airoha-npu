@@ -447,15 +447,19 @@ function processSnapshot(st, ppe, fe) {
 	wifiStations.forEach(function(s) {
 		var mac = (s.mac || '').toLowerCase();
 		nextStaBytes[mac] = { rx: s.rx_bytes || 0, tx: s.tx_bytes || 0, txp: s.tx_packets || 0 };
-		var sd = 0, su = 0, dtp = 0;
+		var sd = 0, su = 0, dtp = 0, dtb = 0;
 		if (dt > 0 && _st.prevStaBytes[mac]) {
 			// On AP: tx_bytes = router->client (downlink, incl. WED HW TX), rx_bytes = client->router (uplink)
-			sd = (deltaU(s.tx_bytes, _st.prevStaBytes[mac].tx) * 8) / (dt * 1e6);
+			dtb = deltaU(s.tx_bytes, _st.prevStaBytes[mac].tx);
+			sd = (dtb * 8) / (dt * 1e6);
 			su = (deltaU(s.rx_bytes, _st.prevStaBytes[mac].rx) * 8) / (dt * 1e6);
 			dtp = deltaU(s.tx_packets, _st.prevStaBytes[mac].txp);
 		}
+		// Separate small return TCP ACK frames (indicating NPU-offloaded upload) from
+		// full-size (~1200-1500B) downlink data frames so downloaders don't steal upload credit.
+		var ackPkt = Math.max(0, dtp - (dtb / 1200));
 		staRates[mac] = {
-			down: sd, up: su, dTxPkt: dtp,
+			down: sd, up: su, dTxPkt: dtp, ackPkt: ackPkt,
 			inactiveMs: typeof s.inactive_ms === 'number' ? s.inactive_ms : -1
 		};
 		staDownSum += sd;
@@ -513,7 +517,7 @@ function processSnapshot(st, ppe, fe) {
 	var wanCur = (fe && fe.wan) || {};
 	var wanPre = (prevFe && prevFe.wan) || null;
 	var wanDownMbps = 0, wanUpMbps = 0;
-	if (dt > 0 && wanPre && wanCur.iface === wanPre.iface) {
+	if (dt > 0 && wanPre && wanCur.iface === wanPre.iface && (wanCur.phys_iface || '') === (wanPre.phys_iface || '')) {
 		wanDownMbps = (deltaU(wanCur.rx_bytes, wanPre.rx_bytes) * 8) / (dt * 1e6);
 		wanUpMbps = (deltaU(wanCur.tx_bytes, wanPre.tx_bytes) * 8) / (dt * 1e6);
 	}
@@ -633,9 +637,9 @@ function processSnapshot(st, ppe, fe) {
 		if (!clientMap[mac]) {
 			clientMap[mac] = {
 				mac: mac, name: '', ip: '', ip6: '', port: '', speed: 0, online: false,
-				band: '', signal: 0, txBitrate: 0, inactiveMs: -1, dTxPkt: 0,
+				band: '', signal: 0, txBitrate: 0, inactiveMs: -1, dTxPkt: 0, ackPkt: 0,
 				downMbps: 0, upMbps: 0, hwMbps: 0, staMbps: 0, staDown: 0, staUp: 0,
-				bndCnt: 0, wanUpBndCnt: 0, flowCnt: 0, totalBytes: 0,
+				bndCnt: 0, wanUpBndCnt: 0, wanDownBndCnt: 0, flowCnt: 0, totalBytes: 0,
 				hasWed: false, hasIbss: false, hasUnb: false
 			};
 		}
@@ -676,15 +680,17 @@ function processSnapshot(st, ppe, fe) {
 			c.staUp += sr.up;
 			c.staMbps += sr.down + sr.up;
 			c.dTxPkt += sr.dTxPkt || 0;
+			c.ackPkt += sr.ackPkt || 0;
 			c.inactiveMs = sr.inactiveMs;
 		}
 		c.totalBytes = Math.max(c.totalBytes, (s.rx_bytes || 0) + (s.tx_bytes || 0));
 	});
 
 	// Attribute PPE flows to ALL involved LAN clients and build exact directed
-	// Wi-Fi -> Wired BND pair map + Wi-Fi -> WAN upload flow counts.
+	// Wi-Fi -> Wired, Intra-BSS Wi-Fi -> Wi-Fi, and WAN BND flow maps.
 	var wifiToWiredPairs = {};
 	var wifiWiredAnyPair = {};
+	var wifiToWifiPairs = {};
 	var flowClientTags = {};
 	entries.forEach(function(e) {
 		var key = e.index + '|' + (e.orig || '');
@@ -692,8 +698,10 @@ function processSnapshot(st, ppe, fe) {
 		var ethObj = formatPpeEth(e, smacMap, neighMap);
 		var origIps = extractEndpointIPs(e.orig);
 		var newIps = extractEndpointIPs(e.new_flow);
-		var srcMac = (origIps[0] && ipToMac[origIps[0]]) || (ethObj.macs[0] && clientMap[ethObj.macs[0]] ? ethObj.macs[0] : null);
-		var dstMac = (origIps[1] && ipToMac[origIps[1]]) || (newIps[1] && ipToMac[newIps[1]]) || (ethObj.macs[1] && clientMap[ethObj.macs[1]] ? ethObj.macs[1] : null);
+		var ethSrcMac = ethObj.macs.length >= 2 ? ethObj.macs[0] : null;
+		var ethDstMac = ethObj.macs.length ? ethObj.macs[ethObj.macs.length - 1] : null;
+		var srcMac = (origIps[0] && ipToMac[origIps[0]]) || (ethSrcMac && clientMap[ethSrcMac] ? ethSrcMac : null);
+		var dstMac = (origIps[1] && ipToMac[origIps[1]]) || (newIps[1] && ipToMac[newIps[1]]) || (ethDstMac && clientMap[ethDstMac] ? ethDstMac : null);
 
 		var matchedMacs = {};
 		for (var i = 0; i < ethObj.macs.length; i++) {
@@ -719,12 +727,21 @@ function processSnapshot(st, ppe, fe) {
 					wifiToWiredPairs[dstMac][srcMac] = (wifiToWiredPairs[dstMac][srcMac] || 0) + 1;
 					if (!wifiWiredAnyPair[dstMac]) wifiWiredAnyPair[dstMac] = {};
 					wifiWiredAnyPair[dstMac][srcMac] = (wifiWiredAnyPair[dstMac][srcMac] || 0) + 1;
+				} else if (dstCli && dstCli.band && srcMac !== dstMac) {
+					if (!wifiToWifiPairs[dstMac]) wifiToWifiPairs[dstMac] = {};
+					wifiToWifiPairs[dstMac][srcMac] = (wifiToWifiPairs[dstMac][srcMac] || 0) + 1;
+					if (ibssCnt > 0 && e.smac_id === 15) {
+						srcCli.hasIbss = true;
+						dstCli.hasIbss = true;
+					}
 				} else if (!dstCli) {
 					srcCli.wanUpBndCnt++;
 				}
 			} else if (srcCli && !srcCli.band && dstCli && dstCli.band) {
 				if (!wifiWiredAnyPair[srcMac]) wifiWiredAnyPair[srcMac] = {};
 				wifiWiredAnyPair[srcMac][dstMac] = (wifiWiredAnyPair[srcMac][dstMac] || 0) + 1;
+			} else if (!srcCli && dstCli && !dstCli.band) {
+				dstCli.wanDownBndCnt++;
 			}
 		}
 
@@ -741,7 +758,6 @@ function processSnapshot(st, ppe, fe) {
 					if (isSrc) c.upMbps += mbps; else c.downMbps += mbps;
 				}
 				c.totalBytes += (Number(e.bytes) || 0);
-				if (e.smac_id === 15 && c.band) c.hasIbss = true;
 			} else {
 				c.hasUnb = true;
 			}
@@ -777,25 +793,25 @@ function processSnapshot(st, ppe, fe) {
 		}
 	});
 
-	// Attribute NPU 98K RX offloaded Wi-Fi upload residuals WITHOUT smearing across idle
-	// stations:
-	//  (A) Local Wi-Fi -> Wired transfers match exact PPE BND pairs (src=Wi-Fi -> dst=Wired)
-	//      first, then live-active Wi-Fi stations weighted by return TCP ACK packets (dTxPkt).
-	//  (B) WAN uploads match Wi-Fi clients with active WAN upload BND flows / live dTxPkt,
-	//      excluding idle stations that only carry stale background BND flows.
+	// Attribute NPU 98K RX offloaded Wi-Fi upload residuals using global byte
+	// conservation across the forwarding plane WITHOUT smearing across idle
+	// stations or falsely dumping WAN/wired-to-wired downloads onto Wi-Fi:
+	//  - Total NPU 98K RX Wi-Fi upload = (all exits) - (all known entries)
+	//  - (A) Local Wi-Fi -> Wired matches exact PPE BND pairs (src=Wi-Fi -> dst=Wired)
+	//  - (B) Wi-Fi -> WAN matches Wi-Fi clients with active WAN upload BND flows
+	//  - (C) Intra-BSS Wi-Fi -> Wi-Fi matches exact Wi-Fi -> Wi-Fi BND pairs
+	//  - Inside each group, excess small return packets (ackPkt, excluding full-size
+	//    download frames) pinpoint the real TCP uploader without stealing from downloaders.
 	function distributeWifiUp(amount, candidates, pairWeights, bndField) {
 		if (amount <= 0.02 || !candidates.length) return;
-		// Filter to genuinely active stations whenever any live activity exists
 		var active = candidates.filter(function(c) {
-			return c.dTxPkt > 2 || c.staDown > 0.01 || c.staUp > 0.01 || (c.inactiveMs >= 0 && c.inactiveMs < 2500);
+			return c.ackPkt > 2 || c.dTxPkt > 2 || c.staDown > 0.01 || c.staUp > 0.01 || (c.inactiveMs >= 0 && c.inactiveMs < 2500);
 		});
 		var pool = active.length ? active : candidates;
-		// When live return-packet deltas (TCP ACKs) exist, weight strictly by dTxPkt
-		// so a single 233 Mbps uploader isn't diluted by idle peers!
-		var ackPool = pool.filter(function(c) { return c.dTxPkt > 5; });
+		var ackPool = pool.filter(function(c) { return c.ackPkt > 5; });
 		if (ackPool.length) {
-			var ackSum = ackPool.reduce(function(s, c) { return s + c.dTxPkt; }, 0);
-			ackPool.forEach(function(c) { c.upMbps += amount * (c.dTxPkt / ackSum); });
+			var ackSum = ackPool.reduce(function(s, c) { return s + c.ackPkt; }, 0);
+			ackPool.forEach(function(c) { c.upMbps += amount * (c.ackPkt / ackSum); });
 			return;
 		}
 		var wSum = pool.reduce(function(s, c) {
@@ -816,48 +832,79 @@ function processSnapshot(st, ppe, fe) {
 		else if (c.downMbps > 0.05) wiredActiveDown.push(c);
 	});
 
-	// (A) Local Wi-Fi -> Wired LAN NPU 98K RX offload residual
-	var nonCpuWiredLocalDown = (brDownMbps > wiredDownSum * 0.85)
+	var ppeTruncated = (Number(ppe && ppe.bound_count) || 0) > 300;
+	// Global flow conservation: NPU 98K RX Wi-Fi upload is the only uncounted ingress.
+	var totalWifiHwUp = (brDownMbps > wiredDownSum * 0.85 && wanTotalMbps < 0.5 && staDownSum < 0.5)
 		? 0
-		: Math.max(0, wiredDownSum - wanDownMbps - brDownMbps * 1.06);
-	if (nonCpuWiredLocalDown > 0.02 && wifiOnlineClients.length > 0) {
+		: Math.max(0, (wiredDownSum + staDownSum + wanUpMbps + brUpMbps) - (wanDownMbps + wiredUpSum + staUpSum + brDownMbps * 1.06));
+	var remWifiHwUp = totalWifiHwUp;
+
+	// (A) Local Wi-Fi -> Wired LAN NPU 98K RX offload residual
+	var wiredLocalCap = (brDownMbps > wiredDownSum * 0.85)
+		? 0
+		: Math.min(remWifiHwUp, Math.max(0, wiredDownSum - brDownMbps * 1.06));
+	if (wiredLocalCap > 0.02 && wifiOnlineClients.length > 0) {
 		var wiredDownTotal = wiredActiveDown.reduce(function(s, c) { return s + c.downMbps; }, 0);
-		var remLocalToAssign = nonCpuWiredLocalDown;
+		var remLocalUnpaired = 0;
 		if (wiredDownTotal > 0) {
 			wiredActiveDown.forEach(function(wc) {
-				var wcShare = nonCpuWiredLocalDown * (wc.downMbps / wiredDownTotal);
+				var wcShare = wiredLocalCap * (wc.downMbps / wiredDownTotal);
 				if (wcShare <= 0.02) return;
 				var pairMap = wifiToWiredPairs[wc.mac] || wifiWiredAnyPair[wc.mac] || null;
 				if (pairMap) {
 					var paired = Object.keys(pairMap).map(function(m) { return clientMap[m]; }).filter(function(x) { return x && x.online && x.band; });
 					if (paired.length) {
 						distributeWifiUp(wcShare, paired, pairMap, null);
-						remLocalToAssign = Math.max(0, remLocalToAssign - wcShare);
+						remWifiHwUp = Math.max(0, remWifiHwUp - wcShare);
+						return;
 					}
 				}
+				// Only consider unpaired fallback when wc is NOT receiving WAN BND flows
+				// (prevents virtual-WAN/PPPoE downloads from leaking onto unrelated Wi-Fi clients)
+				if (wc.wanDownBndCnt === 0) remLocalUnpaired += wcShare;
 			});
+		} else {
+			remLocalUnpaired = wiredLocalCap;
 		}
-		if (remLocalToAssign > 0.02) {
-			var liveWifi = wifiOnlineClients.filter(function(c) {
-				return c.dTxPkt > 2 || c.staDown > 0.01 || c.staUp > 0.01 || (c.inactiveMs >= 0 && c.inactiveMs < 2500);
-			});
-			distributeWifiUp(remLocalToAssign, liveWifi.length ? liveWifi : wifiOnlineClients, null, 'bndCnt');
+		// Fallback for unpaired local residual (e.g. >300 truncated PPE table or just-closed burst):
+		// require genuine small return TCP ACK packets (ackPkt > 20), never pure downloaders.
+		if (remLocalUnpaired > 0.05) {
+			var ackUploaders = wifiOnlineClients.filter(function(c) { return c.ackPkt > 20; });
+			if (ackUploaders.length) {
+				distributeWifiUp(remLocalUnpaired, ackUploaders, null, 'bndCnt');
+				remWifiHwUp = Math.max(0, remWifiHwUp - remLocalUnpaired);
+			}
 		}
 	}
 
 	// (B) Wi-Fi -> WAN upload NPU 98K RX offload residual
-	var sumAllUp = 0;
-	Object.keys(clientMap).forEach(function(mac) {
-		if (clientMap[mac].online) sumAllUp += clientMap[mac].upMbps;
-	});
-	// Exclude local Wi-Fi->Wired upload already credited in (A) when checking WAN upload residual
-	var wanUpAlreadyCounted = Math.max(0, sumAllUp - nonCpuWiredLocalDown);
-	if (wanUpMbps > wanUpAlreadyCounted + 0.02 && wifiOnlineClients.length > 0) {
-		var remWanUp = wanUpMbps - wanUpAlreadyCounted;
+	var wanUpResidual = Math.min(remWifiHwUp, Math.max(0, wanUpMbps - wiredUpSum - staUpSum));
+	if (wanUpResidual > 0.02 && wifiOnlineClients.length > 0) {
 		var wanUpCandidates = wifiOnlineClients.filter(function(c) { return c.wanUpBndCnt > 0; });
-		if (!wanUpCandidates.length) wanUpCandidates = wifiOnlineClients.filter(function(c) { return c.bndCnt > 0; });
-		if (!wanUpCandidates.length) wanUpCandidates = wifiOnlineClients;
-		distributeWifiUp(remWanUp, wanUpCandidates, null, 'wanUpBndCnt');
+		if (!wanUpCandidates.length) wanUpCandidates = wifiOnlineClients.filter(function(c) { return c.ackPkt > 20; });
+		if (!wanUpCandidates.length && ppeTruncated) wanUpCandidates = wifiOnlineClients.filter(function(c) { return c.bndCnt > 0; });
+		if (wanUpCandidates.length) {
+			distributeWifiUp(wanUpResidual, wanUpCandidates, null, 'wanUpBndCnt');
+			remWifiHwUp = Math.max(0, remWifiHwUp - wanUpResidual);
+		}
+	}
+
+	// (C) Intra-BSS Wi-Fi -> Wi-Fi NPU 98K RX offload residual
+	if (ibssCnt > 0 && remWifiHwUp > 0.05 && wifiOnlineClients.length > 1) {
+		var ibssReceivers = wifiOnlineClients.filter(function(c) { return c.staDown > 0.05 && wifiToWifiPairs[c.mac]; });
+		var ibssDownTotal = ibssReceivers.reduce(function(s, c) { return s + c.staDown; }, 0);
+		if (ibssDownTotal > 0) {
+			var ibssCap = Math.min(remWifiHwUp, ibssDownTotal);
+			ibssReceivers.forEach(function(rc) {
+				var share = ibssCap * (rc.staDown / ibssDownTotal);
+				var pMap = wifiToWifiPairs[rc.mac];
+				var senders = Object.keys(pMap).map(function(m) { return clientMap[m]; }).filter(function(x) { return x && x.online && x.band && x.mac !== rc.mac; });
+				if (senders.length && share > 0.02) {
+					distributeWifiUp(share, senders, pMap, null);
+					remWifiHwUp = Math.max(0, remWifiHwUp - share);
+				}
+			});
+		}
 	}
 
 	var isMostlyCpu = totalMbps > 0.5 && offloadPct < 20;
@@ -933,7 +980,7 @@ function processSnapshot(st, ppe, fe) {
 		totalMbps: totalMbps, hwMbps: hwMbps, cpuMbps: cpuMbps, offloadPct: offloadPct,
 		ppeLaneMbps: ppeLaneMbps, npuLaneMbps: npuLaneMbps, localMbps: localMbps,
 		wifiTotalMbps: wifiTotalMbps, wanDownMbps: wanDownMbps, wanUpMbps: wanUpMbps,
-		wanIface: wanCur.iface || '', wanGdm: wanCur.gdm || 0,
+		wanIface: wanCur.iface || '', wanPhysIface: wanCur.phys_iface || '', wanGdm: wanCur.gdm || 0,
 		totalPpsK: totalPpsK, v4Cnt: v4Cnt, v6Cnt: v6Cnt, ibssCnt: ibssCnt,
 		pseUsed: pseUsed, pseFree: pseFree, psePct: psePct, q0: q0, q0Pct: q0Pct,
 		p7: p7, psePorts: psePorts, totalDrops: totalDrops,
@@ -1127,6 +1174,9 @@ function renderTopologySection() {
 	if (_st.topoMode === 'clients') {
 		var localMbps = M.localMbps || 0;
 		var wanTot = M.wanDownMbps + M.wanUpMbps;
+		var wanTag = M.wanIface
+			? ((M.wanPhysIface && M.wanPhysIface !== M.wanIface) ? (M.wanIface + ' (' + M.wanPhysIface + ')') : M.wanIface)
+			: ('GDM' + (M.wanGdm || 2));
 
 		// Desktop 3-column Client Flow Stage
 		var svg = makeSvgEl('svg', { 'class': 'anpu-topo-svg' });
@@ -1137,7 +1187,7 @@ function renderTopologySection() {
 				E('div', { 'class': 'anpu-node', 'data-cf': 'wan' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;font-size:12px' }, [
 						E('strong', {}, _('WAN / Upstream')),
-						E('span', { 'class': 'anpu-mono anpu-muted' }, M.wanIface || ('GDM' + (M.wanGdm || 2)))
+						E('span', { 'class': 'anpu-mono anpu-muted' }, wanTag)
 					]),
 					E('div', { 'class': 'anpu-mono', 'style': 'font-size:15px;font-weight:700;margin-top:4px;color:' + cHw }, '\u2193 ' + fmtRate(M.wanDownMbps)),
 					E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11.5px' }, '\u2191 ' + fmtRate(M.wanUpMbps))
