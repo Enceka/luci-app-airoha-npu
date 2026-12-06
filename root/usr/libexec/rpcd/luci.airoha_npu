@@ -611,14 +611,15 @@ EOF
 			n++
 			sum_tp += tp; sum_tr += tr; sum_rb += rb; sum_tb += tb
 			if (st != "") st = st ","
-			st = st sprintf("{\"mac\":\"%s\",\"band\":\"%s\",\"iface\":\"%s\",\"signal\":%d,\"tx_bitrate\":%d,\"rx_bytes\":%.0f,\"tx_bytes\":%.0f,\"tx_packets\":%.0f,\"tx_retries\":%.0f}",
-				mac, band, ifn, sig+0, br+0, rb, tb, tp, tr)
+			st = st sprintf("{\"mac\":\"%s\",\"band\":\"%s\",\"iface\":\"%s\",\"signal\":%d,\"tx_bitrate\":%d,\"inactive_ms\":%d,\"rx_bytes\":%.0f,\"tx_bytes\":%.0f,\"tx_packets\":%.0f,\"tx_retries\":%.0f}",
+				mac, band, ifn, sig+0, br+0, inact+0, rb, tb, tp, tr)
 		}
 		/^Station / {
 			flush_sta()
-			mac = tolower($2); sig = 0; br = 0; rb = 0; tb = 0; tp = 0; tr = 0
+			mac = tolower($2); sig = 0; br = 0; inact = -1; rb = 0; tb = 0; tp = 0; tr = 0
 			next
 		}
+		/inactive time:/ { inact = $3 + 0; next }
 		/rx bytes:/ { rb = $3 + 0; next }
 		/tx bytes:/ { tb = $3 + 0; next }
 		/tx packets:/ { tp = $3 + 0; next }
