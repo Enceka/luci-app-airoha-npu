@@ -344,8 +344,12 @@ function pushHist(arr, v) {
 /* ── Real-Time Delta Engine (computes rates, offload %, softirq %, per-client traffic) ── */
 function processSnapshot(st, ppe, fe) {
 	var now = Date.now();
-	var dt = _st.lastTs > 0 ? Math.max(0.5, (now - _st.lastTs) / 1000) : 0;
 	var prevFe = _st.prevFe;
+	var curTsMs = Number(fe && fe.ts_ms) || 0;
+	var prevTsMs = Number(prevFe && prevFe.ts_ms) || 0;
+	var dt = (curTsMs > 0 && prevTsMs > 0 && curTsMs > prevTsMs)
+		? Math.max(0.5, (curTsMs - prevTsMs) / 1000)
+		: (_st.lastTs > 0 ? Math.max(0.5, (now - _st.lastTs) / 1000) : 0);
 	var smacMap = st.smac_map || {};
 	var neighMap = buildNeighMap(ppe.v6_neigh);
 	var entries = Array.isArray(ppe.entries) ? ppe.entries : [];
@@ -373,7 +377,26 @@ function processSnapshot(st, ppe, fe) {
 	});
 	if (st.intra_bss && st.intra_bss.installed > 0) ibssCnt = st.intra_bss.installed;
 
-	// 2. Per-GDM, per-LAN-port & WAN live Mbps + pps
+	// 2. Per-station Wi-Fi deltas (immune to aggregate drop when a station disconnects),
+	//    per-GDM, per-LAN-port, WAN, and br-lan CPU bridge live Mbps + pps
+	var wifiStations = Array.isArray(fe && fe.wifi_stations) ? fe.wifi_stations : [];
+	var nextStaBytes = {};
+	var staRates = {};
+	var staDownSum = 0, staUpSum = 0;
+	wifiStations.forEach(function(s) {
+		var mac = (s.mac || '').toLowerCase();
+		nextStaBytes[mac] = { rx: s.rx_bytes || 0, tx: s.tx_bytes || 0 };
+		var sd = 0, su = 0;
+		if (dt > 0 && _st.prevStaBytes[mac]) {
+			// On AP: tx_bytes = router->client (downlink, incl. WED HW TX), rx_bytes = client->router (uplink)
+			sd = (deltaU(s.tx_bytes, _st.prevStaBytes[mac].tx) * 8) / (dt * 1e6);
+			su = (deltaU(s.rx_bytes, _st.prevStaBytes[mac].rx) * 8) / (dt * 1e6);
+		}
+		staRates[mac] = { down: sd, up: su };
+		staDownSum += sd;
+		staUpSum += su;
+	});
+
 	var gdmRates = {};
 	var totalPpsK = 0;
 	var wifiBandsCur = Array.isArray(fe && fe.wifi_bands) ? fe.wifi_bands : [];
@@ -390,8 +413,13 @@ function processSnapshot(st, ppe, fe) {
 		var txPkt = cur.tx || 0, rxPkt = cur.rx || 0;
 		if (id === 3 && txPkt === 0 && wifiTxPktCur > 0) txPkt = wifiTxPktCur;
 		if (dt > 0 && pre) {
-			txM = (deltaU(cur.tx_bytes, pre.tx_bytes) * 8) / (dt * 1e6);
-			rxM = (deltaU(cur.rx_bytes, pre.rx_bytes) * 8) / (dt * 1e6);
+			if (id === 3 && wifiStations.length > 0) {
+				txM = staDownSum;
+				rxM = staUpSum;
+			} else {
+				txM = (deltaU(cur.tx_bytes, pre.tx_bytes) * 8) / (dt * 1e6);
+				rxM = (deltaU(cur.rx_bytes, pre.rx_bytes) * 8) / (dt * 1e6);
+			}
 			var dTxP = (id === 3 && (cur.tx || 0) === 0 && wifiTxPktCur > 0)
 				? deltaU(wifiTxPktCur, wifiTxPktPre)
 				: deltaU(cur.tx, pre.tx);
@@ -402,6 +430,7 @@ function processSnapshot(st, ppe, fe) {
 	});
 
 	var lanPortRates = {};
+	var wiredDownSum = 0, wiredUpSum = 0;
 	var lpCur = (fe && fe.lan_ports) || {}, lpPre = (prevFe && prevFe.lan_ports) || {};
 	Object.keys(lpCur).forEach(function(p) {
 		var cur = lpCur[p] || {}, pre = lpPre[p] || null;
@@ -411,6 +440,8 @@ function processSnapshot(st, ppe, fe) {
 			downM = (deltaU(cur.tx_bytes, pre.tx_bytes) * 8) / (dt * 1e6);
 			upM = (deltaU(cur.rx_bytes, pre.rx_bytes) * 8) / (dt * 1e6);
 		}
+		wiredDownSum += downM;
+		wiredUpSum += upM;
 		lanPortRates[p] = { downMbps: downM, upMbps: upM, totalBytes: (cur.rx_bytes || 0) + (cur.tx_bytes || 0) };
 	});
 
@@ -422,7 +453,17 @@ function processSnapshot(st, ppe, fe) {
 		wanUpMbps = (deltaU(wanCur.tx_bytes, wanPre.tx_bytes) * 8) / (dt * 1e6);
 	}
 
-	// 3. CDM live offload % and HW vs CPU throughput split
+	// br-lan carries 100% of Linux CPU-routed and router-terminated LAN traffic,
+	// whereas PPE/WED/NPU hardware offload bypasses br-lan completely.
+	var brCur = (fe && fe.br_lan) || null, brPre = (prevFe && prevFe.br_lan) || null;
+	var brDownMbps = 0, brUpMbps = 0;
+	if (dt > 0 && brCur && brPre) {
+		brDownMbps = (deltaU(brCur.tx_bytes, brPre.tx_bytes) * 8) / (dt * 1e6);
+		brUpMbps = (deltaU(brCur.rx_bytes, brPre.rx_bytes) * 8) / (dt * 1e6);
+	}
+	var brCpuMbps = brDownMbps + brUpMbps;
+
+	// 3. CDM live offload % and exact flow-conserving Total / HW / CPU throughput split
 	var cdm1C = (fe && fe.cdm1) || {}, cdm2C = (fe && fe.cdm2) || {};
 	var cdm1P = (prevFe && prevFe.cdm1) || null, cdm2P = (prevFe && prevFe.cdm2) || null;
 	var dCpuPkt = 0, dHwfPkt = 0;
@@ -436,13 +477,26 @@ function processSnapshot(st, ppe, fe) {
 		? (dHwfPkt / (dCpuPkt + dHwfPkt)) * 100
 		: ((cdmCumCpu + cdmCumHwf) > 0 ? (cdmCumHwf / (cdmCumCpu + cdmCumHwf)) * 100 : 100);
 
-	var wifiTotalMbps = gdmRates[3].txMbps + gdmRates[3].rxMbps;
 	var wanTotalMbps = wanDownMbps + wanUpMbps;
-	var gdmSumMbps = (gdmRates[1].txMbps + gdmRates[1].rxMbps + gdmRates[2].txMbps + gdmRates[2].rxMbps + gdmRates[3].txMbps + gdmRates[3].rxMbps + gdmRates[4].txMbps + gdmRates[4].rxMbps) / 2;
-	var totalMbps = Math.max(wanTotalMbps, ppeHwMbps, wifiTotalMbps, gdmSumMbps);
-	var hwMbps = Math.min(totalMbps, Math.max(ppeHwMbps, totalMbps * (cdmLivePct / 100)));
-	var cpuMbps = Math.max(0, totalMbps - hwMbps);
-	var offloadPct = totalMbps > 0.01 ? (hwMbps / totalMbps) * 100 : cdmLivePct;
+	var lanDownSum = wiredDownSum + staDownSum;
+	var lanUpSum = wiredUpSum + staUpSum;
+	var localDownMbps = Math.max(0, lanDownSum - wanDownMbps);
+	var localUpMbps = Math.max(0, lanUpSum - wanUpMbps);
+	var localMbps = Math.max(localDownMbps, localUpMbps);
+	var totalMbps = Math.max(wanTotalMbps + localMbps, ppeHwMbps, brCpuMbps);
+
+	var cpuMbps, hwMbps, offloadPct;
+	if (brCur && brPre) {
+		// Account for ~4.5% L2/DSA/GSO framing overhead when br-lan carries virtually all traffic
+		var effectiveBrCpu = (brCpuMbps > totalMbps * 0.88 && wanTotalMbps < totalMbps * 0.15) ? totalMbps : brCpuMbps;
+		cpuMbps = Math.min(totalMbps, effectiveBrCpu);
+		hwMbps = Math.max(0, totalMbps - cpuMbps);
+		offloadPct = totalMbps > 0.05 ? (hwMbps / totalMbps) * 100 : cdmLivePct;
+	} else {
+		hwMbps = Math.min(totalMbps, Math.max(ppeHwMbps, totalMbps * (cdmLivePct / 100)));
+		cpuMbps = Math.max(0, totalMbps - hwMbps);
+		offloadPct = totalMbps > 0.05 ? (hwMbps / totalMbps) * 100 : cdmLivePct;
+	}
 
 	// 4. CPU softirq % from /proc/stat delta
 	var cpuStat = (fe && fe.cpu_stat) || null;
@@ -487,7 +541,6 @@ function processSnapshot(st, ppe, fe) {
 
 	// 7. Per-client real-time aggregation (dhcp/fdb/neigh + wifi stations + LAN port MIB + PPE BND flows)
 	var clientsMeta = (ppe && ppe.clients_meta) || {};
-	var wifiStations = Array.isArray(fe && fe.wifi_stations) ? fe.wifi_stations : [];
 	var routerMacs = {};
 	Object.keys(smacMap).forEach(function(k) {
 		if (smacMap[k] && smacMap[k].mac) routerMacs[smacMap[k].mac.toLowerCase()] = true;
@@ -500,7 +553,7 @@ function processSnapshot(st, ppe, fe) {
 		if (!mac || routerMacs[mac]) return null;
 		if (!clientMap[mac]) {
 			clientMap[mac] = {
-				mac: mac, name: '', ip: '', port: '', speed: 0, online: false,
+				mac: mac, name: '', ip: '', ip6: '', port: '', speed: 0, online: false,
 				band: '', signal: 0, txBitrate: 0,
 				downMbps: 0, upMbps: 0, hwMbps: 0, staMbps: 0,
 				bndCnt: 0, flowCnt: 0, totalBytes: 0,
@@ -516,6 +569,7 @@ function processSnapshot(st, ppe, fe) {
 		if (!c) return;
 		if (m.name) c.name = m.name;
 		if (m.ip) { c.ip = m.ip; ipToMac[m.ip] = mac; }
+		if (m.ip6) { c.ip6 = m.ip6; var f6 = expandIPv6(m.ip6); if (f6) ipToMac[f6] = mac; }
 		if (m.port) c.port = m.port;
 		if (m.speed) c.speed = m.speed;
 		if (m.online) c.online = true;
@@ -525,7 +579,6 @@ function processSnapshot(st, ppe, fe) {
 		if (mac && !routerMacs[mac] && clientMap[mac]) ipToMac[v6] = mac;
 	});
 
-	var nextStaBytes = {};
 	wifiStations.forEach(function(s) {
 		var mac = (s.mac || '').toLowerCase();
 		var c = ensureClient(mac);
@@ -536,14 +589,11 @@ function processSnapshot(st, ppe, fe) {
 		c.signal = s.signal || 0;
 		c.txBitrate = s.tx_bitrate || 0;
 		c.hasWed = !!(fe && fe.wed_active);
-		nextStaBytes[mac] = { rx: s.rx_bytes || 0, tx: s.tx_bytes || 0 };
-		if (dt > 0 && _st.prevStaBytes[mac]) {
-			// On AP, tx_bytes = router->client (downlink), rx_bytes = client->router (uplink)
-			var staDown = (deltaU(s.tx_bytes, _st.prevStaBytes[mac].tx) * 8) / (dt * 1e6);
-			var staUp = (deltaU(s.rx_bytes, _st.prevStaBytes[mac].rx) * 8) / (dt * 1e6);
-			c.downMbps += staDown;
-			c.upMbps += staUp;
-			c.staMbps += staDown + staUp;
+		var sr = staRates[mac];
+		if (sr) {
+			c.downMbps += sr.down;
+			c.upMbps += sr.up;
+			c.staMbps += sr.down + sr.up;
 		}
 		c.totalBytes = Math.max(c.totalBytes, (s.rx_bytes || 0) + (s.tx_bytes || 0));
 	});
@@ -611,26 +661,36 @@ function processSnapshot(st, ppe, fe) {
 		}
 	});
 
-	// Attribute NPU 98K RX offloaded Wi-Fi upload residual (bypasses station dump rx_bytes)
-	var sumAllUp = 0, wifiBndClients = [];
+	// Attribute NPU 98K RX offloaded Wi-Fi upload residual (bypasses station dump rx_bytes),
+	// covering both WAN uploads and local Wi-Fi -> wired LAN hardware-offloaded transfers.
+	var sumAllUp = 0, wifiBndClients = [], wifiOnlineClients = [];
 	Object.keys(clientMap).forEach(function(mac) {
 		var c = clientMap[mac];
 		if (!c.online) return;
 		sumAllUp += c.upMbps;
-		if (c.band && c.bndCnt > 0) wifiBndClients.push(c);
+		if (c.band) {
+			wifiOnlineClients.push(c);
+			if (c.bndCnt > 0) wifiBndClients.push(c);
+		}
 	});
-	if (wanUpMbps > sumAllUp + 0.02 && wifiBndClients.length > 0) {
-		var remWifiUp = wanUpMbps - sumAllUp;
-		var wbSum = wifiBndClients.reduce(function(s, c) { return s + c.bndCnt; }, 0);
-		wifiBndClients.forEach(function(c) {
-			c.upMbps += remWifiUp * (c.bndCnt / wbSum);
+	var nonCpuWiredLocalDown = (brDownMbps > wiredDownSum * 0.85)
+		? 0
+		: Math.max(0, wiredDownSum - wanDownMbps - brDownMbps * 1.06);
+	var expectedTotalUp = wanUpMbps + nonCpuWiredLocalDown;
+	var wifiUpTargets = wifiBndClients.length > 0 ? wifiBndClients : wifiOnlineClients;
+	if (expectedTotalUp > sumAllUp + 0.02 && wifiUpTargets.length > 0) {
+		var remWifiUp = expectedTotalUp - sumAllUp;
+		var wbSum = wifiUpTargets.reduce(function(s, c) { return s + Math.max(1, c.bndCnt); }, 0);
+		wifiUpTargets.forEach(function(c) {
+			c.upMbps += remWifiUp * (Math.max(1, c.bndCnt) / wbSum);
 		});
 	}
 
+	var isMostlyCpu = totalMbps > 0.5 && offloadPct < 20;
 	var clients = Object.keys(clientMap).map(function(mac) {
 		var c = clientMap[mac];
 		var totalRate = Math.max(c.downMbps + c.upMbps, c.hwMbps);
-		var displayName = c.name || c.ip || mac;
+		var displayName = c.name || c.ip || c.ip6 || mac;
 		var access = c.band
 			? (c.band + ' Wi-Fi')
 			: (c.port ? ((c.speed >= 2500 ? '2.5G ' : c.speed >= 1000 ? '1G ' : '') + c.port) : _('LAN'));
@@ -639,12 +699,13 @@ function processSnapshot(st, ppe, fe) {
 			: (c.speed > 0 ? (c.speed + 'M') : _('Wired'));
 		var pathTone = 'off', pathLabel = _('Idle');
 		if (totalRate > 0.05 || c.bndCnt > 0) {
-			if (c.hasIbss) { pathTone = 'wifi'; pathLabel = _('Intra-BSS Offload'); }
+			if (isMostlyCpu && totalRate > 0.2) { pathTone = 'warn'; pathLabel = _('CPU Path'); }
+			else if (c.hasIbss) { pathTone = 'wifi'; pathLabel = _('Intra-BSS Offload'); }
 			else if (c.band && (c.hasWed || c.bndCnt > 0)) { pathTone = 'wifi'; pathLabel = 'WED + NPU'; }
-			else if (c.bndCnt > 0) { pathTone = 'ok'; pathLabel = _('PPE Hardware'); }
+			else if (c.bndCnt > 0 || (!c.band && totalRate > 0.05 && hwMbps >= cpuMbps)) { pathTone = 'ok'; pathLabel = _('PPE Hardware'); }
 			else if (totalRate > 0.2) { pathTone = 'warn'; pathLabel = _('CPU Path'); }
 		}
-		var offloadRatio = c.bndCnt > 0 ? Math.max(offloadPct, 95) : 0;
+		var offloadRatio = (pathTone === 'ok' || pathTone === 'wifi') ? Math.max(offloadPct, 95) : 0;
 		return Object.assign(c, {
 			displayName: displayName, access: access, phy: phy,
 			totalRate: totalRate, pathTone: pathTone, pathLabel: pathLabel,
@@ -659,13 +720,24 @@ function processSnapshot(st, ppe, fe) {
 		return b.totalBytes - a.totalBytes;
 	});
 
-	// Per-lane rates for non-overlapping Client Flow Topology
-	var ppeLaneMbps = 0, npuLaneMbps = 0;
+	// Per-lane rates for Client Flow Topology (strictly bounded by hwMbps <= totalMbps)
+	var ppeLaneRaw = 0, npuLaneRaw = 0;
 	clients.forEach(function(c) {
-		if (c.pathTone === 'wifi') npuLaneMbps += c.totalRate;
-		else if (c.pathTone === 'ok') ppeLaneMbps += c.totalRate;
+		if (c.pathTone === 'wifi') npuLaneRaw += c.totalRate;
+		else if (c.pathTone === 'ok') ppeLaneRaw += c.totalRate;
 	});
+	var ppeLaneMbps = Math.min(hwMbps, ppeLaneRaw);
+	var npuLaneMbps = Math.min(hwMbps, npuLaneRaw);
+	if (localMbps < Math.max(1.0, wanTotalMbps * 0.05) && (ppeLaneMbps + npuLaneMbps) > hwMbps && hwMbps > 0) {
+		var laneScale = hwMbps / (ppeLaneMbps + npuLaneMbps);
+		ppeLaneMbps *= laneScale;
+		npuLaneMbps *= laneScale;
+	}
 	if (ppeLaneMbps === 0 && npuLaneMbps === 0 && hwMbps > 0.05) ppeLaneMbps = hwMbps;
+	var wifiTotalMbps = Math.max(staDownSum + staUpSum, npuLaneMbps);
+	if (gdmRates[3] && wifiTotalMbps > (gdmRates[3].txMbps + gdmRates[3].rxMbps)) {
+		gdmRates[3].rxMbps = Math.max(gdmRates[3].rxMbps, wifiTotalMbps - gdmRates[3].txMbps);
+	}
 
 	// 8. Push rolling history
 	var ppsRatio = totalMbps > 0.01 ? (hwMbps / totalMbps) : (cdmLivePct / 100);
@@ -685,7 +757,7 @@ function processSnapshot(st, ppe, fe) {
 
 	var metrics = {
 		totalMbps: totalMbps, hwMbps: hwMbps, cpuMbps: cpuMbps, offloadPct: offloadPct,
-		ppeLaneMbps: ppeLaneMbps, npuLaneMbps: npuLaneMbps,
+		ppeLaneMbps: ppeLaneMbps, npuLaneMbps: npuLaneMbps, localMbps: localMbps,
 		wifiTotalMbps: wifiTotalMbps, wanDownMbps: wanDownMbps, wanUpMbps: wanUpMbps,
 		wanIface: wanCur.iface || '', wanGdm: wanCur.gdm || 0,
 		totalPpsK: totalPpsK, v4Cnt: v4Cnt, v6Cnt: v6Cnt, ibssCnt: ibssCnt,
@@ -879,7 +951,8 @@ function renderTopologySection() {
 	var toneColor = function(t) { return t === 'ok' ? cHw : t === 'wifi' ? cWifi : t === 'warn' ? cWarn : 'var(--border-color-medium,#cbd5e1)'; };
 
 	if (_st.topoMode === 'clients') {
-		var localMbps = Math.max(0, M.totalMbps - (M.wanDownMbps + M.wanUpMbps));
+		var localMbps = M.localMbps || 0;
+		var wanTot = M.wanDownMbps + M.wanUpMbps;
 
 		// Desktop 3-column Client Flow Stage
 		var svg = makeSvgEl('svg', { 'class': 'anpu-topo-svg' });
@@ -973,11 +1046,11 @@ function renderTopologySection() {
 			E('div', { 'style': 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px' }, [
 				E('div', { 'class': 'anpu-node', 'style': 'border-top:2.5px solid ' + cHw }, [
 					E('div', { 'style': 'font-size:11px;font-weight:700' }, 'PPE'),
-					E('div', { 'class': 'anpu-mono', 'style': 'font-size:11.5px;color:' + cHw }, fmtRate(M.hwMbps))
+					E('div', { 'class': 'anpu-mono', 'style': 'font-size:11.5px;color:' + cHw }, fmtRate(M.ppeLaneMbps))
 				]),
 				E('div', { 'class': 'anpu-node', 'style': 'border-top:2.5px solid ' + cWifi }, [
 					E('div', { 'style': 'font-size:11px;font-weight:700' }, 'WED/NPU'),
-					E('div', { 'class': 'anpu-mono', 'style': 'font-size:11.5px;color:' + cWifi }, fmtRate(M.wifiTotalMbps))
+					E('div', { 'class': 'anpu-mono', 'style': 'font-size:11.5px;color:' + cWifi }, fmtRate(M.npuLaneMbps))
 				]),
 				E('div', { 'class': 'anpu-node', 'style': 'border-top:2.5px solid ' + cWarn }, [
 					E('div', { 'style': 'font-size:11px;font-weight:700' }, 'CPU'),
@@ -1039,12 +1112,13 @@ function renderTopologySection() {
 					drawSvgCurve(svg, rPpe.r, rPpe.cy, rC.l, rC.cy, c.totalRate, cHw, hl);
 				}
 			});
-			drawSvgCurve(svg, rWan.r, rWan.cy - 6, rPpe.l, rPpe.cy, M.ppeLaneMbps, cHw, !focus || ppeMacs.indexOf(focus) !== -1);
-			drawSvgCurve(svg, rWan.r, rWan.cy + 4, rNpu.l, rNpu.cy - 6, M.npuLaneMbps, cWifi, !focus || npuMacs.indexOf(focus) !== -1);
-			drawSvgCurve(svg, rWan.r, rWan.cy + 10, rCpu.l, rCpu.cy, M.cpuMbps, cWarn, !focus || cpuMacs.indexOf(focus) !== -1);
+			drawSvgCurve(svg, rWan.r, rWan.cy - 6, rPpe.l, rPpe.cy, Math.min(wanTot, M.ppeLaneMbps), cHw, !focus || ppeMacs.indexOf(focus) !== -1);
+			drawSvgCurve(svg, rWan.r, rWan.cy + 4, rNpu.l, rNpu.cy - 6, Math.min(wanTot, M.npuLaneMbps), cWifi, !focus || npuMacs.indexOf(focus) !== -1);
+			drawSvgCurve(svg, rWan.r, rWan.cy + 10, rCpu.l, rCpu.cy - 4, Math.min(wanTot, M.cpuMbps), cWarn, !focus || cpuMacs.indexOf(focus) !== -1);
 			if (rLoc) {
-				drawSvgCurve(svg, rLoc.r, rLoc.cy - 4, rPpe.l, rPpe.cy + 10, localMbps > 0.1 ? localMbps * 0.5 : 0, cHw, !focus || ppeMacs.indexOf(focus) !== -1);
-				drawSvgCurve(svg, rLoc.r, rLoc.cy + 4, rNpu.l, rNpu.cy + 6, M.ibssCnt > 0 ? Math.max(0.5, localMbps) : 0, cWifi, !focus || npuMacs.indexOf(focus) !== -1);
+				drawSvgCurve(svg, rLoc.r, rLoc.cy - 6, rPpe.l, rPpe.cy + 10, Math.min(localMbps, M.ppeLaneMbps), cHw, !focus || ppeMacs.indexOf(focus) !== -1);
+				drawSvgCurve(svg, rLoc.r, rLoc.cy, rNpu.l, rNpu.cy + 6, M.ibssCnt > 0 ? Math.max(0.5, localMbps) : Math.min(localMbps, M.npuLaneMbps), cWifi, !focus || npuMacs.indexOf(focus) !== -1);
+				drawSvgCurve(svg, rLoc.r, rLoc.cy + 6, rCpu.l, rCpu.cy + 6, Math.min(localMbps, M.cpuMbps), cWarn, !focus || cpuMacs.indexOf(focus) !== -1);
 			}
 		});
 
@@ -1272,7 +1346,7 @@ function renderBottomSection() {
 	// 1. Per-Client List
 	var fClients = clients.filter(function(c) {
 		if (!q) return true;
-		return [c.displayName, c.ip, c.mac, c.access, c.pathLabel].join(' ').toLowerCase().indexOf(q) !== -1;
+		return [c.displayName, c.ip, c.ip6, c.mac, c.access, c.pathLabel].join(' ').toLowerCase().indexOf(q) !== -1;
 	});
 	var maxCliRate = Math.max(0.1, fClients.reduce(function(m, c) { return Math.max(m, c.totalRate); }, 0));
 
