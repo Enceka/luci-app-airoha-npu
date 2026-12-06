@@ -690,3 +690,16 @@ msgstr "Haga clic en cualquier cliente para resaltar su ruta de reenvío entre P
 #, javascript-format
 msgid "%d active"
 msgstr "%d activos"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Resetting..."
+msgstr "Restableciendo..."
+
+msgid "Restore stock governor, frequency limits, and exit overclock"
+msgstr "Restaurar el gobernador y límites predeterminados y salir del overclock"
+
+#, javascript-format
+msgid "CPU restored to defaults (%s, %s–%s)"
+msgstr "CPU restablecida a valores predeterminados (%s, %s–%s)"

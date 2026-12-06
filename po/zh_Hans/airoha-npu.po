@@ -601,3 +601,16 @@ msgstr "点击任意终端可单独高亮其经由 PPE 或 CPU 的完整转发�
 #, javascript-format
 msgid "%d active"
 msgstr "%d 活动"
+
+msgid "Reset"
+msgstr "恢复默认"
+
+msgid "Resetting..."
+msgstr "正在恢复..."
+
+msgid "Restore stock governor, frequency limits, and exit overclock"
+msgstr "恢复默认调频策略与频率上下限，并退出超频状态"
+
+#, javascript-format
+msgid "CPU restored to defaults (%s, %s–%s)"
+msgstr "CPU 已恢复默认设置（%s，%s–%s）"

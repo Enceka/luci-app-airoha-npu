@@ -352,3 +352,16 @@ msgstr ""
 #, javascript-format
 msgid "%d active"
 msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Resetting..."
+msgstr ""
+
+msgid "Restore stock governor, frequency limits, and exit overclock"
+msgstr ""
+
+#, javascript-format
+msgid "CPU restored to defaults (%s, %s–%s)"
+msgstr ""
