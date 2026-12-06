@@ -37,3 +37,9 @@ jobs:
             python3 -m json.tool "$f" >/dev/null || { echo "JSON 错误: $f"; fail=1; }
           done < <(find . -type f -name '*.json' -not -path './.git/*' -print0)
           exit "$fail"
+
+      - name: Shell syntax
+        run: |
+          sh -n root/usr/libexec/rpcd/luci.airoha_npu
+          sh -n root/etc/init.d/airoha-npu
+          sh -n root/etc/uci-defaults/90-airoha-npu
