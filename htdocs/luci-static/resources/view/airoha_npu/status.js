@@ -981,6 +981,7 @@ function processSnapshot(st, ppe, fe) {
 	_st.prevBandStats = nextBandStats;
 
 	var hasWifi = !!(
+		(fe && fe.has_wifi) || (st && st.has_wifi) ||
 		(fe && fe.wed_active) || (st && st.wed_active) || (st && st.npu_mt7916_rx) ||
 		wifiBands.length > 0 || wifiStations.length > 0
 	);
@@ -2050,7 +2051,7 @@ function updateAllDom() {
 		var gdm3En = Array.isArray(fe.gdm_meta) && fe.gdm_meta.some(function(m) { return m.id === 3 && m.enabled; });
 		M.psePorts.filter(function(p) {
 			if (p.port === 7) return false;
-			if (p.port === 3) return !!(fe.wed_active || st.wed_active || gdm3En || p.iq > 0 || p.oq > 0);
+			if (p.port === 3) return !!(hasWifi && (fe.wed_active || st.wed_active)) || gdm3En;
 			return true;
 		}).forEach(function(p) {
 			var nm = (p.port === 3 && (fe.wed_active || st.wed_active) && !gdm3En) ? 'WED' : (PSE_PORT_MAP[p.port] || '');
