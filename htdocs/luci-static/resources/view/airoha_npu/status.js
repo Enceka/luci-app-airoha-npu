@@ -19,29 +19,82 @@ var callSetOverclock = rpc.declare({ object: 'luci.airoha_npu', method: 'setOver
  * Bootstrap, and Material themes.
  */
 var viewCSS = '\
-.anpu-root{display:flex;flex-direction:column;gap:14px;min-width:0;box-sizing:border-box}\
+.anpu-root{\
+  --anpu-bg:var(--surface-color,var(--background-color-high,#fff));\
+  --anpu-bg-sub:var(--surface-inset,var(--surface-muted,var(--background-color-medium,#f8fafc)));\
+  --anpu-bg-hdr:var(--surface-muted,var(--background-color-medium,#f8fafc));\
+  --anpu-bg-track:var(--surface-contrast,var(--surface-active,var(--background-color-medium,#e2e8f0)));\
+  --anpu-bg-inp:var(--input-bg,var(--surface-color,var(--background-color-high,#fff)));\
+  --anpu-bd:var(--border-color,var(--border-color-medium,#cbd5e1));\
+  --anpu-bd-low:var(--border-muted,var(--border-subtle,var(--border-color-low,#e2e8f0)));\
+  --anpu-fg:var(--text-strong,var(--text-color-highest,#0f172a));\
+  --anpu-fg-2:var(--text-color,var(--text-color-high,#1e293b));\
+  --anpu-muted:var(--muted-text,var(--text-color-medium,#64748b));\
+  --anpu-pri:var(--primary,var(--primary-color-high,#2563eb));\
+  --anpu-pri-txt:var(--link-color,var(--primary,var(--primary-color-high,#2563eb)));\
+  --anpu-on-pri:var(--text-on-accent,var(--on-primary-color,#fff));\
+  --anpu-ok:#16a34a;\
+  --anpu-warn:#d97706;\
+  --anpu-err:#dc2626;\
+  --anpu-wifi:#9333ea;\
+  display:flex;flex-direction:column;gap:14px;min-width:0;box-sizing:border-box;color:var(--anpu-fg-2)\
+}\
+@media (prefers-color-scheme: dark){\
+  :root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .anpu-root{\
+    --anpu-bg:var(--surface-color,var(--background-color-high,#252526));\
+    --anpu-bg-sub:var(--surface-inset,var(--surface-muted,var(--background-color-medium,#1e1e1e)));\
+    --anpu-bg-hdr:var(--surface-muted,var(--background-color-medium,#2d2d2d));\
+    --anpu-bg-track:var(--surface-contrast,var(--surface-active,var(--background-color-medium,#3c3c3c)));\
+    --anpu-bg-inp:var(--input-bg,var(--surface-color,var(--background-color-high,#1e1e1e)));\
+    --anpu-bd:var(--border-color,var(--border-color-medium,#3c3c3c));\
+    --anpu-bd-low:var(--border-muted,var(--border-subtle,var(--border-color-low,#333)));\
+    --anpu-fg:var(--text-strong,var(--text-color-highest,#e6e6e6));\
+    --anpu-fg-2:var(--text-color,var(--text-color-high,#ccc));\
+    --anpu-muted:var(--muted-text,var(--text-color-medium,#adb5bd));\
+    --anpu-ok:#22c55e;\
+    --anpu-warn:#f59e0b;\
+    --anpu-err:#f87171;\
+    --anpu-wifi:#c084fc\
+  }\
+}\
+:root[data-argon-mode="dark"] .anpu-root,[data-darkmode="true"] .anpu-root{\
+  --anpu-bg:var(--surface-color,var(--background-color-high,#252526));\
+  --anpu-bg-sub:var(--surface-inset,var(--surface-muted,var(--background-color-medium,#1e1e1e)));\
+  --anpu-bg-hdr:var(--surface-muted,var(--background-color-medium,#2d2d2d));\
+  --anpu-bg-track:var(--surface-contrast,var(--surface-active,var(--background-color-medium,#3c3c3c)));\
+  --anpu-bg-inp:var(--input-bg,var(--surface-color,var(--background-color-high,#1e1e1e)));\
+  --anpu-bd:var(--border-color,var(--border-color-medium,#3c3c3c));\
+  --anpu-bd-low:var(--border-muted,var(--border-subtle,var(--border-color-low,#333)));\
+  --anpu-fg:var(--text-strong,var(--text-color-highest,#e6e6e6));\
+  --anpu-fg-2:var(--text-color,var(--text-color-high,#ccc));\
+  --anpu-muted:var(--muted-text,var(--text-color-medium,#adb5bd));\
+  --anpu-ok:#22c55e;\
+  --anpu-warn:#f59e0b;\
+  --anpu-err:#f87171;\
+  --anpu-wifi:#c084fc\
+}\
 .anpu-root *{box-sizing:border-box}\
 .anpu-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}\
 .anpu-num{font-variant-numeric:tabular-nums}\
 .anpu-sec-pad{padding:var(--field-gap,0px) var(--section-inset,0px)}\
 .anpu-hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}\
 .anpu-hdr-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}\
-.anpu-hdr-title{font-size:17px;font-weight:700;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;width:auto!important;display:inline-block!important;line-height:1.3!important;color:var(--text-color-highest,#111)}\
-.anpu-hdr-sub{font-size:12px;color:var(--text-color-medium,#64748b);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\
+.anpu-hdr-title{font-size:17px;font-weight:700;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;width:auto!important;display:inline-block!important;line-height:1.3!important;color:var(--anpu-fg)}\
+.anpu-hdr-sub{font-size:12px;color:var(--anpu-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\
 .anpu-hdr-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\
-.anpu-pill-grp{display:inline-flex;align-items:center;padding:2px;border-radius:7px;border:1px solid var(--control-border,var(--border-color-medium,#cbd5e1));background:var(--background-color-medium,#f1f5f9);gap:2px}\
-.anpu-pill{border:0!important;background:transparent!important;color:var(--text-color-medium,#475569)!important;padding:4px 9px!important;height:26px!important;min-height:26px!important;line-height:1!important;font-size:12px!important;font-weight:600;border-radius:5px!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
-.anpu-pill-on{background:var(--primary-color-high,#2563eb)!important;color:var(--on-primary-color,#fff)!important}\
-.anpu-btn{display:inline-flex;align-items:center;gap:5px;padding:0 11px!important;height:30px!important;min-height:30px!important;line-height:1!important;font-size:12px!important;font-weight:500;border-radius:6px!important;border:1px solid var(--control-border,var(--border-color-medium,#cbd5e1))!important;background:var(--background-color-high,#fff)!important;color:var(--text-color-high,#1e293b)!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
-.anpu-btn:hover{border-color:var(--primary-color-medium,#3b82f6)!important}\
-.anpu-btn-on{background:var(--primary-color-high,#2563eb)!important;border-color:var(--primary-color-high,#2563eb)!important;color:var(--on-primary-color,#fff)!important}\
+.anpu-pill-grp{display:inline-flex;align-items:center;padding:2px;border-radius:7px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);gap:2px}\
+.anpu-pill{border:0!important;background:transparent!important;color:var(--anpu-muted)!important;padding:4px 9px!important;height:26px!important;min-height:26px!important;line-height:1!important;font-size:12px!important;font-weight:600;border-radius:5px!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
+.anpu-pill-on{background:var(--anpu-pri)!important;color:var(--anpu-on-pri)!important}\
+.anpu-btn{display:inline-flex;align-items:center;gap:5px;padding:0 11px!important;height:30px!important;min-height:30px!important;line-height:1!important;font-size:12px!important;font-weight:500;border-radius:6px!important;border:1px solid var(--anpu-bd)!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
+.anpu-btn:hover{border-color:var(--anpu-pri)!important}\
+.anpu-btn-on{background:var(--anpu-pri)!important;border-color:var(--anpu-pri)!important;color:var(--anpu-on-pri)!important}\
 .anpu-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.3}\
-.anpu-badge-ok{background:var(--success-color-high,#16a34a);color:var(--on-success-color,#fff)}\
-.anpu-badge-warn{background:var(--warn-color-high,#d97706);color:var(--on-warn-color,#fff)}\
-.anpu-badge-err{background:var(--error-color-high,#dc2626);color:var(--on-error-color,#fff)}\
+.anpu-badge-ok{background:#16a34a;color:#fff}\
+.anpu-badge-warn{background:#d97706;color:#fff}\
+.anpu-badge-err{background:#dc2626;color:#fff}\
 .anpu-badge-wifi{background:#9333ea;color:#fff}\
-.anpu-badge-npu{background:var(--primary-color-high,#2563eb);color:var(--on-primary-color,#fff)}\
-.anpu-badge-off{background:var(--background-color-medium,#f1f5f9);border:1px solid var(--border-color-medium,#cbd5e1);color:var(--text-color-medium,#64748b)}\
+.anpu-badge-npu{background:var(--anpu-pri);color:var(--anpu-on-pri)}\
+.anpu-badge-off{background:var(--anpu-bg-sub);border:1px solid var(--anpu-bd);color:var(--anpu-muted)}\
 .anpu-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}\
 .anpu-live-dot{animation:anpuPulse 1.8s ease-in-out infinite}\
 @keyframes anpuPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}\
@@ -51,53 +104,57 @@ var viewCSS = '\
 .anpu-grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}\
 .anpu-grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}\
 .anpu-grid-3-2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:stretch}\
-.anpu-card{background:var(--background-color-high,#fff);border:1px solid var(--border-color-medium,#cbd5e1);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}\
-.anpu-card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border-color-low,#e2e8f0)}\
-.anpu-card-title{font-size:13.5px;font-weight:700;color:var(--text-color-highest,#0f172a)}\
-.anpu-muted{color:var(--text-color-medium,#64748b)}\
-.anpu-text{color:var(--text-color-high,#1e293b)}\
-.anpu-kpi-val{font-size:21px;font-weight:700;line-height:1.15;color:var(--text-color-highest,#0f172a)}\
-.anpu-bar-track{width:100%;height:7px;border-radius:999px;background:var(--background-color-medium,#e2e8f0);overflow:hidden;display:flex}\
+.anpu-card{background:var(--anpu-bg);color:var(--anpu-fg-2);border:1px solid var(--anpu-bd);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}\
+.anpu-card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--anpu-bd-low)}\
+.anpu-card-title{font-size:13.5px;font-weight:700;color:var(--anpu-fg)}\
+.anpu-muted{color:var(--anpu-muted)}\
+.anpu-text{color:var(--anpu-fg-2)}\
+.anpu-kpi-val{font-size:21px;font-weight:700;line-height:1.15;color:var(--anpu-fg)}\
+.anpu-bar-track{width:100%;height:7px;border-radius:999px;background:var(--anpu-bg-track);overflow:hidden;display:flex}\
 .anpu-bar-fill{height:100%;transition:width .4s ease}\
 .anpu-dl{margin:0;padding:0;list-style:none}\
-.anpu-dl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid var(--border-color-low,#e2e8f0);font-size:12px}\
+.anpu-dl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid var(--anpu-bd-low);font-size:12px;color:var(--anpu-fg-2)}\
 .anpu-dl-row:last-child{border-bottom:0;padding-bottom:0}\
 .anpu-ctrl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\
-.anpu-ctrl-lbl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-color-medium,#64748b)}\
-.anpu-ctrl-lbl select{width:100%!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:0 24px 0 8px!important;font-size:12px!important;margin:0!important}\
-.anpu-oc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid var(--border-color-low,#e2e8f0);font-size:12px}\
-.anpu-oc-inp{width:86px!important;min-width:74px!important;height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important;margin:0!important}\
-.anpu-topo-stage{position:relative;width:100%;min-width:700px;height:372px;border-radius:10px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);overflow:hidden}\
+.anpu-ctrl-lbl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--anpu-muted)}\
+.anpu-ctrl-lbl select{width:100%!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:0 24px 0 8px!important;font-size:12px!important;margin:0!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
+.anpu-oc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid var(--anpu-bd-low);font-size:12px}\
+.anpu-oc-inp{width:86px!important;min-width:74px!important;height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important;margin:0!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
+.anpu-topo-stage{position:relative;width:100%;min-width:700px;height:372px;border-radius:10px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);overflow:hidden}\
 .anpu-topo-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\
 .anpu-topo-col{position:absolute;top:14px;bottom:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;z-index:2}\
 .anpu-topo-col-l{left:14px;width:184px;justify-content:center;gap:18px}\
 .anpu-topo-col-l-soc{left:14px;width:184px}\
 .anpu-topo-col-c{left:50%;transform:translateX(-50%);width:228px}\
 .anpu-topo-col-r{right:14px;width:214px}\
-.anpu-node{background:var(--background-color-high,#fff);border:1px solid var(--border-color-medium,#cbd5e1);border-radius:8px;padding:8px 10px;cursor:pointer;transition:border-color .15s,box-shadow .15s,opacity .15s;min-width:0}\
-.anpu-node:hover{border-color:var(--primary-color-medium,#3b82f6)}\
-.anpu-node-sel{border-color:var(--primary-color-high,#2563eb)!important;box-shadow:0 0 0 2px rgba(37,99,235,.22)}\
+.anpu-node{background:var(--anpu-bg);color:var(--anpu-fg-2);border:1px solid var(--anpu-bd);border-radius:8px;padding:8px 10px;cursor:pointer;transition:border-color .15s,box-shadow .15s,opacity .15s;min-width:0}\
+.anpu-node strong{color:var(--anpu-fg)}\
+.anpu-node:hover{border-color:var(--anpu-pri)}\
+.anpu-node-sel{border-color:var(--anpu-pri)!important;box-shadow:0 0 0 2px rgba(90,108,197,.28)}\
 .anpu-node-dim{opacity:.38}\
-.anpu-insp{border-radius:8px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px}\
+.anpu-insp{border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--anpu-fg-2)}\
 .anpu-topo-desk{display:block;overflow-x:auto}\
-.anpu-topo-mob{display:none;border-radius:10px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);padding:10px;gap:8px;flex-direction:column}\
-.anpu-trend-box{position:relative;width:100%;height:205px;border-radius:8px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);padding:6px}\
+.anpu-topo-mob{display:none;border-radius:10px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);padding:10px;gap:8px;flex-direction:column}\
+.anpu-trend-box{position:relative;width:100%;height:205px;border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);padding:6px}\
 .anpu-trend-canvas{width:100%;height:100%;display:block}\
 .anpu-band-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}\
-.anpu-band-card{border-radius:8px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);padding:8px 10px;display:flex;flex-direction:column;gap:4px}\
+.anpu-band-card{border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);color:var(--anpu-fg-2);padding:8px 10px;display:flex;flex-direction:column;gap:4px}\
+.anpu-band-card strong{color:var(--anpu-fg)}\
 .anpu-pse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}\
-.anpu-pse-cell{border-radius:7px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);padding:6px 8px;font-size:11.5px;min-width:0}\
-.anpu-pse-hot{border-color:var(--error-color-high,#dc2626)!important;background:rgba(220,38,38,.08)}\
-.anpu-search{height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:12px!important;width:200px!important;min-width:150px!important;border-radius:6px!important;border:1px solid var(--control-border,var(--border-color-medium,#cbd5e1))!important;margin:0!important}\
-.anpu-tbl-wrap{overflow-x:auto;border:1px solid var(--border-color-medium,#cbd5e1);border-radius:8px}\
-.anpu-tbl{width:100%!important;min-width:680px;margin:0!important;border:0!important;border-collapse:collapse!important;box-shadow:none!important}\
-.anpu-tbl th,.anpu-tbl td{text-align:left!important;padding:8px 10px!important;font-size:12px;vertical-align:middle!important;border-left:0!important;border-right:0!important}\
-.anpu-tbl thead th{background:var(--background-color-medium,#f8fafc)!important;color:var(--text-color-medium,#64748b)!important;font-size:11.5px;font-weight:600;white-space:nowrap;border-bottom:1px solid var(--border-color-medium,#cbd5e1)!important}\
-.anpu-tbl tbody td{border-top:1px solid var(--border-color-low,#e2e8f0)!important}\
-.anpu-tbl tbody tr:hover td{background:var(--background-color-medium,rgba(0,0,0,.025))}\
+.anpu-pse-cell{border-radius:7px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);color:var(--anpu-fg-2);padding:6px 8px;font-size:11.5px;min-width:0}\
+.anpu-pse-hot{border-color:var(--anpu-err)!important;background:rgba(220,38,38,.14)}\
+.anpu-search{height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:12px!important;width:200px!important;min-width:150px!important;border-radius:6px!important;border:1px solid var(--anpu-bd)!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;margin:0!important}\
+.anpu-tbl-wrap{overflow-x:auto;border:1px solid var(--anpu-bd);border-radius:8px;background:var(--anpu-bg)}\
+.anpu-tbl{width:100%!important;min-width:680px;margin:0!important;border:0!important;border-collapse:collapse!important;box-shadow:none!important;background:var(--anpu-bg)!important;color:var(--anpu-fg-2)!important}\
+.anpu-tbl th,.anpu-tbl td{text-align:left!important;padding:8px 10px!important;font-size:12px;vertical-align:middle!important;border-left:0!important;border-right:0!important;color:var(--anpu-fg-2)!important}\
+.anpu-tbl thead th{background:var(--anpu-bg-hdr)!important;color:var(--anpu-muted)!important;font-size:11.5px;font-weight:600;white-space:nowrap;border-bottom:1px solid var(--anpu-bd)!important}\
+.anpu-tbl tbody tr{background:var(--anpu-bg)!important}\
+.anpu-tbl tbody td{border-top:1px solid var(--anpu-bd-low)!important;background:transparent!important}\
+.anpu-tbl tbody tr:hover{background:var(--anpu-bg-sub)!important}\
 .anpu-tbl .anpu-r{text-align:right!important;white-space:nowrap}\
 .anpu-mob-list{display:none;flex-direction:column;gap:8px}\
-.anpu-mob-card{border-radius:8px;border:1px solid var(--border-color-medium,#cbd5e1);background:var(--background-color-medium,#f8fafc);padding:9px 10px;display:flex;flex-direction:column;gap:5px;font-size:12px}\
+.anpu-mob-card{border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);color:var(--anpu-fg-2);padding:9px 10px;display:flex;flex-direction:column;gap:5px;font-size:12px}\
+.anpu-mob-card strong{color:var(--anpu-fg)}\
 .anpu-click{cursor:pointer}\
 .anpu-nowrap{white-space:nowrap}\
 .anpu-break{word-break:break-word;overflow-wrap:anywhere}\
@@ -387,14 +444,18 @@ function processSnapshot(st, ppe, fe) {
 	var staDownSum = 0, staUpSum = 0;
 	wifiStations.forEach(function(s) {
 		var mac = (s.mac || '').toLowerCase();
-		nextStaBytes[mac] = { rx: s.rx_bytes || 0, tx: s.tx_bytes || 0 };
-		var sd = 0, su = 0;
+		nextStaBytes[mac] = { rx: s.rx_bytes || 0, tx: s.tx_bytes || 0, txp: s.tx_packets || 0 };
+		var sd = 0, su = 0, dtp = 0;
 		if (dt > 0 && _st.prevStaBytes[mac]) {
 			// On AP: tx_bytes = router->client (downlink, incl. WED HW TX), rx_bytes = client->router (uplink)
 			sd = (deltaU(s.tx_bytes, _st.prevStaBytes[mac].tx) * 8) / (dt * 1e6);
 			su = (deltaU(s.rx_bytes, _st.prevStaBytes[mac].rx) * 8) / (dt * 1e6);
+			dtp = deltaU(s.tx_packets, _st.prevStaBytes[mac].txp);
 		}
-		staRates[mac] = { down: sd, up: su };
+		staRates[mac] = {
+			down: sd, up: su, dTxPkt: dtp,
+			inactiveMs: typeof s.inactive_ms === 'number' ? s.inactive_ms : -1
+		};
 		staDownSum += sd;
 		staUpSum += su;
 	});
@@ -570,9 +631,9 @@ function processSnapshot(st, ppe, fe) {
 		if (!clientMap[mac]) {
 			clientMap[mac] = {
 				mac: mac, name: '', ip: '', ip6: '', port: '', speed: 0, online: false,
-				band: '', signal: 0, txBitrate: 0,
-				downMbps: 0, upMbps: 0, hwMbps: 0, staMbps: 0,
-				bndCnt: 0, flowCnt: 0, totalBytes: 0,
+				band: '', signal: 0, txBitrate: 0, inactiveMs: -1, dTxPkt: 0,
+				downMbps: 0, upMbps: 0, hwMbps: 0, staMbps: 0, staDown: 0, staUp: 0,
+				bndCnt: 0, wanUpBndCnt: 0, flowCnt: 0, totalBytes: 0,
 				hasWed: false, hasIbss: false, hasUnb: false
 			};
 		}
@@ -609,27 +670,57 @@ function processSnapshot(st, ppe, fe) {
 		if (sr) {
 			c.downMbps += sr.down;
 			c.upMbps += sr.up;
+			c.staDown += sr.down;
+			c.staUp += sr.up;
 			c.staMbps += sr.down + sr.up;
+			c.dTxPkt += sr.dTxPkt || 0;
+			c.inactiveMs = sr.inactiveMs;
 		}
 		c.totalBytes = Math.max(c.totalBytes, (s.rx_bytes || 0) + (s.tx_bytes || 0));
 	});
 
-	// Attribute PPE flows to ALL involved LAN clients (supports both WAN-routed
-	// NAT flows and LAN-to-LAN / Intra-BSS flows where both endpoints are local).
+	// Attribute PPE flows to ALL involved LAN clients and build exact directed
+	// Wi-Fi -> Wired BND pair map + Wi-Fi -> WAN upload flow counts.
+	var wifiToWiredPairs = {};
+	var wifiWiredAnyPair = {};
 	entries.forEach(function(e) {
 		var key = e.index + '|' + (e.orig || '');
 		var mbps = flowRates[key] || 0;
 		var ethObj = formatPpeEth(e, smacMap, neighMap);
+		var origIps = extractEndpointIPs(e.orig);
+		var newIps = extractEndpointIPs(e.new_flow);
+		var srcMac = (origIps[0] && ipToMac[origIps[0]]) || (ethObj.macs[0] && clientMap[ethObj.macs[0]] ? ethObj.macs[0] : null);
+		var dstMac = (origIps[1] && ipToMac[origIps[1]]) || (newIps[1] && ipToMac[newIps[1]]) || (ethObj.macs[1] && clientMap[ethObj.macs[1]] ? ethObj.macs[1] : null);
+
 		var matchedMacs = {};
 		for (var i = 0; i < ethObj.macs.length; i++) {
 			if (clientMap[ethObj.macs[i]]) matchedMacs[ethObj.macs[i]] = true;
 		}
-		var ips = extractEndpointIPs(e.orig).concat(extractEndpointIPs(e.new_flow));
+		var ips = origIps.concat(newIps);
 		for (var j = 0; j < ips.length; j++) {
 			if (ipToMac[ips[j]]) matchedMacs[ipToMac[ips[j]]] = true;
 		}
 		var macList = Object.keys(matchedMacs);
 		if (!macList.length) return;
+
+		if (e.state === 'BND') {
+			var srcCli = srcMac ? clientMap[srcMac] : null;
+			var dstCli = dstMac ? clientMap[dstMac] : null;
+			if (srcCli && srcCli.band) {
+				if (dstCli && !dstCli.band) {
+					if (!wifiToWiredPairs[dstMac]) wifiToWiredPairs[dstMac] = {};
+					wifiToWiredPairs[dstMac][srcMac] = (wifiToWiredPairs[dstMac][srcMac] || 0) + 1;
+					if (!wifiWiredAnyPair[dstMac]) wifiWiredAnyPair[dstMac] = {};
+					wifiWiredAnyPair[dstMac][srcMac] = (wifiWiredAnyPair[dstMac][srcMac] || 0) + 1;
+				} else if (!dstCli) {
+					srcCli.wanUpBndCnt++;
+				}
+			} else if (srcCli && !srcCli.band && dstCli && dstCli.band) {
+				if (!wifiWiredAnyPair[srcMac]) wifiWiredAnyPair[srcMac] = {};
+				wifiWiredAnyPair[srcMac][dstMac] = (wifiWiredAnyPair[srcMac][dstMac] || 0) + 1;
+			}
+		}
+
 		macList.forEach(function(matchedMac) {
 			var c = ensureClient(matchedMac);
 			if (!c) return;
@@ -679,29 +770,87 @@ function processSnapshot(st, ppe, fe) {
 		}
 	});
 
-	// Attribute NPU 98K RX offloaded Wi-Fi upload residual (bypasses station dump rx_bytes),
-	// covering both WAN uploads and local Wi-Fi -> wired LAN hardware-offloaded transfers.
-	var sumAllUp = 0, wifiBndClients = [], wifiOnlineClients = [];
+	// Attribute NPU 98K RX offloaded Wi-Fi upload residuals WITHOUT smearing across idle
+	// stations:
+	//  (A) Local Wi-Fi -> Wired transfers match exact PPE BND pairs (src=Wi-Fi -> dst=Wired)
+	//      first, then live-active Wi-Fi stations weighted by return TCP ACK packets (dTxPkt).
+	//  (B) WAN uploads match Wi-Fi clients with active WAN upload BND flows / live dTxPkt,
+	//      excluding idle stations that only carry stale background BND flows.
+	function distributeWifiUp(amount, candidates, pairWeights, bndField) {
+		if (amount <= 0.02 || !candidates.length) return;
+		// Filter to genuinely active stations whenever any live activity exists
+		var active = candidates.filter(function(c) {
+			return c.dTxPkt > 2 || c.staDown > 0.01 || c.staUp > 0.01 || (c.inactiveMs >= 0 && c.inactiveMs < 2500);
+		});
+		var pool = active.length ? active : candidates;
+		// When live return-packet deltas (TCP ACKs) exist, weight strictly by dTxPkt
+		// so a single 233 Mbps uploader isn't diluted by idle peers!
+		var ackPool = pool.filter(function(c) { return c.dTxPkt > 5; });
+		if (ackPool.length) {
+			var ackSum = ackPool.reduce(function(s, c) { return s + c.dTxPkt; }, 0);
+			ackPool.forEach(function(c) { c.upMbps += amount * (c.dTxPkt / ackSum); });
+			return;
+		}
+		var wSum = pool.reduce(function(s, c) {
+			var w = (pairWeights && pairWeights[c.mac]) || (bndField ? c[bndField] : 0) || c.bndCnt || 1;
+			return s + Math.max(1, w);
+		}, 0);
+		pool.forEach(function(c) {
+			var w = (pairWeights && pairWeights[c.mac]) || (bndField ? c[bndField] : 0) || c.bndCnt || 1;
+			c.upMbps += amount * (Math.max(1, w) / wSum);
+		});
+	}
+
+	var wifiOnlineClients = [], wiredActiveDown = [];
 	Object.keys(clientMap).forEach(function(mac) {
 		var c = clientMap[mac];
 		if (!c.online) return;
-		sumAllUp += c.upMbps;
-		if (c.band) {
-			wifiOnlineClients.push(c);
-			if (c.bndCnt > 0) wifiBndClients.push(c);
-		}
+		if (c.band) wifiOnlineClients.push(c);
+		else if (c.downMbps > 0.05) wiredActiveDown.push(c);
 	});
+
+	// (A) Local Wi-Fi -> Wired LAN NPU 98K RX offload residual
 	var nonCpuWiredLocalDown = (brDownMbps > wiredDownSum * 0.85)
 		? 0
 		: Math.max(0, wiredDownSum - wanDownMbps - brDownMbps * 1.06);
-	var expectedTotalUp = wanUpMbps + nonCpuWiredLocalDown;
-	var wifiUpTargets = wifiBndClients.length > 0 ? wifiBndClients : wifiOnlineClients;
-	if (expectedTotalUp > sumAllUp + 0.02 && wifiUpTargets.length > 0) {
-		var remWifiUp = expectedTotalUp - sumAllUp;
-		var wbSum = wifiUpTargets.reduce(function(s, c) { return s + Math.max(1, c.bndCnt); }, 0);
-		wifiUpTargets.forEach(function(c) {
-			c.upMbps += remWifiUp * (Math.max(1, c.bndCnt) / wbSum);
-		});
+	if (nonCpuWiredLocalDown > 0.02 && wifiOnlineClients.length > 0) {
+		var wiredDownTotal = wiredActiveDown.reduce(function(s, c) { return s + c.downMbps; }, 0);
+		var remLocalToAssign = nonCpuWiredLocalDown;
+		if (wiredDownTotal > 0) {
+			wiredActiveDown.forEach(function(wc) {
+				var wcShare = nonCpuWiredLocalDown * (wc.downMbps / wiredDownTotal);
+				if (wcShare <= 0.02) return;
+				var pairMap = wifiToWiredPairs[wc.mac] || wifiWiredAnyPair[wc.mac] || null;
+				if (pairMap) {
+					var paired = Object.keys(pairMap).map(function(m) { return clientMap[m]; }).filter(function(x) { return x && x.online && x.band; });
+					if (paired.length) {
+						distributeWifiUp(wcShare, paired, pairMap, null);
+						remLocalToAssign = Math.max(0, remLocalToAssign - wcShare);
+					}
+				}
+			});
+		}
+		if (remLocalToAssign > 0.02) {
+			var liveWifi = wifiOnlineClients.filter(function(c) {
+				return c.dTxPkt > 2 || c.staDown > 0.01 || c.staUp > 0.01 || (c.inactiveMs >= 0 && c.inactiveMs < 2500);
+			});
+			distributeWifiUp(remLocalToAssign, liveWifi.length ? liveWifi : wifiOnlineClients, null, 'bndCnt');
+		}
+	}
+
+	// (B) Wi-Fi -> WAN upload NPU 98K RX offload residual
+	var sumAllUp = 0;
+	Object.keys(clientMap).forEach(function(mac) {
+		if (clientMap[mac].online) sumAllUp += clientMap[mac].upMbps;
+	});
+	// Exclude local Wi-Fi->Wired upload already credited in (A) when checking WAN upload residual
+	var wanUpAlreadyCounted = Math.max(0, sumAllUp - nonCpuWiredLocalDown);
+	if (wanUpMbps > wanUpAlreadyCounted + 0.02 && wifiOnlineClients.length > 0) {
+		var remWanUp = wanUpMbps - wanUpAlreadyCounted;
+		var wanUpCandidates = wifiOnlineClients.filter(function(c) { return c.wanUpBndCnt > 0; });
+		if (!wanUpCandidates.length) wanUpCandidates = wifiOnlineClients.filter(function(c) { return c.bndCnt > 0; });
+		if (!wanUpCandidates.length) wanUpCandidates = wifiOnlineClients;
+		distributeWifiUp(remWanUp, wanUpCandidates, null, 'wanUpBndCnt');
 	}
 
 	var isMostlyCpu = totalMbps > 0.5 && offloadPct < 20;
@@ -929,7 +1078,7 @@ function drawSvgCurve(svg, x1, y1, x2, y2, rate, color, highlighted) {
 	// Base subtle track
 	svg.appendChild(makeSvgEl('path', {
 		'd': d, 'fill': 'none',
-		'stroke': active ? color : 'var(--border-color-medium,#cbd5e1)',
+		'stroke': active ? color : 'var(--anpu-bd)',
 		'stroke-width': w.toFixed(1),
 		'stroke-opacity': highlighted ? (active ? '0.32' : '0.45') : '0.10',
 		'stroke-linecap': 'round'
@@ -963,10 +1112,10 @@ function renderTopologySection() {
 
 	var clients = (_st.latest.clients || []).slice(0, 5);
 	var focus = _st.focusedClient;
-	var cHw = 'var(--success-color-high,#16a34a)';
-	var cWifi = '#9333ea';
-	var cWarn = M.sirqPct > 50 ? 'var(--error-color-high,#dc2626)' : 'var(--warn-color-high,#d97706)';
-	var toneColor = function(t) { return t === 'ok' ? cHw : t === 'wifi' ? cWifi : t === 'warn' ? cWarn : 'var(--border-color-medium,#cbd5e1)'; };
+	var cHw = 'var(--anpu-ok)';
+	var cWifi = 'var(--anpu-wifi)';
+	var cWarn = M.sirqPct > 50 ? 'var(--anpu-err)' : 'var(--anpu-warn)';
+	var toneColor = function(t) { return t === 'ok' ? cHw : t === 'wifi' ? cWifi : t === 'warn' ? cWarn : 'var(--anpu-bd)'; };
 
 	if (_st.topoMode === 'clients') {
 		var localMbps = M.localMbps || 0;
@@ -1008,7 +1157,7 @@ function renderTopologySection() {
 				E('div', { 'class': 'anpu-node', 'data-cf': 'lane-npu', 'style': 'border-left:3px solid ' + cWifi }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;font-size:12px' }, [
 						E('strong', {}, 'Wi-Fi WED + NPU'),
-						E('span', { 'class': 'anpu-mono', 'style': 'font-size:11px;color:' + (M.p7.stalled ? 'var(--error-color-high,#dc2626)' : 'var(--text-color-medium,#64748b)') }, 'P7 IQ ' + M.p7.iq)
+						E('span', { 'class': 'anpu-mono', 'style': 'font-size:11px;color:' + (M.p7.stalled ? 'var(--anpu-err)' : 'var(--anpu-muted)') }, 'P7 IQ ' + M.p7.iq)
 					]),
 					E('div', { 'class': 'anpu-mono', 'style': 'font-size:15px;font-weight:700;margin-top:4px;color:' + cWifi }, fmtRate(M.npuLaneMbps)),
 					E('div', { 'class': 'anpu-muted', 'style': 'font-size:11px;margin-top:2px' }, _('Intra-BSS: %d').format(M.ibssCnt))
@@ -1037,7 +1186,7 @@ function renderTopologySection() {
 				}, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;gap:6px;font-size:12px' }, [
 						E('strong', { 'style': 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, c.displayName),
-						E('span', { 'class': 'anpu-mono', 'style': 'font-weight:700;white-space:nowrap;color:' + (c.totalRate > 0.05 ? col : 'var(--text-color-medium,#64748b)') }, fmtRate(c.totalRate))
+						E('span', { 'class': 'anpu-mono', 'style': 'font-weight:700;white-space:nowrap;color:' + (c.totalRate > 0.05 ? col : 'var(--anpu-muted)') }, fmtRate(c.totalRate))
 					]),
 					E('div', { 'style': 'display:flex;justify-content:space-between;gap:6px;font-size:11px;margin-top:2px', 'class': 'anpu-muted' }, [
 						E('span', { 'style': 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, c.access),
@@ -1087,7 +1236,7 @@ function renderTopologySection() {
 			}, [
 				E('div', { 'style': 'display:flex;justify-content:space-between;gap:8px;font-size:12px' }, [
 					E('strong', {}, c.displayName + ' (' + c.access + ')'),
-					E('span', { 'class': 'anpu-mono', 'style': 'font-weight:700;color:' + (c.totalRate > 0.05 ? col : 'var(--text-color-medium,#64748b)') }, fmtRate(c.totalRate))
+					E('span', { 'class': 'anpu-mono', 'style': 'font-weight:700;color:' + (c.totalRate > 0.05 ? col : 'var(--anpu-muted)') }, fmtRate(c.totalRate))
 				]),
 				E('div', { 'class': 'anpu-muted anpu-mono', 'style': 'font-size:11px;margin-top:2px;display:flex;justify-content:space-between' }, [
 					E('span', {}, c.pathLabel),
@@ -1280,11 +1429,11 @@ function drawTrendChart() {
 		unit = '%'; labelA = _('PSE Shared Buffer'); labelB = 'QDMA0 SRAM';
 	}
 
-	var cs = getComputedStyle(document.documentElement);
-	var cA = (cs.getPropertyValue('--success-color-high') || '').trim() || '#16a34a';
-	var cB = (cs.getPropertyValue('--warn-color-high') || '').trim() || '#d97706';
-	var cGrid = (cs.getPropertyValue('--border-color-medium') || '').trim() || '#cbd5e1';
-	var cText = (cs.getPropertyValue('--text-color-medium') || '').trim() || '#64748b';
+	var cs = getComputedStyle(document.getElementById('anpu-root') || document.documentElement);
+	var cA = (cs.getPropertyValue('--anpu-ok') || '').trim() || '#16a34a';
+	var cB = (cs.getPropertyValue('--anpu-warn') || '').trim() || '#d97706';
+	var cGrid = (cs.getPropertyValue('--anpu-bd') || '').trim() || '#cbd5e1';
+	var cText = (cs.getPropertyValue('--anpu-muted') || '').trim() || '#64748b';
 
 	var padL = 44, padR = 8, padT = 10, padB = 18;
 	var gw = w - padL - padR, gh = h - padT - padB;
@@ -1378,7 +1527,7 @@ function renderBottomSection() {
 		} else {
 			fClients.forEach(function(c) {
 				var badgeCls = c.pathTone === 'ok' ? 'anpu-badge-ok' : c.pathTone === 'wifi' ? 'anpu-badge-wifi' : c.pathTone === 'warn' ? 'anpu-badge-warn' : 'anpu-badge-off';
-				var barCol = c.pathTone === 'ok' ? 'var(--success-color-high,#16a34a)' : c.pathTone === 'wifi' ? '#9333ea' : 'var(--warn-color-high,#d97706)';
+				var barCol = c.pathTone === 'ok' ? 'var(--anpu-ok)' : c.pathTone === 'wifi' ? 'var(--anpu-wifi)' : 'var(--anpu-warn)';
 				var barW = Math.max(3, Math.round((c.totalRate / maxCliRate) * 100));
 				var onDrill = function() {
 					_st.query = c.ip || c.mac;
@@ -1392,7 +1541,7 @@ function renderBottomSection() {
 						E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px' }, (c.ip ? c.ip + ' \u00b7 ' : '') + c.mac)
 					]),
 					E('td', { 'class': 'anpu-nowrap' }, [
-						E('div', { 'style': 'font-weight:500;color:' + (c.band ? '#9333ea' : 'var(--primary-color-high,#2563eb)') }, c.access),
+						E('div', { 'style': 'font-weight:500;color:' + (c.band ? 'var(--anpu-wifi)' : 'var(--anpu-pri-txt)') }, c.access),
 						E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px' }, c.phy)
 					]),
 					E('td', { 'class': 'anpu-nowrap' }, [
@@ -1491,7 +1640,7 @@ function renderBottomSection() {
 					E('td', { 'class': 'anpu-r' }, [
 						E('div', { 'class': 'anpu-mono', 'style': 'font-weight:600' }, rate > 0.005 ? fmtRate(rate) : '-'),
 						barW > 0 ? E('div', { 'class': 'anpu-bar-track', 'style': 'width:80px;height:4px;margin-left:auto;margin-top:3px' }, [
-							E('div', { 'class': 'anpu-bar-fill', 'style': 'width:' + barW + '%;background:' + (bnd ? 'var(--success-color-high,#16a34a)' : 'var(--warn-color-high,#d97706)') })
+							E('div', { 'class': 'anpu-bar-fill', 'style': 'width:' + barW + '%;background:' + (bnd ? 'var(--anpu-ok)' : 'var(--anpu-warn)') })
 						]) : null
 					].filter(Boolean)),
 					E('td', { 'class': 'anpu-r anpu-mono anpu-muted' }, traffic)
@@ -1537,11 +1686,11 @@ function updateAllDom() {
 	var elFreqMax = document.getElementById('anpu-freq-max');
 	if (elFreqLbl) {
 		elFreqLbl.textContent = freqBarLabel(fs, st.pll_freq_mhz);
-		elFreqLbl.style.color = fs.oc ? 'var(--warn-color-high,#d97706)' : 'var(--text-color-highest,#0f172a)';
+		elFreqLbl.style.color = fs.oc ? 'var(--anpu-warn)' : 'var(--anpu-fg)';
 	}
 	if (elFreqFill && fs.max > 0) {
 		elFreqFill.style.width = freqBarPct(fs, st.cpu_min_freq) + '%';
-		elFreqFill.style.background = fs.oc ? 'var(--warn-color-high,#d97706)' : 'var(--success-color-high,#16a34a)';
+		elFreqFill.style.background = fs.oc ? 'var(--anpu-warn)' : 'var(--anpu-ok)';
 	}
 	if (elFreqMin) elFreqMin.textContent = fmtFreq(st.cpu_min_freq);
 	if (elFreqMax) elFreqMax.textContent = fmtFreq(fs.max);
@@ -1608,7 +1757,7 @@ function updateAllDom() {
 	if (elPse) elPse.textContent = M.psePct.toFixed(1) + '%';
 	if (elP7) {
 		elP7.textContent = 'P7 IQ ' + M.p7.iq + (M.p7.stalled ? ' ' + _('STALL') : '');
-		elP7.style.color = M.p7.stalled ? 'var(--error-color-high,#dc2626)' : '';
+		elP7.style.color = M.p7.stalled ? 'var(--anpu-err)' : '';
 	}
 	var elWred = document.getElementById('anpu-kpi-wred');
 	if (elWred && M.q0) {
@@ -1625,17 +1774,17 @@ function updateAllDom() {
 	var elKFreq = document.getElementById('anpu-kpi-freq');
 	if (elSirq) {
 		elSirq.textContent = M.sirqPct.toFixed(1) + '%';
-		elSirq.style.color = M.sirqPct > 50 ? 'var(--error-color-high,#dc2626)' : '';
+		elSirq.style.color = M.sirqPct > 50 ? 'var(--anpu-err)' : '';
 	}
 	if (elTemp) elTemp.textContent = st.cpu_temp ? (st.cpu_temp + ' \u00b0C') : _('N/A');
 	if (elKFreq) elKFreq.textContent = freqBarLabel(fs, st.pll_freq_mhz);
 	if (elSBar) {
 		elSBar.style.width = Math.max(2, M.sirqPct).toFixed(1) + '%';
-		elSBar.style.background = M.sirqPct > 50 ? 'var(--error-color-high,#dc2626)' : '#0d9488';
+		elSBar.style.background = M.sirqPct > 50 ? 'var(--anpu-err)' : '#0d9488';
 	}
 	if (elDrp) {
 		elDrp.textContent = _('Drops: %s').format(fmtK(M.totalDrops));
-		elDrp.style.color = M.totalDrops > 0 ? 'var(--error-color-high,#dc2626)' : '';
+		elDrp.style.color = M.totalDrops > 0 ? 'var(--anpu-err)' : '';
 	}
 
 	// 3. Topology + Trend Chart
@@ -1659,11 +1808,11 @@ function updateAllDom() {
 		if (M.wifiBands.length > 0) {
 			bandsEl.style.display = 'grid';
 			M.wifiBands.forEach(function(b) {
-				var hText = _('Good'), hCol = 'var(--success-color-high,#16a34a)';
-				if (!b.clients) { hText = _('No clients'); hCol = 'var(--text-color-medium,#64748b)'; }
-				else if (b.liveRetryPct === null) { hText = _('Idle'); hCol = 'var(--text-color-medium,#64748b)'; }
-				else if (b.liveRetryPct > 50) { hText = _('Poor'); hCol = 'var(--error-color-high,#dc2626)'; }
-				else if (b.liveRetryPct > 20) { hText = _('Fair'); hCol = 'var(--warn-color-high,#d97706)'; }
+				var hText = _('Good'), hCol = 'var(--anpu-ok)';
+				if (!b.clients) { hText = _('No clients'); hCol = 'var(--anpu-muted)'; }
+				else if (b.liveRetryPct === null) { hText = _('Idle'); hCol = 'var(--anpu-muted)'; }
+				else if (b.liveRetryPct > 50) { hText = _('Poor'); hCol = 'var(--anpu-err)'; }
+				else if (b.liveRetryPct > 20) { hText = _('Fair'); hCol = 'var(--anpu-warn)'; }
 				var metaParts = [];
 				if (b.channel > 0) metaParts.push('ch' + b.channel);
 				if (b.width > 0) metaParts.push(b.width + ' MHz');
@@ -1704,7 +1853,7 @@ function updateAllDom() {
 					E('span', {}, 'IQ ' + p.iq),
 					E('span', {}, 'OQ ' + p.oq)
 				]),
-				p.drops > 0 ? E('div', { 'class': 'anpu-mono', 'style': 'color:var(--error-color-high,#dc2626);font-weight:600;margin-top:1px' }, _('Drop %s').format(fmtK(p.drops))) : null
+				p.drops > 0 ? E('div', { 'class': 'anpu-mono', 'style': 'color:var(--anpu-err);font-weight:600;margin-top:1px' }, _('Drop %s').format(fmtK(p.drops))) : null
 			].filter(Boolean)));
 		});
 	}
@@ -1712,7 +1861,7 @@ function updateAllDom() {
 	if (mh) {
 		var bad = M.totalDrops > 0 || M.p7.stalled;
 		mh.textContent = bad ? _('Congestion / Drops') : _('All Healthy');
-		mh.style.color = bad ? 'var(--error-color-high,#dc2626)' : 'var(--success-color-high,#16a34a)';
+		mh.style.color = bad ? 'var(--anpu-err)' : 'var(--anpu-ok)';
 	}
 
 	// 6. Bottom Per-Client & PPE Flow Views
@@ -1761,7 +1910,7 @@ return view.extend({
 							E('div', { 'style': 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' }, [
 								E('h2', { 'class': 'anpu-hdr-title' }, _('Airoha SoC Status')),
 								E('span', { 'class': 'anpu-badge anpu-badge-off', 'id': 'anpu-live-badge' }, [
-									E('span', { 'class': 'anpu-dot anpu-live-dot', 'id': 'anpu-live-dot', 'style': 'background:var(--success-color-high,#16a34a)' }),
+									E('span', { 'class': 'anpu-dot anpu-live-dot', 'id': 'anpu-live-dot', 'style': 'background:var(--anpu-ok)' }),
 									E('span', { 'id': 'anpu-live-txt' }, _('Live') + ' \u00b7 ' + _st.pollSec + 's')
 								])
 							]),
@@ -1794,7 +1943,7 @@ return view.extend({
 								if (r) r.classList.toggle('anpu-paused', _st.paused);
 								var dot = document.getElementById('anpu-live-dot');
 								var lt = document.getElementById('anpu-live-txt');
-								if (dot) dot.style.background = _st.paused ? 'var(--warn-color-high,#d97706)' : 'var(--success-color-high,#16a34a)';
+								if (dot) dot.style.background = _st.paused ? 'var(--anpu-warn)' : 'var(--anpu-ok)';
 								if (lt) lt.textContent = _st.paused ? _('Paused') : (_('Live') + ' \u00b7 ' + _st.pollSec + 's');
 							}
 						}, _('Pause'))
@@ -1818,7 +1967,7 @@ return view.extend({
 						E('div', { 'style': 'display:flex;align-items:center;gap:8px;font-size:11.5px', 'class': 'anpu-mono anpu-muted' }, [
 							E('span', { 'id': 'anpu-freq-min' }, fmtFreq(st.cpu_min_freq)),
 							E('div', { 'class': 'anpu-bar-track', 'style': 'flex:1;height:9px' }, [
-								E('div', { 'id': 'anpu-freq-fill', 'class': 'anpu-bar-fill', 'style': 'width:50%;background:var(--success-color-high,#16a34a)' })
+								E('div', { 'id': 'anpu-freq-fill', 'class': 'anpu-bar-fill', 'style': 'width:50%;background:var(--anpu-ok)' })
 							]),
 							E('span', { 'id': 'anpu-freq-max' }, fmtFreq(st.cpu_max_freq))
 						])
@@ -1863,8 +2012,8 @@ return view.extend({
 					]),
 					E('div', { 'style': 'display:flex;flex-direction:column;gap:4px' }, [
 						E('div', { 'class': 'anpu-bar-track' }, [
-							E('div', { 'id': 'anpu-kpi-hwbar', 'class': 'anpu-bar-fill', 'style': 'width:100%;background:var(--success-color-high,#16a34a)' }),
-							E('div', { 'id': 'anpu-kpi-cpubar', 'class': 'anpu-bar-fill', 'style': 'width:0%;background:var(--warn-color-high,#d97706)' })
+							E('div', { 'id': 'anpu-kpi-hwbar', 'class': 'anpu-bar-fill', 'style': 'width:100%;background:var(--anpu-ok)' }),
+							E('div', { 'id': 'anpu-kpi-cpubar', 'class': 'anpu-bar-fill', 'style': 'width:0%;background:var(--anpu-warn)' })
 						]),
 						E('div', { 'style': 'display:flex;justify-content:space-between;font-size:11px', 'class': 'anpu-muted anpu-mono' }, [
 							E('span', { 'id': 'anpu-kpi-hwt' }, 'HW 0 Mbps'),
@@ -1958,7 +2107,7 @@ return view.extend({
 				]),
 				E('div', { 'id': 'anpu-topo-body' }),
 				E('div', { 'class': 'anpu-insp' }, [
-					E('strong', { 'id': 'anpu-insp-title', 'style': 'color:var(--primary-color-high,#2563eb)' }, _('Client Traffic Path')),
+					E('strong', { 'id': 'anpu-insp-title', 'style': 'color:var(--anpu-pri-txt)' }, _('Client Traffic Path')),
 					E('span', { 'id': 'anpu-insp-desc', 'class': 'anpu-muted' }, '')
 				])
 			]),
@@ -1991,11 +2140,11 @@ return view.extend({
 					E('div', { 'style': 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px', 'class': 'anpu-muted anpu-mono' }, [
 						E('div', { 'style': 'display:flex;flex-wrap:wrap;gap:12px' }, [
 							E('span', { 'style': 'display:inline-flex;align-items:center;gap:5px' }, [
-								E('span', { 'class': 'anpu-dot', 'style': 'background:var(--success-color-high,#16a34a)' }),
+								E('span', { 'class': 'anpu-dot', 'style': 'background:var(--anpu-ok)' }),
 								E('span', { 'id': 'anpu-leg-a' }, '-')
 							]),
 							E('span', { 'style': 'display:inline-flex;align-items:center;gap:5px' }, [
-								E('span', { 'class': 'anpu-dot', 'style': 'background:var(--warn-color-high,#d97706)' }),
+								E('span', { 'class': 'anpu-dot', 'style': 'background:var(--anpu-warn)' }),
 								E('span', { 'id': 'anpu-leg-b' }, '-')
 							])
 						]),
@@ -2015,7 +2164,7 @@ return view.extend({
 						]),
 						E('div', { 'style': 'display:flex;justify-content:space-between;font-size:12px', 'class': 'anpu-mono anpu-muted' }, [
 							E('span', { 'id': 'anpu-cdm4-q' }, 'IQ 0   OQ 0'),
-							E('span', { 'id': 'anpu-cdm4-rate', 'style': 'color:#9333ea;font-weight:600' }, '0 Mbps')
+							E('span', { 'id': 'anpu-cdm4-rate', 'style': 'color:var(--anpu-wifi);font-weight:600' }, '0 Mbps')
 						]),
 						E('div', { 'id': 'anpu-wifi-bands', 'class': 'anpu-band-grid' })
 					]),
@@ -2033,7 +2182,7 @@ return view.extend({
 
 			// ── Row 5 (Bottom): Per-Client Live Traffic & PPE Hardware Flow Table ──
 			E('div', { 'class': 'anpu-card', 'style': 'gap:10px' }, [
-				E('div', { 'style': 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border-color-low,#e2e8f0)' }, [
+				E('div', { 'style': 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--anpu-bd-low)' }, [
 					E('div', { 'style': 'display:flex;flex-wrap:wrap;align-items:center;gap:8px' }, [
 						E('div', { 'class': 'anpu-pill-grp' }, [
 							E('button', { 'type': 'button', 'class': 'anpu-pill anpu-btab anpu-pill-on', 'data-view': 'clients', 'click': function() { setBottomView('clients'); } }, _('Client Live Traffic')),
