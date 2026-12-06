@@ -1497,18 +1497,23 @@ get_frame_engine() {
 	read_netdev_bytes "br-lan"
 	local br_lan_json=$(printf '{"rx_bytes":%d,"tx_bytes":%d}' "$NET_RX_B" "$NET_TX_B")
 
-	local lan_ports_json="" lp
+	local lan_ports_json="" lp wifi_sw_rx=0 wifi_sw_tx=0
 	for lp in "${ROOT}"/sys/class/net/br-lan/brif/*; do
 		[ -e "$lp" ] || continue
 		lp=$(basename "$lp")
-		case "$lp" in
-			phy*|wlan*) continue ;;
-		esac
 		[ "$lp" = "$WAN_IFACE" ] && continue
 		read_netdev_bytes "$lp"
+		case "$lp" in
+			phy*|wlan*)
+				wifi_sw_rx=$((wifi_sw_rx + NET_RX_B))
+				wifi_sw_tx=$((wifi_sw_tx + NET_TX_B))
+				continue
+				;;
+		esac
 		[ -n "$lan_ports_json" ] && lan_ports_json="${lan_ports_json},"
 		lan_ports_json="${lan_ports_json}\"$(json_escape "$lp")\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B}}"
 	done
+	local wifi_sw_json=$(printf '{"rx_bytes":%d,"tx_bytes":%d}' "$wifi_sw_rx" "$wifi_sw_tx")
 
 	local g1_ifs="$SW_PORTS_RAW"
 	[ -z "$g1_ifs" ] && g1_ifs="$GDM_IFACES_1"
@@ -1589,8 +1594,8 @@ get_frame_engine() {
 	printf '"gdm_meta":%s,"gdm1":%s,"gdm2":%s,"gdm3":%s,"gdm4":%s,' "$C_GDM_META_JSON" "$gdm1_j" "$gdm2_j" "$gdm3_j" "$gdm4_j"
 	printf '"cdm1":{"tx":%d,"rx_cpu":%d,"rx_hwf":%d,"rx_cpu_drop":%d,"rx_hwf_drop":%d},' "$cdm1_tx" "$cdm1_rxcpu" "$cdm1_rxhwf" "$cdm1_rxcpud" "$cdm1_rxhwfd"
 	printf '"cdm2":{"tx":%d,"rx_cpu":%d,"rx_hwf":%d,"rx_cpu_drop":%d,"rx_hwf_drop":%d},' "$cdm2_tx" "$cdm2_rxcpu" "$cdm2_rxhwf" "$cdm2_rxcpud" "$cdm2_rxhwfd"
-	printf '"qdma0":%s,"cpu_stat":%s,"wan":%s,"br_lan":%s,"lan_ports":{%s},"wifi_bands":%s,"wifi_stations":%s}' \
-		"$qdma0_json" "$CPU_STAT_JSON" "$WAN_JSON" "$br_lan_json" "$lan_ports_json" "$WIFI_BANDS_JSON" "$WIFI_STATIONS_JSON"
+	printf '"qdma0":%s,"cpu_stat":%s,"wan":%s,"br_lan":%s,"wifi_sw":%s,"lan_ports":{%s},"wifi_bands":%s,"wifi_stations":%s}' \
+		"$qdma0_json" "$CPU_STAT_JSON" "$WAN_JSON" "$br_lan_json" "$wifi_sw_json" "$lan_ports_json" "$WIFI_BANDS_JSON" "$WIFI_STATIONS_JSON"
 }
 
 case "$1" in
