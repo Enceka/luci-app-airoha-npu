@@ -432,7 +432,17 @@ parse_dt_reserved_memory() {
 
 detect_wed() {
 	WED_ACTIVE="false"
-	local w we
+	HAS_WIFI="false"
+	local _phy w we
+	for _phy in "${ROOT}"/sys/class/ieee80211/*; do
+		if [ -e "$_phy" ]; then
+			HAS_WIFI="true"
+			break
+		fi
+	done
+	# CONFIG_NET_AIROHA_SOC_WED=y registers /sys/kernel/debug/wed0 on every
+	# AN7581 board even with no Wi-Fi radio attached; require an actual PHY.
+	[ "$HAS_WIFI" = "true" ] || return
 	for w in "${ROOT}"/sys/kernel/debug/wed*; do
 		if [ -d "$w" ]; then
 			WED_ACTIVE="true"
@@ -911,7 +921,7 @@ discover_gdms() {
 load_static_cache() {
 	if [ -z "$ROOT" ] && [ -r "$STATIC_CACHE" ]; then
 		. "$STATIC_CACHE" 2>/dev/null
-		if [ "$C_CACHE_VER" = "2" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ]; then
+		if [ "$C_CACHE_VER" = "3" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ]; then
 			return 0
 		fi
 	fi
@@ -1011,6 +1021,7 @@ load_static_cache() {
 	fi
 
 	discover_gdms
+	C_HAS_WIFI="$HAS_WIFI"
 	C_WED_ACTIVE="$WED_ACTIVE"
 	C_GDM_META_JSON="$GDM_META_JSON"
 	C_SMAC_MAP_JSON="$SMAC_MAP_JSON"
@@ -1049,11 +1060,11 @@ load_static_cache() {
 	C_NPU_DEVICE_E=$(json_escape "${C_NPU_DEVICE:-}")
 	C_QDMA_POOL_PROFILE_E=$(json_escape "$C_QDMA_POOL_PROFILE")
 	to_uint "${C_NPU_CLOCK:-0}"; C_NPU_CLOCK=$_U
-	C_CACHE_VER=2
+	C_CACHE_VER=3
 
 	if [ -z "$ROOT" ]; then
 		{
-			printf 'C_CACHE_VER=2\n'
+			printf 'C_CACHE_VER=3\n'
 			printf 'C_SOC=%s\n' "$(sh_quote "$C_SOC")"
 			printf 'C_BOARD_MODEL=%s\n' "$(sh_quote "$C_BOARD_MODEL")"
 			printf 'C_BOARD_MODEL_E=%s\n' "$(sh_quote "$C_BOARD_MODEL_E")"
@@ -1071,6 +1082,7 @@ load_static_cache() {
 			printf 'C_QDMA_POOL_PROFILE_E=%s\n' "$(sh_quote "$C_QDMA_POOL_PROFILE_E")"
 			printf 'C_CPU_COUNT=%s\n' "$(sh_quote "$C_CPU_COUNT")"
 			printf 'C_THERMAL_PATH=%s\n' "$(sh_quote "$C_THERMAL_PATH")"
+			printf 'C_HAS_WIFI=%s\n' "$(sh_quote "$C_HAS_WIFI")"
 			printf 'C_WED_ACTIVE=%s\n' "$(sh_quote "$C_WED_ACTIVE")"
 			printf 'C_GDM_META_JSON=%s\n' "$(sh_quote "$C_GDM_META_JSON")"
 			printf 'C_SMAC_MAP_JSON=%s\n' "$(sh_quote "$C_SMAC_MAP_JSON")"
@@ -1169,8 +1181,8 @@ get_status() {
 		to_uint "$pll_freq"; pll_freq=$_U
 	fi
 
-	printf '{"board_model":"%s","wed_active":%s,"npu_mt7916_rx":%s,"npu_version":"%s","npu_loaded":%s,"npu_device":"%s","npu_clock":%d,"npu_cores":%d,"offload_bound":%d,"offload_total":%d,"memory_regions":%s,"qdma_regions":%s,"qdma_pool_profile":"%s","intra_bss":%s,"smac_map":%s,"cpu_cur_freq":%d,"cpu_hw_freq":%d,"cpu_governor":"%s","cpu_avail_governors":"%s","cpu_min_freq":%d,"cpu_max_freq":%d,"cpu_avail_freqs":"%s","cpu_count":%d,"pll_freq_mhz":%d,"soc":"%s","oc_min_mhz":%d,"oc_max_mhz":%d,"cpu_temp":%d}' \
-		"$C_BOARD_MODEL_E" "$C_WED_ACTIVE" "$C_NPU_MT7916_RX" \
+	printf '{"board_model":"%s","has_wifi":%s,"wed_active":%s,"npu_mt7916_rx":%s,"npu_version":"%s","npu_loaded":%s,"npu_device":"%s","npu_clock":%d,"npu_cores":%d,"offload_bound":%d,"offload_total":%d,"memory_regions":%s,"qdma_regions":%s,"qdma_pool_profile":"%s","intra_bss":%s,"smac_map":%s,"cpu_cur_freq":%d,"cpu_hw_freq":%d,"cpu_governor":"%s","cpu_avail_governors":"%s","cpu_min_freq":%d,"cpu_max_freq":%d,"cpu_avail_freqs":"%s","cpu_count":%d,"pll_freq_mhz":%d,"soc":"%s","oc_min_mhz":%d,"oc_max_mhz":%d,"cpu_temp":%d}' \
+		"$C_BOARD_MODEL_E" "${C_HAS_WIFI:-false}" "$C_WED_ACTIVE" "$C_NPU_MT7916_RX" \
 		"$C_NPU_VER_E" "$C_NPU_LOADED" "$C_NPU_DEVICE_E" "$C_NPU_CLOCK" "$C_NPU_CORES" "$offload_bound" "$offload_total" "$C_REGIONS" \
 		"$C_QDMA_REGIONS" "$C_QDMA_POOL_PROFILE_E" "$intra_json" "$C_SMAC_MAP_JSON" \
 		"$cpu_cur_freq" "$cpu_hw_freq" "${cpu_governor:-unknown}" "$cpu_avail_governors" "$cpu_min_freq" "$cpu_max_freq" "$cpu_avail_freqs" "$C_CPU_COUNT" "$pll_freq" "${soc:-unknown}" \
@@ -1863,7 +1875,7 @@ get_frame_engine() {
 		qdma0_json="{\"total\":${q0_total},\"free\":${q0_free},\"min_free\":${q0_min_free},\"wred\":${q0_wred}}"
 	fi
 
-	printf '{"soc":"%s","ts_ms":%d,"wed_active":%s,"pse_ports":[%s],"pse_used":%d,"pse_free":%d,' "$soc" "$ts_ms" "$C_WED_ACTIVE" "$pse_ports" "$pse_used" "$pse_free"
+	printf '{"soc":"%s","ts_ms":%d,"has_wifi":%s,"wed_active":%s,"pse_ports":[%s],"pse_used":%d,"pse_free":%d,' "$soc" "$ts_ms" "${C_HAS_WIFI:-false}" "$C_WED_ACTIVE" "$pse_ports" "$pse_used" "$pse_free"
 	printf '"gdm_meta":%s,"gdm1":%s,"gdm2":%s,"gdm3":%s,"gdm4":%s,' "$C_GDM_META_JSON" "$gdm1_j" "$gdm2_j" "$gdm3_j" "$gdm4_j"
 	printf '"cdm1":{"tx":%d,"rx_cpu":%d,"rx_hwf":%d,"rx_cpu_drop":%d,"rx_hwf_drop":%d},' "$cdm1_tx" "$cdm1_rxcpu" "$cdm1_rxhwf" "$cdm1_rxcpud" "$cdm1_rxhwfd"
 	printf '"cdm2":{"tx":%d,"rx_cpu":%d,"rx_hwf":%d,"rx_cpu_drop":%d,"rx_hwf_drop":%d},' "$cdm2_tx" "$cdm2_rxcpu" "$cdm2_rxhwf" "$cdm2_rxcpud" "$cdm2_rxhwfd"
