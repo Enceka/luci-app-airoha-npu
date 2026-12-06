@@ -1600,6 +1600,71 @@ set_overclock() {
 		"$soc" "$target_mhz" "$actual" "$pcw_int" "$posdiv" "$warn"
 }
 
+# Restore stock cpufreq governor and hardware min/max bounds, exiting any
+# direct-PLL overclock and clearing saved /etc/config/cpufreq overrides.
+reset_cpufreq() {
+	local path=/sys/devices/system/cpu/cpufreq/policy0
+	local avail_govs avail_freqs def_gov="" minf=0 maxf=0 f hw_cur=""
+
+	if [ ! -d "$path" ]; then
+		echo '{"error":"cpufreq interface not available"}'
+		return
+	fi
+
+	avail_govs=$(cat "$path/scaling_available_governors" 2>/dev/null)
+	for g in ondemand schedutil conservative performance; do
+		case " $avail_govs " in
+			*" $g "*) def_gov="$g"; break ;;
+		esac
+	done
+	[ -n "$def_gov" ] || def_gov=$(echo "$avail_govs" | awk '{print $1}')
+
+	avail_freqs=$(cpufreq_selectable)
+	[ -r "$path/cpuinfo_min_freq" ] && read -r minf < "$path/cpuinfo_min_freq" 2>/dev/null
+	[ -r "$path/cpuinfo_max_freq" ] && read -r maxf < "$path/cpuinfo_max_freq" 2>/dev/null
+	to_uint "$minf"; minf=$_U
+	to_uint "$maxf"; maxf=$_U
+	# Ensure maxf is selectable (e.g. when boost is off on AN7583)
+	if [ -n "$avail_freqs" ]; then
+		local lo=0 hi=0
+		for f in $avail_freqs; do
+			to_uint "$f"; f=$_U
+			[ "$f" -gt 0 ] || continue
+			[ "$lo" -eq 0 ] || [ "$f" -lt "$lo" ] && lo="$f"
+			[ "$f" -gt "$hi" ] && hi="$f"
+		done
+		[ "$lo" -gt 0 ] && [ "$minf" -lt "$lo" ] && minf="$lo"
+		[ "$hi" -gt 0 ] && { [ "$maxf" -eq 0 ] || [ "$maxf" -gt "$hi" ]; } && maxf="$hi"
+	fi
+
+	# Wide bounds first (max before min) to avoid transient min > max rejection
+	[ "$maxf" -gt 0 ] && echo "$maxf" > "$path/scaling_max_freq" 2>/dev/null
+	[ "$minf" -gt 0 ] && echo "$minf" > "$path/scaling_min_freq" 2>/dev/null
+
+	# Switching governor makes BL31 reprogram ARMPLL back to the stock OPP table.
+	# If direct-PLL OC left cpuinfo_cur_freq unreadable and we were already on
+	# def_gov, briefly nudge via powersave so BL31 executes set_performance_state.
+	[ -n "$def_gov" ] && echo "$def_gov" > "$path/scaling_governor" 2>/dev/null
+	[ -r "$path/cpuinfo_cur_freq" ] && read -r hw_cur < "$path/cpuinfo_cur_freq" 2>/dev/null || hw_cur=""
+	to_uint "$hw_cur"
+	if [ "$_U" -eq 0 ] && [ -n "$def_gov" ]; then
+		case " $avail_govs " in
+			*" powersave "*)
+				echo powersave > "$path/scaling_governor" 2>/dev/null
+				echo "$def_gov" > "$path/scaling_governor" 2>/dev/null
+				;;
+		esac
+	fi
+
+	if command -v uci > /dev/null 2>&1 && [ -f /etc/config/cpufreq ]; then
+		uci -q delete cpufreq.cpufreq 2>/dev/null || true
+		uci -q commit cpufreq 2>/dev/null || true
+	fi
+
+	printf '{"result":"ok","governor":"%s","min_freq":%d,"max_freq":%d}' \
+		"$(json_escape "${def_gov:-unknown}")" "$minf" "$maxf"
+}
+
 # devmem prints "0x....." on success and nothing on failure. Feeding an
 # empty result into $(( )) is a hard syntax error in ash: the variable stays
 # unset and then serialises into malformed JSON ("iq":,...) which kills the
@@ -1808,7 +1873,7 @@ get_frame_engine() {
 
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"}}'
+		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{}}'
 		;;
 	call)
 		case "$2" in
@@ -1835,6 +1900,9 @@ case "$1" in
 			setOverclock)
 				read input
 				set_overclock "$input"
+				;;
+			resetCpuFreq)
+				reset_cpufreq
 				;;
 			getFrameEngine)
 				get_frame_engine
