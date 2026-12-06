@@ -1020,6 +1020,14 @@ function showRpcWarning(r) {
 	if (r && r.warning) ui.addNotification(null, E('p', {}, r.warning), 'warning');
 }
 
+function refreshCpuNow() {
+	return L.resolveDefault(callNpuStatus(true), null).then(function(st) {
+		if (!st || !_st.latest || !_st.latest.metrics) return;
+		_st.latest.st = Object.assign({}, _st.latest.st || {}, st);
+		updateAllDom();
+	});
+}
+
 function renderGovSelect(avail, active) {
 	var gs = (avail || '').trim().split(/\s+/).filter(Boolean);
 	if (!gs.length) return E('span', { 'class': 'anpu-muted' }, _('N/A'));
@@ -1033,7 +1041,10 @@ function renderGovSelect(avail, active) {
 			else { previous = sel.value; showRpcWarning(r); }
 		}).catch(function(e) {
 			sel.value = previous; ui.addNotification(null, E('p', {}, _('Could not set the governor: %s').format(e.message)), 'error');
-		}).then(function() { sel.disabled = false; });
+		}).then(function() {
+			sel.disabled = false;
+			return refreshCpuNow();
+		});
 	});
 	return sel;
 }
@@ -1060,7 +1071,10 @@ function renderFreqSelect(kind, avail, cur) {
 		}).catch(function(e) {
 			sel.value = previous;
 			ui.addNotification(null, E('p', {}, (isMin ? _('Could not set the minimum frequency: %s') : _('Could not set the maximum frequency: %s')).format(e.message)), 'error');
-		}).then(function() { sel.disabled = false; });
+		}).then(function() {
+			sel.disabled = false;
+			return refreshCpuNow();
+		});
 	});
 	return sel;
 }
@@ -1089,6 +1103,7 @@ function applyOverclock(btn, mhz) {
 	}).then(function() {
 		btn.disabled = false;
 		btn.textContent = _('Apply');
+		return refreshCpuNow();
 	});
 }
 
@@ -1789,9 +1804,9 @@ function updateAllDom() {
 	if (elFreqMin) elFreqMin.textContent = fmtFreq(st.cpu_min_freq);
 	if (elFreqMax) elFreqMax.textContent = fmtFreq(fs.max);
 
-	var gs = document.getElementById('anpu-gov-sel'); if (gs && !gs.matches(':focus')) gs.value = st.cpu_governor || '';
-	var mn = document.getElementById('anpu-minfreq-sel'); if (mn && !mn.matches(':focus')) mn.value = String(st.cpu_min_freq || 0);
-	var mx = document.getElementById('anpu-maxfreq-sel'); if (mx && !mx.matches(':focus')) mx.value = String(st.cpu_max_freq || 0);
+	var gs = document.getElementById('anpu-gov-sel'); if (gs && !gs.disabled && !gs.matches(':focus')) gs.value = st.cpu_governor || '';
+	var mn = document.getElementById('anpu-minfreq-sel'); if (mn && !mn.disabled && !mn.matches(':focus')) mn.value = String(st.cpu_min_freq || 0);
+	var mx = document.getElementById('anpu-maxfreq-sel'); if (mx && !mx.disabled && !mx.matches(':focus')) mx.value = String(st.cpu_max_freq || 0);
 
 	var elNpuBadge = document.getElementById('anpu-npu-badge');
 	if (elNpuBadge) {
@@ -2050,11 +2065,16 @@ function updateAllDom() {
 }
 
 function collect() {
-	return Promise.all([
-		L.resolveDefault(callNpuStatus(true), {}),
-		L.resolveDefault(callPpeEntries(), {}),
-		L.resolveDefault(callFrameEngine(), {})
-	]);
+	// Fetch lightweight getStatus first so cpuinfo_cur_freq reflects the true
+	// resting frequency before getFrameEngine/getPpeEntries wake ondemand.
+	return L.resolveDefault(callNpuStatus(true), {}).then(function(st) {
+		return Promise.all([
+			L.resolveDefault(callPpeEntries(), {}),
+			L.resolveDefault(callFrameEngine(), {})
+		]).then(function(rest) {
+			return [st, rest[0], rest[1]];
+		});
+	});
 }
 
 function restartPoll() {
