@@ -454,7 +454,8 @@ function processSnapshot(st, ppe, fe) {
 	}
 
 	// br-lan carries 100% of Linux CPU-routed and router-terminated LAN traffic,
-	// whereas PPE/WED/NPU hardware offload bypasses br-lan completely.
+	// while wifi_sw (phy*-ap* netdev stats) carries non-WED / non-Intra-BSS
+	// software-bridged Wi-Fi traffic. Hardware offload bypasses both.
 	var brCur = (fe && fe.br_lan) || null, brPre = (prevFe && prevFe.br_lan) || null;
 	var brDownMbps = 0, brUpMbps = 0;
 	if (dt > 0 && brCur && brPre) {
@@ -462,6 +463,19 @@ function processSnapshot(st, ppe, fe) {
 		brUpMbps = (deltaU(brCur.rx_bytes, brPre.rx_bytes) * 8) / (dt * 1e6);
 	}
 	var brCpuMbps = brDownMbps + brUpMbps;
+
+	var wswCur = (fe && fe.wifi_sw) || null, wswPre = (prevFe && prevFe.wifi_sw) || null;
+	var wswTxMbps = 0, wswRxMbps = 0;
+	if (dt > 0 && wswCur && wswPre) {
+		wswTxMbps = (deltaU(wswCur.tx_bytes, wswPre.tx_bytes) * 8) / (dt * 1e6);
+		wswRxMbps = (deltaU(wswCur.rx_bytes, wswPre.rx_bytes) * 8) / (dt * 1e6);
+	}
+	// Software-bridged Wi-Fi traffic not already counted in br-lan (e.g. non-offloaded Wi-Fi<->Wi-Fi)
+	var wifiSwBridgeCpu = Math.max(
+		Math.max(0, wswTxMbps - brDownMbps),
+		Math.max(0, wswRxMbps - brUpMbps)
+	);
+	var rawCpuMbps = brCpuMbps + wifiSwBridgeCpu;
 
 	// 3. CDM live offload % and exact flow-conserving Total / HW / CPU throughput split
 	var cdm1C = (fe && fe.cdm1) || {}, cdm2C = (fe && fe.cdm2) || {};
@@ -483,13 +497,13 @@ function processSnapshot(st, ppe, fe) {
 	var localDownMbps = Math.max(0, lanDownSum - wanDownMbps);
 	var localUpMbps = Math.max(0, lanUpSum - wanUpMbps);
 	var localMbps = Math.max(localDownMbps, localUpMbps);
-	var totalMbps = Math.max(wanTotalMbps + localMbps, ppeHwMbps, brCpuMbps);
+	var totalMbps = Math.max(wanTotalMbps + localMbps, ppeHwMbps, rawCpuMbps);
 
 	var cpuMbps, hwMbps, offloadPct;
 	if (brCur && brPre) {
-		// Account for ~4.5% L2/DSA/GSO framing overhead when br-lan carries virtually all traffic
-		var effectiveBrCpu = (brCpuMbps > totalMbps * 0.88 && wanTotalMbps < totalMbps * 0.15) ? totalMbps : brCpuMbps;
-		cpuMbps = Math.min(totalMbps, effectiveBrCpu);
+		// Account for ~4.5% L2/DSA/GSO framing overhead when Linux CPU carries virtually all traffic
+		var effectiveCpu = (rawCpuMbps > totalMbps * 0.88 && wanTotalMbps < totalMbps * 0.15) ? totalMbps : rawCpuMbps;
+		cpuMbps = Math.min(totalMbps, effectiveCpu);
 		hwMbps = Math.max(0, totalMbps - cpuMbps);
 		offloadPct = totalMbps > 0.05 ? (hwMbps / totalMbps) * 100 : cdmLivePct;
 	} else {
@@ -598,38 +612,40 @@ function processSnapshot(st, ppe, fe) {
 		c.totalBytes = Math.max(c.totalBytes, (s.rx_bytes || 0) + (s.tx_bytes || 0));
 	});
 
-	// Attribute PPE flows to real LAN clients by checking orig IPs, new_flow IPs, and eth MACs
+	// Attribute PPE flows to ALL involved LAN clients (supports both WAN-routed
+	// NAT flows and LAN-to-LAN / Intra-BSS flows where both endpoints are local).
 	entries.forEach(function(e) {
 		var key = e.index + '|' + (e.orig || '');
 		var mbps = flowRates[key] || 0;
 		var ethObj = formatPpeEth(e, smacMap, neighMap);
-		var matchedMac = null;
+		var matchedMacs = {};
 		for (var i = 0; i < ethObj.macs.length; i++) {
-			if (clientMap[ethObj.macs[i]]) { matchedMac = ethObj.macs[i]; break; }
+			if (clientMap[ethObj.macs[i]]) matchedMacs[ethObj.macs[i]] = true;
 		}
-		if (!matchedMac) {
-			var ips = extractEndpointIPs(e.orig).concat(extractEndpointIPs(e.new_flow));
-			for (var j = 0; j < ips.length; j++) {
-				if (ipToMac[ips[j]]) { matchedMac = ipToMac[ips[j]]; break; }
+		var ips = extractEndpointIPs(e.orig).concat(extractEndpointIPs(e.new_flow));
+		for (var j = 0; j < ips.length; j++) {
+			if (ipToMac[ips[j]]) matchedMacs[ipToMac[ips[j]]] = true;
+		}
+		var macList = Object.keys(matchedMacs);
+		if (!macList.length) return;
+		macList.forEach(function(matchedMac) {
+			var c = ensureClient(matchedMac);
+			if (!c) return;
+			c.flowCnt++;
+			if (e.state === 'BND') {
+				c.online = true;
+				c.bndCnt++;
+				c.hwMbps += mbps;
+				if (!c.band && mbps > 0) {
+					var isSrc = (e.orig || '').indexOf(c.ip + ':') === 0;
+					if (isSrc) c.upMbps += mbps; else c.downMbps += mbps;
+				}
+				c.totalBytes += (Number(e.bytes) || 0);
+				if (e.smac_id === 15 && c.band) c.hasIbss = true;
+			} else {
+				c.hasUnb = true;
 			}
-		}
-		if (!matchedMac) return;
-		var c = ensureClient(matchedMac);
-		if (!c) return;
-		c.flowCnt++;
-		if (e.state === 'BND') {
-			c.online = true;
-			c.bndCnt++;
-			c.hwMbps += mbps;
-			if (!c.band && mbps > 0) {
-				var isSrc = (e.orig || '').indexOf(c.ip + ':') === 0;
-				if (isSrc) c.upMbps += mbps; else c.downMbps += mbps;
-			}
-			c.totalBytes += (Number(e.bytes) || 0);
-			if (e.smac_id === 15 && c.band) c.hasIbss = true;
-		} else {
-			c.hasUnb = true;
-		}
+		});
 	});
 
 	// Attribute lossless 64-bit wired LAN port hardware speeds to wired clients on that port
