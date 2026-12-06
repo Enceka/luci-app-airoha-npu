@@ -415,3 +415,79 @@ msgstr "Ethernet"
 
 #~ msgid "Unbound:"
 #~ msgstr "Desatado:"
+
+msgid "Bound only (BND)"
+msgstr "Solo enlazados (BND)"
+
+msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
+msgstr "Solo canal CDM; el desvío directo PPE/WED por hardware no se contabiliza aquí"
+
+#, javascript-format
+msgid "Errors: %d"
+msgstr "Errores: %d"
+
+msgid "Filter IP / port / MAC / type..."
+msgstr "Filtrar IP / puerto / MAC / tipo..."
+
+#, javascript-format
+msgid "Frame Engine register view is not enabled on this SoC (%s)"
+msgstr "La vista de registros del motor de tramas no está habilitada en este SoC (%s)"
+
+msgid "Frame Engine status unavailable"
+msgstr "Estado del motor de tramas no disponible"
+
+#, javascript-format
+msgid "Free: %d / %d"
+msgstr "Libre: %d / %d"
+
+#, javascript-format
+msgid "HW Offload: %s%% (live) · total %s%%"
+msgstr "Descarga HW: %s%% (en vivo) · total %s%%"
+
+#, javascript-format
+msgid "Installed: %d"
+msgstr "Instalados: %d"
+
+msgid "Intra-BSS Wi-Fi Offload"
+msgstr "Descarga Wi-Fi intra-BSS"
+
+#, javascript-format
+msgid "Min Free: %d"
+msgstr "Mín. libre: %d"
+
+msgid "No matching PPE entries"
+msgstr "No hay entradas PPE coincidentes"
+
+msgid "Packets / Bytes"
+msgstr "Paquetes / Bytes"
+
+msgid "STALL"
+msgstr "BLOQUEO"
+
+#, javascript-format
+msgid "Showing %d / %d (Bound %d, Total %d)"
+msgstr "Mostrando %d / %d (Enlazados %d, Total %d)"
+
+msgid "Unbound IPv6 candidate slot"
+msgstr "Ranura candidata IPv6 sin enlazar"
+
+msgid "orig"
+msgstr "orig"
+
+msgid "preserve original source MAC"
+msgstr "conservar MAC de origen original"
+
+msgid "OK"
+msgstr "Normal"
+
+msgid "Wi-Fi TDMA / NPU Ring"
+msgstr "Anillo Wi-Fi TDMA / NPU"
+
+msgid "resolved via IPv6 neighbor table"
+msgstr "resuelto mediante la tabla de vecinos IPv6"
+
+msgid "WRED On"
+msgstr "WRED activo"
+
+msgid "WRED Off"
+msgstr "WRED inactivo"

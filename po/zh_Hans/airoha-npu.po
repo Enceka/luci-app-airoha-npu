@@ -320,3 +320,85 @@ msgstr "新流"
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:469
 msgid "Ethernet"
 msgstr "以太网"
+
+msgid "Bound only (BND)"
+msgstr "仅显示已绑定 (BND)"
+
+msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
+msgstr "仅统计经由 CDM 通道的流量，硬件内部 PPE/WED 直通转发不计入此比例"
+
+#, javascript-format
+msgid "Errors: %d"
+msgstr "错误：%d"
+
+msgid "Filter IP / port / MAC / type..."
+msgstr "筛选 IP / 端口 / MAC / 类型..."
+
+#, javascript-format
+msgid "Frame Engine register view is not enabled on this SoC (%s)"
+msgstr "当前芯片平台（%s）未启用帧转发引擎寄存器视图"
+
+msgid "Frame Engine status unavailable"
+msgstr "无法获取帧转发引擎状态"
+
+#, javascript-format
+msgid "Free: %d / %d"
+msgstr "空闲：%d / %d"
+
+#, javascript-format
+msgid "HW Offload: %s%% (live) · total %s%%"
+msgstr "硬件卸载：%s%%（实时）· 累计 %s%%"
+
+#, javascript-format
+msgid "Installed: %d"
+msgstr "已安装：%d"
+
+msgid "Intra-BSS Wi-Fi Offload"
+msgstr "同 BSS 无线直通卸载"
+
+#, javascript-format
+msgid "Min Free: %d"
+msgstr "最低空闲：%d"
+
+msgid "No matching PPE entries"
+msgstr "无匹配的 PPE 流表项"
+
+msgid "Packets / Bytes"
+msgstr "包数 / 流量"
+
+msgid "STALL"
+msgstr "停滞"
+
+#, javascript-format
+msgid "Showing %d / %d (Bound %d, Total %d)"
+msgstr "显示 %d / %d（已绑定 %d，总计 %d）"
+
+msgid "Unbound IPv6 candidate slot"
+msgstr "未绑定的 IPv6 候选槽位"
+
+msgid "orig"
+msgstr "原MAC"
+
+msgid "preserve original source MAC"
+msgstr "保持原始源 MAC"
+
+msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
+msgstr "授予 Airoha 芯片状态访问权限（NPU + CPU + 超频）"
+
+msgid "OK"
+msgstr "正常"
+
+msgid "SoC Status"
+msgstr "芯片状态"
+
+msgid "Wi-Fi TDMA / NPU Ring"
+msgstr "Wi-Fi TDMA / NPU 环"
+
+msgid "resolved via IPv6 neighbor table"
+msgstr "通过 IPv6 邻居表解析"
+
+msgid "WRED On"
+msgstr "WRED 已启用"
+
+msgid "WRED Off"
+msgstr "WRED 已关闭"
