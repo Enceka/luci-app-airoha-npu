@@ -11,6 +11,7 @@ var callSetGovernor = rpc.declare({ object: 'luci.airoha_npu', method: 'setGover
 var callSetMinFreq = rpc.declare({ object: 'luci.airoha_npu', method: 'setMinFreq', params: ['freq'] });
 var callSetMaxFreq = rpc.declare({ object: 'luci.airoha_npu', method: 'setMaxFreq', params: ['freq'] });
 var callSetOverclock = rpc.declare({ object: 'luci.airoha_npu', method: 'setOverclock', params: ['freq_mhz'] });
+var callResetCpuFreq = rpc.declare({ object: 'luci.airoha_npu', method: 'resetCpuFreq' });
 
 /*
  * Scoped stylesheet prefixed with .anpu- so it never leaks into other LuCI
@@ -1130,11 +1131,34 @@ function renderOcControls(soc, ocMin, ocMax) {
 			else applyOverclock(btn, f);
 		}
 	}, _('Apply'));
+	var resetBtn = E('button', {
+		'type': 'button', 'class': 'anpu-btn',
+		'title': _('Restore stock governor, frequency limits, and exit overclock'),
+		'click': function() {
+			resetBtn.disabled = true;
+			resetBtn.textContent = _('Resetting...');
+			callResetCpuFreq().then(function(r) {
+				if (r && r.error) {
+					ui.addNotification(null, E('p', {}, _('Failed: %s').format(r.error)), 'error');
+				} else if (r && r.result === 'ok') {
+					ui.addNotification(null, E('p', {}, _('CPU restored to defaults (%s, %s–%s)').format(
+						r.governor || 'ondemand', fmtFreq(r.min_freq), fmtFreq(r.max_freq))), 'info');
+				}
+			}).catch(function(e) {
+				ui.addNotification(null, E('p', {}, _('Failed: %s').format(e.message)), 'error');
+			}).then(function() {
+				resetBtn.disabled = false;
+				resetBtn.textContent = _('Reset');
+				return refreshCpuNow();
+			});
+		}
+	}, _('Reset'));
 	return E('div', { 'class': 'anpu-oc-row' }, [
 		E('span', { 'class': 'anpu-muted' }, _('Overclock')),
 		inp,
 		E('span', { 'class': 'anpu-muted anpu-mono' }, 'MHz'),
-		btn
+		btn,
+		resetBtn
 	]);
 }
 
