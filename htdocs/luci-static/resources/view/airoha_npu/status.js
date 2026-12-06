@@ -4,7 +4,7 @@
 'require rpc';
 'require ui';
 
-var callNpuStatus = rpc.declare({ object: 'luci.airoha_npu', method: 'getStatus' });
+var callNpuStatus = rpc.declare({ object: 'luci.airoha_npu', method: 'getStatus', params: ['skip_ppe_counts'] });
 var callPpeEntries = rpc.declare({ object: 'luci.airoha_npu', method: 'getPpeEntries' });
 var callFrameEngine = rpc.declare({ object: 'luci.airoha_npu', method: 'getFrameEngine' });
 var callSetGovernor = rpc.declare({ object: 'luci.airoha_npu', method: 'setGovernor', params: ['governor'] });
@@ -353,6 +353,8 @@ function processSnapshot(st, ppe, fe) {
 	var smacMap = st.smac_map || {};
 	var neighMap = buildNeighMap(ppe.v6_neigh);
 	var entries = Array.isArray(ppe.entries) ? ppe.entries : [];
+	if (typeof ppe.bound_count === 'number') st.offload_bound = ppe.bound_count;
+	if (typeof ppe.total_count === 'number') st.offload_total = ppe.total_count;
 
 	// 1. Per-flow live byte rates (Δbytes / Δt)
 	var nextFlowBytes = {};
@@ -1719,7 +1721,7 @@ function updateAllDom() {
 
 function collect() {
 	return Promise.all([
-		L.resolveDefault(callNpuStatus(), {}),
+		L.resolveDefault(callNpuStatus(true), {}),
 		L.resolveDefault(callPpeEntries(), {}),
 		L.resolveDefault(callFrameEngine(), {})
 	]);
