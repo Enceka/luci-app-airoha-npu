@@ -156,6 +156,8 @@ var viewCSS = '\
 .anpu-mob-card{border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);color:var(--anpu-fg-2);padding:9px 10px;display:flex;flex-direction:column;gap:5px;font-size:12px}\
 .anpu-mob-card strong{color:var(--anpu-fg)}\
 .anpu-click{cursor:pointer}\
+.anpu-cli-link{cursor:pointer;font-weight:600;color:var(--anpu-fg);display:inline-block}\
+.anpu-cli-link:hover{color:var(--anpu-pri-txt);text-decoration:underline}\
 .anpu-nowrap{white-space:nowrap}\
 .anpu-break{word-break:break-word;overflow-wrap:anywhere}\
 @media (max-width: 960px){\
@@ -683,6 +685,7 @@ function processSnapshot(st, ppe, fe) {
 	// Wi-Fi -> Wired BND pair map + Wi-Fi -> WAN upload flow counts.
 	var wifiToWiredPairs = {};
 	var wifiWiredAnyPair = {};
+	var flowClientTags = {};
 	entries.forEach(function(e) {
 		var key = e.index + '|' + (e.orig || '');
 		var mbps = flowRates[key] || 0;
@@ -702,6 +705,10 @@ function processSnapshot(st, ppe, fe) {
 		}
 		var macList = Object.keys(matchedMacs);
 		if (!macList.length) return;
+		flowClientTags[key] = macList.map(function(m) {
+			var cm = clientMap[m];
+			return cm ? [m, cm.name, cm.ip, cm.ip6].filter(Boolean).join(' ') : m;
+		}).join(' ');
 
 		if (e.state === 'BND') {
 			var srcCli = srcMac ? clientMap[srcMac] : null;
@@ -935,7 +942,7 @@ function processSnapshot(st, ppe, fe) {
 		smacMap: smacMap, neighMap: neighMap
 	};
 
-	_st.latest = { st: st, ppe: ppe, fe: fe, metrics: metrics, clients: clients, flowRates: flowRates };
+	_st.latest = { st: st, ppe: ppe, fe: fe, metrics: metrics, clients: clients, flowRates: flowRates, flowClientTags: flowClientTags };
 }
 
 /* ── CPU Controls (preserves all /etc/config/cpufreq & PLL overclock logic) ── */
@@ -1530,15 +1537,17 @@ function renderBottomSection() {
 				var barCol = c.pathTone === 'ok' ? 'var(--anpu-ok)' : c.pathTone === 'wifi' ? 'var(--anpu-wifi)' : 'var(--anpu-warn)';
 				var barW = Math.max(3, Math.round((c.totalRate / maxCliRate) * 100));
 				var onDrill = function() {
-					_st.query = c.ip || c.mac;
+					_st.query = c.mac || c.ip;
 					var inp = document.getElementById('anpu-search');
 					if (inp) inp.value = _st.query;
 					setBottomView('flows');
 				};
-				cTbody.appendChild(E('tr', { 'class': 'anpu-click', 'click': onDrill }, [
+				cTbody.appendChild(E('tr', {}, [
 					E('td', {}, [
-						E('div', { 'style': 'font-weight:600' }, c.displayName),
-						E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px' }, (c.ip ? c.ip + ' \u00b7 ' : '') + c.mac)
+						E('div', {}, [
+							E('span', { 'class': 'anpu-cli-link', 'click': onDrill, 'title': _('Filter PPE flows by MAC (IPv4 & IPv6)') }, c.displayName)
+						]),
+						E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px;user-select:text' }, (c.ip ? c.ip + ' \u00b7 ' : '') + c.mac)
 					]),
 					E('td', { 'class': 'anpu-nowrap' }, [
 						E('div', { 'style': 'font-weight:500;color:' + (c.band ? 'var(--anpu-wifi)' : 'var(--anpu-pri-txt)') }, c.access),
@@ -1559,13 +1568,16 @@ function renderBottomSection() {
 					])
 				]));
 
-				cMob.appendChild(E('div', { 'class': 'anpu-mob-card anpu-click', 'click': onDrill }, [
+				cMob.appendChild(E('div', { 'class': 'anpu-mob-card' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
-						E('strong', {}, c.displayName + ' (' + c.access + ')'),
+						E('div', { 'style': 'min-width:0' }, [
+							E('span', { 'class': 'anpu-cli-link', 'click': onDrill }, c.displayName),
+							E('span', { 'class': 'anpu-muted', 'style': 'font-size:11px;margin-left:5px' }, '(' + c.access + ')')
+						]),
 						E('span', { 'class': 'anpu-badge ' + badgeCls }, c.pathLabel)
 					]),
-					E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px;display:flex;justify-content:space-between;gap:6px' }, [
-						E('span', {}, c.ip || c.mac),
+					E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px;display:flex;justify-content:space-between;gap:6px;user-select:text' }, [
+						E('span', {}, (c.ip ? c.ip + ' \u00b7 ' : '') + c.mac),
 						E('span', {}, c.phy)
 					]),
 					E('div', { 'class': 'anpu-mono', 'style': 'display:flex;justify-content:space-between;gap:6px;font-weight:600' }, [
@@ -1581,16 +1593,17 @@ function renderBottomSection() {
 	}
 
 	// 2. PPE Raw Flow Details (sorted by live rate desc, then BND first)
-	var smacMap = M.smacMap || {}, neighMap = M.neighMap || {}, flowRates = _st.latest.flowRates || {};
+	var smacMap = M.smacMap || {}, neighMap = M.neighMap || {}, flowRates = _st.latest.flowRates || {}, flowClientTags = _st.latest.flowClientTags || {};
 	var fFlows = entries.filter(function(e) {
 		if (_st.boundOnly && e.state !== 'BND') return false;
 		if (_st.typeFilter === 'IPv4' && (e.type || '').indexOf('IPv4') === -1) return false;
 		if (_st.typeFilter === 'IPv6' && (e.type || '').indexOf('IPv6') === -1) return false;
 		if (_st.typeFilter === 'IBSS' && e.smac_id !== 15) return false;
 		if (!q) return true;
+		var key = e.index + '|' + (e.orig || '');
 		var ethObj = formatPpeEth(e, smacMap, neighMap);
 		var origFmt = formatPpeFlow(e.orig), newFmt = formatPpeFlow(e.new_flow);
-		return [e.index, e.state, e.type, e.orig, origFmt, e.new_flow, newFmt, e.eth, ethObj.text].join(' ').toLowerCase().indexOf(q) !== -1;
+		return [e.index, e.state, e.type, e.orig, origFmt, e.new_flow, newFmt, e.eth, ethObj.text, flowClientTags[key] || ''].join(' ').toLowerCase().indexOf(q) !== -1;
 	}).sort(function(a, b) {
 		var ra = flowRates[a.index + '|' + (a.orig || '')] || 0;
 		var rb = flowRates[b.index + '|' + (b.orig || '')] || 0;
