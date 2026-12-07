@@ -383,3 +383,7 @@ msgstr ""
 
 msgid "QDMA pool applied."
 msgstr ""
+
+#, javascript-format
+msgid "%s (Default)"
+msgstr ""

@@ -1182,10 +1182,10 @@ get_status() {
 	fi
 
 	qdma_pool_status
-	printf '{"board_model":"%s","has_wifi":%s,"wed_active":%s,"npu_mt7916_rx":%s,"npu_version":"%s","npu_loaded":%s,"npu_device":"%s","npu_clock":%d,"npu_cores":%d,"offload_bound":%d,"offload_total":%d,"memory_regions":%s,"qdma_regions":%s,"qdma_pool_profile":"%s","qdma_pool_configurable":%s,"qdma_pool_desc":%d,"qdma_pool_saved":%d,"mem_total_mib":%d,"cma_total_mib":%d,"cma_free_mib":%d,"intra_bss":%s,"smac_map":%s,"cpu_cur_freq":%d,"cpu_hw_freq":%d,"cpu_governor":"%s","cpu_avail_governors":"%s","cpu_min_freq":%d,"cpu_max_freq":%d,"cpu_avail_freqs":"%s","cpu_count":%d,"pll_freq_mhz":%d,"soc":"%s","oc_min_mhz":%d,"oc_max_mhz":%d,"cpu_temp":%d}' \
+	printf '{"board_model":"%s","has_wifi":%s,"wed_active":%s,"npu_mt7916_rx":%s,"npu_version":"%s","npu_loaded":%s,"npu_device":"%s","npu_clock":%d,"npu_cores":%d,"offload_bound":%d,"offload_total":%d,"memory_regions":%s,"qdma_regions":%s,"qdma_pool_profile":"%s","qdma_pool_configurable":%s,"qdma_pool_desc":%d,"qdma_pool_saved":%d,"qdma_pool_default":%d,"mem_total_mib":%d,"cma_total_mib":%d,"cma_free_mib":%d,"intra_bss":%s,"smac_map":%s,"cpu_cur_freq":%d,"cpu_hw_freq":%d,"cpu_governor":"%s","cpu_avail_governors":"%s","cpu_min_freq":%d,"cpu_max_freq":%d,"cpu_avail_freqs":"%s","cpu_count":%d,"pll_freq_mhz":%d,"soc":"%s","oc_min_mhz":%d,"oc_max_mhz":%d,"cpu_temp":%d}' \
 		"$C_BOARD_MODEL_E" "${C_HAS_WIFI:-false}" "$C_WED_ACTIVE" "$C_NPU_MT7916_RX" \
 		"$C_NPU_VER_E" "$C_NPU_LOADED" "$C_NPU_DEVICE_E" "$C_NPU_CLOCK" "$C_NPU_CORES" "$offload_bound" "$offload_total" "$C_REGIONS" \
-		"$C_QDMA_REGIONS" "$(json_escape "$qdma_pool_profile")" "$qdma_pool_configurable" "$qdma_pool_active" "$qdma_pool_saved" "${mem_total_mib:-0}" "$qdma_cma_total" "$qdma_cma_free" "$intra_json" "$C_SMAC_MAP_JSON" \
+		"$C_QDMA_REGIONS" "$(json_escape "$qdma_pool_profile")" "$qdma_pool_configurable" "$qdma_pool_active" "$qdma_pool_saved" "$qdma_pool_default" "${mem_total_mib:-0}" "$qdma_cma_total" "$qdma_cma_free" "$intra_json" "$C_SMAC_MAP_JSON" \
 		"$cpu_cur_freq" "$cpu_hw_freq" "${cpu_governor:-unknown}" "$cpu_avail_governors" "$cpu_min_freq" "$cpu_max_freq" "$cpu_avail_freqs" "$C_CPU_COUNT" "$pll_freq" "${soc:-unknown}" \
 		"$AIROHA_OC_MIN_MHZ" "$AIROHA_OC_MAX_MHZ" "$cpu_temp"
 }
@@ -1888,6 +1888,8 @@ qdma_desc_path="${ROOT}/sys/devices/platform/soc/1fb50000.ethernet/qdma_hfwd_des
 
 qdma_pool_status() {
 	local active saved total free mode region bytes k mib
+	qdma_pool_default=$(dt_read_u32 "${ROOT}/proc/device-tree/soc/ethernet@1fb50000/airoha,qdma-hfwd-desc" 0)
+	case "$qdma_pool_default" in 2048|4096|8192|16384) ;; *) qdma_pool_default=2048 ;; esac
 	active=0
 	[ -r "$qdma_desc_path" ] && read -r active < "$qdma_desc_path"
 	case "$active" in 2048|4096|8192|16384) ;; *) active=0 ;; esac

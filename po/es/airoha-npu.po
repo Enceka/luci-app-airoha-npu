@@ -718,3 +718,7 @@ msgstr "Guardado. Reinicie para aplicar el nuevo búfer QDMA."
 
 msgid "QDMA pool applied."
 msgstr "Búfer QDMA aplicado."
+
+#, javascript-format
+msgid "%s (Default)"
+msgstr "%s (predeterminado)"

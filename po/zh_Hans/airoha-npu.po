@@ -640,3 +640,7 @@ msgstr "已保存，重启后应用新的 QDMA 缓冲池。"
 
 msgid "QDMA pool applied."
 msgstr "QDMA 缓冲池已应用。"
+
+#, javascript-format
+msgid "%s (Default)"
+msgstr "%s（默认）"

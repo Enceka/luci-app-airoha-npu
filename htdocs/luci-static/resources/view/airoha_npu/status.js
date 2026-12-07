@@ -1848,6 +1848,15 @@ function updateAllDom() {
 	var qrow = document.getElementById('anpu-qdma-row');
 	var qsel = document.getElementById('anpu-qdma-sel');
 	var qhint = document.getElementById('anpu-qdma-hint');
+	var defDesc = st.qdma_pool_default || 2048;
+	if (qsel && qsel.dataset.defSynced !== String(defDesc)) {
+		Array.from(qsel.options).forEach(function(option) {
+			var n = parseInt(option.value, 10);
+			var base = (n / 1024) + 'K (' + (n * 3 / 1024) + ' MiB)';
+			option.textContent = n === defDesc ? _('%s (Default)').format(base) : base;
+		});
+		qsel.dataset.defSynced = String(defDesc);
+	}
 	if (qrow) {
 		if (!st.qdma_pool_configurable) {
 			qrow.style.display = 'none';
