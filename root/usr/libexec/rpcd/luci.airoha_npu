@@ -1831,7 +1831,11 @@ get_frame_engine() {
 	# Also collect underlying physical LAN netdevs for 802.1Q VLAN subinterfaces
 	# (e.g. lan1.101 -> lan1) and non-bridged physical LAN ports so PPE hardware
 	# offload traffic that bypasses software VLAN netdevs is still accounted.
-	for phys_lp in $lan_phys_cand $SW_PORTS_RAW $GDM_IFACES_1 $GDM_IFACES_4; do
+	# Use DSA switch ports instead of the eth0 conduit when DSA ports exist so
+	# conduit traffic (which can include a DSA WAN port) is never double-counted.
+	local g1_lan_cands="$SW_PORTS_RAW"
+	[ -z "$g1_lan_cands" ] && g1_lan_cands="$GDM_IFACES_1"
+	for phys_lp in $lan_phys_cand $g1_lan_cands $GDM_IFACES_4; do
 		[ -n "$phys_lp" ] || continue
 		[ "$phys_lp" = "wed" ] && continue
 		[ "$phys_lp" = "$WAN_IFACE" ] && continue
