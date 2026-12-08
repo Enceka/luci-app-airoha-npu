@@ -1812,3 +1812,172 @@ msgstr "全部终端"
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js
 msgid "%s identified apps · %s categories"
 msgstr "已识别 %s 应用 · %s 分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:310
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:341
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2998
+msgid "QUIC"
+msgstr "QUIC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:340
+msgid "TLS"
+msgstr "TLS"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:342
+msgid "HTTP"
+msgstr "HTTP"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:449
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2770
+msgid "2s"
+msgstr "2 秒"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:490
+#, javascript-format
+msgid "%s bound · v4 %s / v6 %s"
+msgstr "%s 绑定 · v4 %s / v6 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:500
+#, javascript-format
+msgid "Residual: %s"
+msgstr "残余 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:509
+msgid "0 IRQ"
+msgstr "0 IRQ"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:550
+#, javascript-format
+msgid "%s scans/s"
+msgstr "%s 扫/秒"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:551
+#, javascript-format
+msgid "%s clients"
+msgstr "%s 终端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:552
+#, javascript-format
+msgid "%s alerts"
+msgstr "%s 告警"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:559
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2317
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2318
+#, javascript-format
+msgid "%s packets"
+msgstr "%s 包"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:560
+#, javascript-format
+msgid "%s L7"
+msgstr "%s L7"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:561
+#, javascript-format
+msgid "%s clears"
+msgstr "%s 清除"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:565
+msgid "Core 6 · OAF Classification & Risk"
+msgstr "Core 6 · OAF 分类与风险核"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:568
+#, javascript-format
+msgid "%s classified"
+msgstr "%s 已分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:569
+#, javascript-format
+msgid "%s rule hits"
+msgstr "%s 规则命中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1110
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2350
+#, javascript-format
+msgid "%s events"
+msgstr "%s 条事件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1111
+#, javascript-format
+msgid "%s flows"
+msgstr "%s 条流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1211
+msgid "No recent events"
+msgstr "暂无近期事件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1600
+msgid "LAN client (DHCP)"
+msgstr "局域网终端 (DHCP)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2311
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2316
+#, javascript-format
+msgid "RX %s · TX %s"
+msgstr "接收 %s · 发送 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2322
+#, javascript-format
+msgid "%s bound flows"
+msgstr "%s 条绑定流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2360
+#, javascript-format
+msgid "%s apps / %s categories"
+msgstr "%s 应用 / %s 分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2364
+#, javascript-format
+msgid "%s apps"
+msgstr "%s 应用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2369
+#, javascript-format
+msgid "%s categories · %s rules"
+msgstr "%s 分类 · %s 规则"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2386
+msgid "Behavior detection"
+msgstr "行为事件识别"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2387
+msgid "External OAF rule library"
+msgstr "外部 OAF 规则库"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2742
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2886
+msgid "Traffic composition"
+msgstr "流量构成分析"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2745
+msgid "Application categories"
+msgstr "应用分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2746
+msgid "L7 protocols"
+msgstr "L7 协议"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2912
+msgid "Client → application behavior"
+msgstr "终端 → 应用行为分布"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2916
+msgid "Click a device or app to filter logs"
+msgstr "点击设备或应用筛选日志"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2931
+msgid "Event timeline and top domains"
+msgstr "事件时间轴与高频访问域名"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2944
+msgid "Top 6 domains"
+msgstr "高频访问域名 TOP 6"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2950
+msgid "Latest activity"
+msgstr "最新行为动态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2952
+msgid "View all logs"
+msgstr "查看全部日志"

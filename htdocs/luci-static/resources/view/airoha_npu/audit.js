@@ -51,18 +51,26 @@ var css = [
 	'.na-root *{box-sizing:border-box}.na-card{background:var(--na-bg);border:1px solid var(--na-border);border-radius:12px;padding:16px;min-width:0;box-shadow:0 6px 22px rgba(15,23,42,.04)}.na-title{font-size:15px;font-weight:700;margin:0}.na-subtitle,.na-muted,.na-connection{font-size:11px;color:var(--na-muted)}.na-subtitle{margin:4px 0 0}.na-toolbar,.na-header,.na-header-main,.na-toolbar-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.na-toolbar,.na-header{justify-content:space-between}.na-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}',
 	'.na-controls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:15px}.na-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--na-muted);min-width:0}.na-field input,.na-field select,.na-toolbar input,.na-toolbar select{height:32px;min-width:0;margin:0;padding:0 8px;background:var(--na-bg);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px}.na-field input[type=checkbox]{width:18px;height:18px}.na-btn{height:32px;padding:0 11px;border:1px solid var(--na-border);border-radius:6px;background:var(--na-bg);color:var(--na-fg);cursor:pointer;white-space:nowrap}.na-btn:hover{border-color:var(--na-primary)}.na-btn-primary{background:var(--na-primary);border-color:var(--na-primary);color:#fff}.na-btn:disabled{opacity:.55;cursor:wait}.na-dirty{color:#b45309;font-size:11px;font-weight:600}',
 	'.na-status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#64748b;color:#fff}.na-status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.na-status.na-ok{background:#15803d}.na-status.na-warn{background:#b45309}.na-status.na-err{background:#b91c1c}',
-	'.na-pipeline{overflow:hidden;border:1px solid var(--na-border);border-radius:10px;background:linear-gradient(135deg,rgba(37,99,235,.04),rgba(124,58,237,.04))}.na-pipeline svg,.na-chart svg{display:block;width:100%;height:auto}.na-flow{stroke:#2563eb;stroke-width:2;fill:none;opacity:.35}.na-flow-active{opacity:1;stroke-dasharray:8 7;animation:na-flow 1.1s linear infinite}@keyframes na-flow{to{stroke-dashoffset:-30}}.na-pipeline-label{font-size:11px;font-weight:700;fill:var(--na-fg)}.na-pipeline-value{font-size:12px;font-weight:700;fill:#2563eb}.na-pipeline-meta{font-size:9px;fill:var(--na-muted)}.na-svg-pill{font-size:9px;font-weight:700}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.na-core{padding:12px;border:1px solid var(--na-border);border-radius:9px;background:var(--na-sub)}.na-core h3{margin:0 0 8px;font-size:13px}.na-core-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.na-metric{padding:7px 8px;border-radius:7px;background:var(--na-bg);border:1px solid var(--na-border)}.na-metric-label{display:block;color:var(--na-muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-metric-value{display:block;font-size:15px;font-weight:700;margin-top:2px}.na-pulse{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#94a3b8;vertical-align:1px}.na-pulse.na-running{background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:na-pulse 1.6s infinite}@keyframes na-pulse{70%{box-shadow:0 0 0 7px rgba(22,163,74,0)}}',
-	'.na-chart{min-height:250px}.na-chart-head{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;justify-content:space-between;margin-bottom:8px}.na-kpis,.na-legend,.na-tags,.na-filter-bar{display:flex;flex-wrap:wrap;gap:6px}.na-kpi{display:inline-flex;gap:5px;align-items:baseline;padding:5px 8px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;font-size:11px}.na-kpi strong{font-size:14px}.na-legend-item{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:6px;padding:3px 5px;background:transparent;color:var(--na-fg);font-size:11px;cursor:pointer}.na-legend-item:hover,.na-legend-item.na-selected{border-color:var(--na-border);background:var(--na-sub)}.na-swatch{width:8px;height:8px;border-radius:50%;display:inline-block}.na-chart-text{font-size:10px;fill:var(--na-muted)}.na-chart-grid{stroke:var(--na-border);stroke-dasharray:3 5;stroke-width:1}.na-chart-area{fill:url(#na-area-gradient);opacity:.55}.na-chart-line{fill:none;stroke:#2563eb;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.na-chart-line.secondary{stroke:#7c3aed;stroke-width:2}.na-chart-line.tertiary{stroke:#0d9488;stroke-width:2}.na-empty{padding:22px;text-align:center;color:var(--na-muted);font-size:12px}.na-donut-wrap{display:grid;grid-template-columns:minmax(180px,1fr) minmax(140px,1fr);align-items:center;gap:8px}.na-donut svg{display:block;width:100%;height:auto}.na-donut-center{font-size:20px;font-weight:700;fill:var(--na-fg)}.na-donut-caption{font-size:9px;fill:var(--na-muted)}',
+	'.na-chart-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-bottom:6px;min-width:0}.na-kpis,.na-legend,.na-tags,.na-filter-bar{display:flex;flex-wrap:wrap;gap:5px}.na-kpi{display:inline-flex;gap:4px;align-items:baseline;padding:2px 6px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:6px;font-size:11px}.na-legend-item{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:6px;padding:2px 4px;background:transparent;color:var(--na-fg);font-size:11px;cursor:pointer}.na-legend-item:hover,.na-legend-item.na-selected{border-color:var(--na-border);background:var(--na-sub)}.na-swatch{width:7px;height:7px;flex:0 0 7px;border-radius:50%;display:inline-block}.na-chart-text{font-size:10px;fill:var(--na-muted)}.na-chart-grid{stroke:var(--na-border);stroke-dasharray:3 5;stroke-width:1}.na-chart-line{fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.na-empty{padding:22px;text-align:center;color:var(--na-muted);font-size:12px}.na-donut-center{font-size:24px;font-weight:700;fill:var(--na-fg)}.na-donut-caption{font-size:11px;fill:var(--na-muted)}',
 	'.na-bar-list{display:flex;flex-direction:column;gap:9px}.na-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) auto;gap:8px;align-items:center;padding:4px;border-radius:6px;cursor:pointer}.na-bar-row:hover{background:var(--na-sub)}.na-bar-host{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-bar-track{height:8px;border-radius:99px;background:var(--na-border);overflow:hidden}.na-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#7c3aed)}.na-bar-count{font-size:11px;color:var(--na-muted)}.na-client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.na-client{border:1px solid var(--na-border);border-radius:9px;padding:11px;background:var(--na-sub);cursor:pointer;transition:transform .15s,border-color .15s}.na-client:hover{transform:translateY(-2px);border-color:var(--na-primary)}.na-client.na-selected{border-color:var(--na-primary);box-shadow:0 0 0 2px rgba(37,99,235,.15)}.na-client-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.na-client-ip{font-weight:700;font-size:13px}.na-client-body{display:flex;gap:10px;align-items:center;margin-top:9px}.na-gauge{width:62px;height:62px;flex:0 0 62px}.na-gauge-track{stroke:var(--na-border);stroke-width:7;fill:none}.na-gauge-value{stroke-width:7;fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.na-gauge-text{font-size:14px;font-weight:700;fill:var(--na-fg);text-anchor:middle;dominant-baseline:middle}.na-client-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1}.na-stat{font-size:10px;color:var(--na-muted)}.na-stat strong{display:block;color:var(--na-fg);font-size:13px}.na-tag{display:inline-flex;padding:3px 6px;border-radius:999px;background:rgba(217,119,6,.14);color:#b45309;font-size:10px;font-weight:700}.na-tag.red{background:rgba(220,38,38,.14);color:#b91c1c}.na-filter-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 8px;background:rgba(37,99,235,.12);color:var(--na-primary);font-size:11px}.na-filter-chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-weight:700;padding:0}',
 	'.na-table{overflow:auto;border:1px solid var(--na-border);border-radius:8px}.na-table table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px;margin:0;background:var(--na-bg);color:var(--na-fg)}.na-table th,.na-table td{text-align:left;padding:8px;border-bottom:1px solid var(--na-border);white-space:nowrap}.na-table th{background:var(--na-sub);color:var(--na-muted);font-weight:600}.na-table tr:last-child td{border-bottom:0}.na-table .na-host{white-space:normal;overflow-wrap:anywhere;min-width:160px}.na-badge{display:inline-block;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#64748b;color:#fff}.na-badge.ok{background:#15803d}.na-badge.warn{background:#b45309}.na-badge.err{background:#b91c1c}.na-badge.quic{background:#7c3aed}.na-rule-row input,.na-rule-row select{height:29px;margin:0}.na-rule-row td{vertical-align:middle}.na-notice{padding:18px;border-left:4px solid var(--na-primary);background:var(--na-sub);border-radius:8px}.na-alert-title{font-size:13px;margin:0 0 8px}',
-	'@media(max-width:1100px){.na-controls{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:800px){.na-grid{grid-template-columns:1fr}.na-core-grid{grid-template-columns:1fr 1fr}.na-donut-wrap{grid-template-columns:1fr}}@media(max-width:560px){.na-controls,.na-core-grid{grid-template-columns:1fr}.na-card{padding:12px}.na-header-main{align-items:flex-start;flex-direction:column;gap:5px}}',
+	'@media(max-width:800px){.na-grid{grid-template-columns:1fr}}@media(max-width:560px){.na-card{padding:12px}}',
 	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .na-root{--na-bg:var(--surface-color,var(--background-color-high,#252526));--na-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--na-fg:var(--text-color-highest,#e6e6e6);--na-muted:var(--text-color-medium,#adb5bd);--na-border:var(--border-color,#454545)}}:root[data-argon-mode="dark"] .na-root,[data-darkmode="true"] .na-root{--na-bg:var(--surface-color,var(--background-color-high,#252526));--na-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--na-fg:var(--text-color-highest,#e6e6e6);--na-muted:var(--text-color-medium,#adb5bd);--na-border:var(--border-color,#454545)}',
-	'.na-core-live{animation:na-core-live 1.6s ease-in-out infinite}@keyframes na-core-live{50%{opacity:.4}}.na-pipeline{overflow:auto}.na-pipeline svg{min-width:760px}.na-card{border-radius:8px}.na-root .na-table tr,.na-root .na-table td{background:transparent;color:inherit}.na-bar-fill{display:block}.na-donut svg{max-height:180px}.na-alert-title{margin-top:12px}.na-bar-row:focus-visible,.na-client:focus-visible{outline:2px solid var(--na-primary)}@media(prefers-reduced-motion:reduce){.na-flow-active,.na-core-live{animation:none}.na-client{transition:none}}',
+	'.na-card{border-radius:8px}.na-root .na-table tr,.na-root .na-table td{background:transparent;color:inherit}.na-bar-fill{display:block}.na-alert-title{margin-top:12px}.na-bar-row:focus-visible,.na-client:focus-visible{outline:2px solid var(--na-primary)}@media(prefers-reduced-motion:reduce){.na-client{transition:none}}',
 	'.na-root,.na-grid>*{min-width:0}.na-root .na-table{max-width:100%}.na-root .na-table table{width:100%}.na-bar-row{width:100%;text-align:left;background:transparent;color:var(--na-fg);border:0}.na-bar-row[aria-pressed="true"]{background:var(--na-sub)}.na-toolbar-group,.na-toolbar-group input{max-width:100%}@media(max-width:560px){.na-bar-row{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) auto}}',
-	'.na-tabs{display:flex;gap:4px;overflow:auto;border-bottom:1px solid var(--na-border)}.na-tabs .na-btn{border:0;border-bottom:2px solid transparent;border-radius:0;height:41px;background:none}.na-tabs [aria-selected="true"]{color:var(--na-primary);border-bottom-color:currentColor;font-weight:700}.na-pane{display:grid;gap:14px;min-width:0}.na-pane[hidden]{display:none}.na-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.na-summary{padding:10px 12px;border-top:2px solid var(--na-accent);overflow-wrap:anywhere}.na-summary strong{display:block;font-size:19px;margin:4px 0;font-variant-numeric:tabular-nums}.na-summary small{display:block;color:var(--na-muted);line-height:1.55}.na-summary h3{margin:0;font-size:11px;color:var(--na-muted)}.na-chart-scroll{overflow:auto}.na-chart-scroll svg{display:block;width:100%;min-width:470px}.na-ribbon{opacity:.42}.na-sankey g[role=button]{cursor:pointer}.na-sankey g[role=button]:focus-visible text{fill:var(--na-primary);text-decoration:underline}.na-sankey.na-highlight .na-ribbon:not(.na-connected),.na-sankey.na-highlight .na-node:not(.na-connected){opacity:.14}.na-sankey .na-ribbon.na-connected{opacity:.85}.na-sankey text{fill:var(--na-fg);font-size:12px}.na-sankey .na-chart-text{fill:var(--na-muted);font-size:10px}',
+	'.na-tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin:0;border-bottom:1px solid var(--na-border)}.na-tabs .na-btn{border:0;border-bottom:2px solid transparent;border-radius:0;height:32px;background:none}.na-tabs [aria-selected="true"]{color:var(--na-primary);border-bottom-color:currentColor;font-weight:700}.na-pane{display:grid;gap:12px;min-width:0}.na-pane[hidden]{display:none}.na-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.na-summary{padding:11px 13px;border-top:2px solid var(--na-accent);overflow-wrap:anywhere}.na-summary strong{display:block;font-size:19px;margin:2px 0 3px;font-variant-numeric:tabular-nums}.na-summary small{display:block;color:var(--na-muted);line-height:1.4}.na-summary h3{margin:0;font-size:11px;color:var(--na-muted)}',
 	'.na-block{margin-top:12px}.na-stack{display:grid;gap:8px}.na-link{border:0;background:none;color:var(--na-primary);padding:2px 0;cursor:pointer;text-align:left}.na-link:hover{text-decoration:underline}.na-meta{display:block;font-size:11px;color:var(--na-muted);overflow-wrap:anywhere}.na-app{background:#0f766e}.na-category{background:#475569}.na-rule-editor{width:100%;min-height:180px;resize:vertical;padding:10px;background:var(--na-sub);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px;font-family:monospace}.na-file-actions{padding-top:10px}.na-file-actions .na-btn{height:auto;min-height:32px;white-space:normal}.na-file-actions input{max-width:100%;color:var(--na-fg)}.na-transfer{color:var(--na-muted);font-size:11px}.na-pill-line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.na-domain{display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,.5fr);width:100%;gap:8px;align-items:center}.na-domain span{overflow-wrap:anywhere}.na-domain .na-bar-count{display:block}.na-chart-legend{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0}.na-bar-track.na-share{display:inline-block;width:70px;vertical-align:middle;margin-right:6px}',
-	'.na-root h2.na-title,.na-root h3.na-title,.na-root .na-summary h3{padding:0;background:none;border:0;box-shadow:none;color:inherit}.na-root .na-summary h3{color:var(--na-muted)}.na-root .na-summary small.na-pill-line{display:flex}.na-root .na-header .na-title{font-size:17px}.na-category-legend{max-height:180px;overflow:auto}',
-	'@media(max-width:1050px){.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.na-summary{padding:8px}}@media(prefers-reduced-motion:reduce){.na-pulse.na-running{animation:none}}',
+	'.na-root h2.na-title,.na-root h3.na-title,.na-root .na-summary h3{padding:0;background:none;border:0;box-shadow:none;color:inherit;line-height:1.35}.na-root .na-summary h3{color:var(--na-muted)}.na-root .na-summary small.na-pill-line{display:flex;margin-top:2px}.na-root .na-header .na-title{font-size:17px}',
+	'.na-root.cbi-map{container-type:inline-size;width:100%;max-width:100%;margin:0;gap:10px}.na-root .na-header,.na-root .na-header-main,.na-header .na-toolbar-group{gap:8px;min-width:0}.na-connection,.na-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--na-border);border-radius:99px;background:var(--na-sub);font-size:10.5px;font-variant-numeric:tabular-nums}.na-header .na-btn{height:29px;padding:0 8px}.na-control-strip{padding:7px 13px;margin:0}.na-control-strip summary{cursor:pointer;font-size:12px}.na-controls{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:8px}.na-controls .na-btn{white-space:normal}',
+	'.na-root .na-legend-item,.na-root .na-link,.na-root .na-domain{height:auto;min-height:0;line-height:1.35}.na-root .na-legend-item{min-height:22px}.na-root .na-badge{line-height:1.2}.na-root .na-legend-item:focus-visible,.na-root .na-link:focus-visible,.na-root .na-btn:focus-visible{outline:2px solid var(--na-primary);outline-offset:-2px}.na-root .na-kpi{line-height:1.3}',
+	'.na-pipeline-card,.na-overview-card{padding:12px 14px;line-height:1.35;overflow-wrap:anywhere}.na-pipeline-card .na-chart-head{margin-bottom:8px}.na-stages{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch}.na-stage,.na-core{display:grid;align-content:start;gap:3px;padding:8px 10px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;min-width:0}.na-stage strong,.na-core strong{font-size:12px}.na-stage .na-muted{font-variant-numeric:tabular-nums}.na-arrow{width:24px;height:12px;align-self:center;fill:none;stroke:var(--na-primary);stroke-width:1.5;opacity:.45}.na-arrow.na-running{opacity:1}.na-arrow.na-running .na-flow{stroke-dasharray:4 3;animation:na-flow .8s linear infinite}@keyframes na-flow{to{stroke-dashoffset:-7}}.na-ring-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.na-ring-meters .na-bar-track{height:3px}.na-ring-meters .na-bar-fill{background:#0d9488}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.na-core{padding:5px 8px}.na-core .na-pill{background:var(--na-bg);padding:1px 4px}.na-core-dot{display:inline-block;width:7px;height:7px;margin-right:4px;background:#94a3b8;border-radius:50%;vertical-align:1px}.na-core-dot.na-running{background:#16a34a}',
+	'.na-analytics{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:stretch}.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.na-plot svg{display:block;width:100%}.na-throughput{height:175px}.na-throughput-legend{gap:3px 10px}.na-throughput-legend .na-legend-item{padding:0;font-size:11.5px;cursor:default}.na-composition{display:flex;flex-direction:column}.na-segmented{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px}.na-segmented .na-legend-item[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na-border);color:var(--na-primary);font-weight:700}.na-donut-wrap{display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:14px;flex:1}.na-donut svg{display:block;width:140px;max-width:100%;height:auto;margin:auto}.na-donut-legend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-content:center;min-width:0;font-variant-numeric:tabular-nums}.na-donut-legend button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:inherit;text-align:right;width:100%}.na-donut-legend button>span:first-child{display:flex;align-items:center;gap:5px;text-align:left;min-width:0}.na-composition-footer{border-top:1px solid var(--na-border);padding-top:6px;margin-top:6px}.na-composition-footer .na-legend-item,.na-app-chip{background:var(--na-sub);border-color:var(--na-border)}',
+	'.na-device-matrix{display:grid;gap:6px}.na-device-row{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--na-border);border-radius:8px;background:var(--na-sub);min-width:0}.na-device-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}.na-device-head .na-link{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;font-size:12px}.na-device-head .na-pill,.na-app-chip{background:var(--na-bg)}.na-device-meter{display:flex}.na-device-meter>span{min-width:0}.na-app-chip{max-width:100%;text-align:left}.na-app-chip .na-swatch{align-self:center}.na-matrix-footer{display:flex;justify-content:flex-end;margin-top:5px;font-size:11px}.na-timeline{height:68px}.na-timeline-legend{display:flex;gap:3px 9px;flex-wrap:wrap;margin:2px 0 0}.na-timeline-legend .na-meta{display:inline-flex;align-items:center;gap:4px;font-size:10px}.na-domain-heading{border-top:1px solid var(--na-border);margin-top:7px;padding-top:6px}.na-domain-heading .na-title{font-size:12px}.na-root .na-domain{grid-template-columns:minmax(0,1.35fr) 88px auto;gap:8px;padding:5px 6px;line-height:1.2}.na-domain-label{display:flex;align-items:center;gap:5px;min-width:0}.na-root .na-ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.na-domain-label .na-badge{max-width:46%;padding:2px 4px}.na-domain .na-bar-track{height:6px}.na-domain .na-bar-count{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.na-domain-list{display:grid;gap:1px}',
+	'.na-root .na-preview .na-table table{min-width:0;table-layout:fixed}.na-root .na-preview .na-table th,.na-root .na-preview .na-table td{padding:5px 7px;white-space:normal;overflow-wrap:anywhere;min-width:0}.na-preview th:nth-child(1){width:13%}.na-preview th:nth-child(4){width:23%}.na-preview th:nth-child(5){width:15%}.na-preview th:nth-child(6){width:12%}.na-preview .na-table tr:nth-child(even){background:var(--na-sub)}',
+	'@container (max-width:690px){.na-analytics,.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1fr)}.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:520px){.na-stages{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);row-gap:5px}.na-arrow:nth-child(4){display:none}.na-stage{padding:4px 6px;gap:1px}.na-core-grid{gap:4px;margin-top:5px}.na-core{padding:4px;gap:2px}.na-core strong,.na-stage strong{font-size:11px}.na-core .na-pill-line{gap:2px}.na-core .na-pill{border:0;padding:0;background:none;font-size:9px;line-height:1.2}.na-summary{padding:8px 9px}.na-domain{font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1fr) minmax(24px,55px) auto;gap:5px}.na-donut-wrap{grid-template-columns:minmax(0,128px) minmax(0,1fr);gap:8px}}',
+	'@container (max-width:480px){.na-preview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-preview table,.na-preview tbody{display:block}.na-preview tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-preview tr:last-child,.na-root .na-preview .na-table td{border-bottom:0}.na-preview td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:10px}.na-preview td[colspan]{grid-column:1/-1}}@media(prefers-reduced-motion:reduce){.na-arrow .na-flow{animation:none}}',
+	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{width:100%;max-width:100%}.na-root .na-throughput-legend .na-legend-item{min-height:0}.na-root .na-status{line-height:1.35}.na-overview-card .na-empty{padding:10px}.na-device-head .na-link .na-muted{color:var(--na-muted)}@container (max-width:520px){.na-pipeline-card{padding:7px 10px}.na-pipeline-card .na-chart-head{margin-bottom:4px}.na-stage{padding:3px 6px}.na-core-grid{margin-top:4px}.na-core strong,.na-stage strong{line-height:1.2}}',
+	'.na-root .na-link,.na-root .na-tabs [aria-selected="true"],.na-root .na-segmented [aria-pressed="true"]{color:var(--link-color,var(--na-primary))}',
 ].join('');
 
 var state = {
@@ -79,6 +87,8 @@ var state = {
 	category: '',
 	app: '',
 	tab: 'overview',
+	composition: 'category',
+	plotObserver: null,
 	paused: false,
 	fileBusy: false,
 	cfgDirty: false,
@@ -201,12 +211,13 @@ function categoryKey(item) {
 function appKey(item) {
 	return item.app_name ? 'app:' + (n(item.app_id) || item.app_name) : 'other';
 }
-function jumpToStream(key, value) {
+function jumpToStream(key, value, client) {
 	['client', 'domain', 'category', 'app', 'filter'].forEach(function (name) {
 		state[name] = '';
 	});
 	state.protocol = 'ALL';
 	state[key] = value;
+	if (client) state.client = client;
 	find('na-search').value = '';
 	selectTab('stream', true);
 }
@@ -296,6 +307,7 @@ function statusBadge(value) {
 }
 function protocolLabel(value) {
 	var labels = {
+		QUIC: _('QUIC'),
 		TLS_SNI: _('TLS SNI'),
 		QUIC_SNI: _('QUIC SNI'),
 		QUIC_INIT: _('QUIC Initial'),
@@ -319,6 +331,17 @@ var engines = [
 	['HTTP_HOST', '#0d9488'],
 	['DNS_QUERY', '#b96b09'],
 	['SIGNATURE', '#be4167'],
+];
+var otherEngines = [
+	['SAMPLE', '#64748b'],
+	['NONE', '#94a3b8'],
+];
+var protocolGroups = [
+	['TLS_SNI', _('TLS'), ['TLS_SNI'], '#2563eb'],
+	['QUIC', _('QUIC'), ['QUIC_SNI', 'QUIC_INIT'], '#7c3aed'],
+	['HTTP_HOST', _('HTTP'), ['HTTP_HOST'], '#0d9488'],
+	['DNS_QUERY', _('DNS'), ['DNS_QUERY'], '#b96b09'],
+	['SIGNATURE', _('Signature'), ['SIGNATURE'], '#be4167'],
 ];
 var categoryColors = [
 	'#0d9488',
@@ -423,253 +446,164 @@ function renderStatus(data) {
 		state.paused
 			? _('Refresh paused')
 			: data.running === true
-				? _('Live · 2s')
+				? _('2s')
 				: _('Waiting for auditor'),
 	);
 }
 
+function coreDot(status) {
+	return el('span', {
+		class: 'na-core-dot' + (n(status) === 2 ? ' na-running' : ''),
+		'aria-hidden': 'true',
+	});
+}
+
+function coreStatus(data, status) {
+	return n(status) === 2
+		? _('RUNNING')
+		: data.available
+			? _('STOPPED')
+			: _('UNAVAILABLE');
+}
+
 function renderPipeline(data) {
-	var node = find('na-pipeline');
-	if (!node) return;
-	var scroll = node.scrollLeft;
-	clear(node);
-	var values = stats(data),
-		header = data.hdr || {},
-		core6 = data.core6 || {},
-		running = data.running === true;
-	var latest = state.history[state.history.length - 1] || {
-		throughput: 0,
-		dpiPacketRate: 0,
-		scanRate: 0,
-	};
-	var decoded =
-		n(values.l7_tls) + n(values.l7_http) + n(values.l7_quic) + n(values.l7_dns);
+	var node = find('na-pipeline'),
+		values = stats(data),
+		header = data.hdr || {};
+	var core6 = data.core6 || {},
+		latest = state.history[state.history.length - 1] || {};
 	var highestRisk = (data.clients || []).reduce(function (maximum, client) {
 		return Math.max(maximum, n(client.risk_score));
 	}, 0);
-	var svg = svgEl('svg', {
-		viewBox: '0 0 920 328',
-		role: 'img',
-		'aria-label': _('Real-time hardware pipeline'),
+	var decoded =
+		n(values.l7_tls) + n(values.l7_http) + n(values.l7_quic) + n(values.l7_dns);
+	var rings = [256, 128].map(function (size, index) {
+		var used =
+			n(values['rx16_q' + index + '_dma']) -
+			n(values['rx16_q' + index + '_cpu']);
+		return [((used % size) + size) % size, size];
 	});
-	var blocks = [
+	var stages = [
+		[_('GDM1–4 Hardware Ports'), _('%s Mbps').format(fixed(latest.throughput))],
 		[
-			16,
-			_('GDM1–4 Hardware Ports'),
-			_('Throughput: %s Mbps').format(fixed(latest.throughput)),
-			_('Unsigned 32-bit byte delta'),
-		],
-		[
-			244,
 			_('PPE Hardware Flow Table'),
-			_('Bound flows: %s').format(num(values.foe_bound_total)),
-			_('IPv4 %s · IPv6 %s').format(
+			_('%s bound · v4 %s / v6 %s').format(
+				num(values.foe_bound_total),
 				num(values.foe_v4_bound),
 				num(values.foe_v6_bound),
 			),
 		],
 		[
-			472,
 			_('PCE Bypass Copy · CRSN 0x1b'),
-			_('Sampling: %s pkt/s').format(fixed(latest.dpiPacketRate)),
-			_('DPI auto-cleared: %s').format(num(values.dpi_clears_ok)),
+			_('%s pkt/s').format(fixed(latest.dpiPacketRate)) +
+				' · ' +
+				_('Residual: %s').format(num(values.foe_dpi_marked)),
 		],
-		[700, _('QDMA0/1 RX16 Exclusive Ring'), _('0 ARM IRQ'), ''],
+		[
+			_('QDMA0/1 RX16 Exclusive Ring'),
+			'Q0 ' +
+				rings[0].join('/') +
+				' · Q1 ' +
+				rings[1].join('/') +
+				' · ' +
+				_('0 IRQ'),
+		],
 	];
-	blocks.forEach(function (block) {
-		svg.appendChild(
-			svgEl('rect', {
-				x: block[0],
-				y: 16,
-				width: 204,
-				height: 115,
-				rx: 9,
-				fill: 'var(--na-bg)',
-				stroke: 'var(--na-border)',
-			}),
-		);
-		svg.appendChild(
-			svgText(block[1], {
-				x: block[0] + 10,
-				y: 39,
-				class: 'na-pipeline-label',
-			}),
-		);
-		if (block[0] === 700)
-			svg.appendChild(
-				svgEl('rect', {
-					x: 710,
-					y: 48,
-					width: 112,
-					height: 20,
-					rx: 10,
-					fill: '#15803d',
-				}),
+	var stageStrip = el('div', { class: 'na-stages' });
+	stages.forEach(function (stage, index) {
+		if (index)
+			stageStrip.appendChild(
+				svgEl(
+					'svg',
+					{
+						class: 'na-arrow' + (data.running === true ? ' na-running' : ''),
+						viewBox: '0 0 24 12',
+						'aria-hidden': 'true',
+					},
+					[
+						svgEl('path', { class: 'na-flow', d: 'M1 6H21' }),
+						svgEl('path', { d: 'M17 2L22 6L17 10' }),
+					],
+				),
 			);
-		svg.appendChild(
-			svgText(block[2], {
-				x: block[0] + 10,
-				y: 64,
-				class: block[0] === 700 ? 'na-svg-pill' : 'na-pipeline-value',
-				fill: block[0] === 700 ? '#fff' : undefined,
-				'text-anchor': block[0] === 700 ? 'middle' : undefined,
-				...(block[0] === 700 ? { x: 766, y: 61 } : {}),
-			}),
-		);
-		svg.appendChild(
-			svgText(block[3], { x: block[0] + 10, y: 83, class: 'na-pipeline-meta' }),
-		);
-	});
-	for (var index = 0; index < blocks.length - 1; index++)
-		svg.appendChild(
-			svgEl('path', {
-				d: 'M ' + (blocks[index][0] + 204) + ' 72 H ' + blocks[index + 1][0],
-				class: 'na-flow ' + (running ? 'na-flow-active' : ''),
-			}),
-		);
-	var marked = n(values.foe_dpi_marked);
-	svg.appendChild(
-		svgEl('rect', {
-			x: 482,
-			y: 93,
-			width: 184,
-			height: 24,
-			rx: 12,
-			fill: marked ? '#b45309' : '#15803d',
-		}),
-	);
-	svg.appendChild(
-		svgText(_('Residual marks: %s').format(num(marked)), {
-			x: 574,
-			y: 109,
-			'text-anchor': 'middle',
-			class: 'na-svg-pill',
-			fill: '#fff',
-		}),
-	);
-	[256, 128].forEach(function (size, ring) {
-		var used =
-			(((n(values['rx16_q' + ring + '_dma']) -
-				n(values['rx16_q' + ring + '_cpu'])) %
-				size) +
-				size) %
-			size;
-		var top = 83 + ring * 25;
-		svg.appendChild(
-			svgText(_('QDMA %s · %s/%s').format(ring, used, size), {
-				x: 710,
-				y: top,
-				class: 'na-pipeline-meta',
-			}),
-		);
-		svg.appendChild(
-			svgEl('rect', {
-				x: 710,
-				y: top + 4,
-				width: 184,
-				height: 5,
-				rx: 3,
-				fill: 'var(--na-border)',
-			}),
-		);
-		svg.appendChild(
-			svgEl('rect', {
-				x: 710,
-				y: top + 4,
-				width: (used / size) * 184,
-				height: 5,
-				rx: 3,
-				fill: '#0d9488',
-			}),
+		stageStrip.appendChild(
+			el('div', { class: 'na-stage' }, [
+				el('strong', {}, stage[0]),
+				el('span', { class: 'na-muted' }, stage[1]),
+				index === 3
+					? el(
+							'div',
+							{ class: 'na-ring-meters', 'aria-hidden': 'true' },
+							rings.map(function (ring) {
+								return progressBar(ring[0] / ring[1]);
+							}),
+						)
+					: null,
+			]),
 		);
 	});
 	var cores = [
 		[
-			16,
 			_('Core 4 · L3/L4 Behavior'),
 			header.core4_state,
-			[_('FOE scans/s'), _('Active clients'), _('Anomaly alerts')],
 			[
-				fixed(latest.scanRate),
-				num(values.active_clients),
-				num(values.alerts_total),
+				_('%s scans/s').format(fixed(latest.scanRate)),
+				_('%s clients').format(num(values.active_clients)),
+				_('%s alerts').format(num(values.alerts_total)),
 			],
 		],
 		[
-			322,
 			_('Core 5 · L7 + QUIC Decryption'),
 			header.core5_state,
-			[_('RX16 packets'), _('Decoded L7 flows'), _('Auto-clears')],
-			[num(values.rx16_pkts), num(decoded), num(values.dpi_clears_ok)],
+			[
+				_('%s packets').format(num(values.rx16_pkts)),
+				_('%s L7').format(num(decoded)),
+				_('%s clears').format(num(values.dpi_clears_ok)),
+			],
 		],
 		[
-			628,
-			_('Core 6 · Rules & Risk'),
+			_('Core 6 · OAF Classification & Risk'),
 			core6.state,
 			[
-				_('Active rules'),
-				_('Rule hits'),
-				_('Highest risk'),
-				_('OAF classified events'),
+				_('%s classified').format(num((data.oaf || {}).classified_events)),
+				_('%s rule hits').format(num(core6.rule_hits_total)),
+				_('Risk %s').format(num(highestRisk)),
 			],
-			[
-				num(core6.rules_active),
-				num(core6.rule_hits_total),
-				num(highestRisk),
-				num((data.oaf || {}).classified_events),
-			],
+			_('Active rules') + ': ' + num(core6.rules_active),
 		],
 	];
-	cores.forEach(function (core) {
-		svg.appendChild(
-			svgEl('path', {
-				d: 'M 802 131 V 153 H ' + (core[0] + 138) + ' V 175',
-				class: 'na-flow ' + (running ? 'na-flow-active' : ''),
+	clear(node);
+	node.appendChild(stageStrip);
+	node.appendChild(
+		el(
+			'div',
+			{ class: 'na-core-grid' },
+			cores.map(function (core) {
+				return el('div', { class: 'na-core', title: core[3] }, [
+					el('strong', { title: coreStatus(data, core[1]) }, [
+						coreDot(core[1]),
+						core[0],
+					]),
+					el(
+						'div',
+						{ class: 'na-pill-line' },
+						core[2].map(function (metric) {
+							return el('span', { class: 'na-pill' }, metric);
+						}),
+					),
+				]);
 			}),
-		);
-		svg.appendChild(
-			svgEl('rect', {
-				x: core[0],
-				y: 175,
-				width: 276,
-				height: 136,
-				rx: 9,
-				fill: 'var(--na-bg)',
-				stroke: 'var(--na-border)',
-			}),
-		);
-		svg.appendChild(
-			svgEl('circle', {
-				cx: core[0] + 16,
-				cy: 196,
-				r: 4,
-				fill: n(core[2]) === 2 ? '#16a34a' : '#94a3b8',
-				class: n(core[2]) === 2 ? 'na-core-live' : '',
-			}),
-		);
-		svg.appendChild(
-			svgText(core[1], { x: core[0] + 28, y: 200, class: 'na-pipeline-label' }),
-		);
-		core[3].forEach(function (label, metricIndex) {
-			svg.appendChild(
-				svgText(label, {
-					x: core[0] + 14,
-					y: 224 + metricIndex * 24,
-					class: 'na-pipeline-meta',
-				}),
-			);
-			svg.appendChild(
-				svgText(core[4][metricIndex], {
-					x: core[0] + 260,
-					y: 224 + metricIndex * 24,
-					'text-anchor': 'end',
-					class: 'na-pipeline-value',
-				}),
-			);
-		});
-	});
-	node.appendChild(svg);
-	node.scrollLeft = scroll;
+		),
+	);
+}
+
+function progressBar(proportion) {
+	return el('span', { class: 'na-bar-track' }, [
+		el('span', {
+			class: 'na-bar-fill',
+			style: 'width:' + clamp(proportion * 100, 0, 100) + '%',
+		}),
+	]);
 }
 
 function chartPath(points) {
@@ -696,392 +630,629 @@ function chartPath(points) {
 	return path;
 }
 function renderCharts() {
-	var node = find('na-throughput-chart');
-	if (!node) return;
-	clear(node);
-	var history = state.history;
-	if (!history.length) {
-		node.appendChild(
-			el(
-				'div',
-				{ class: 'na-empty' },
-				_('Collecting the first telemetry sample…'),
-			),
-		);
-		return;
-	}
-	var width = 720,
-		height = 300,
-		left = 48,
-		right = 48,
-		top = 18,
-		upperBottom = 166,
-		lowerTop = 196,
-		lowerBottom = 272,
-		plot = width - left - right;
-	var latest = history[history.length - 1];
-	var max = Math.max(
-		1,
-		Math.max.apply(
-			null,
-			history.map(function (item) {
-				return item.throughput;
-			}),
-		),
-	);
-	var secondary = Math.max(
-		1,
-		Math.max.apply(
-			null,
-			history.map(function (item) {
-				return Math.max(item.rx16Rate, item.dpiRate);
-			}),
-		),
-	);
-	var flowMax = Math.max(
-		1,
-		Math.max.apply(
-			null,
-			history.map(function (item) {
-				return item.foeBound;
-			}),
-		),
-	);
-	function x(index) {
-		return (
-			left +
-			plot * clamp(1 - (latest.time - history[index].time) / 120000, 0, 1)
-		);
-	}
-	function y(value, maximum, start, end) {
-		return end - clamp(value / maximum, 0, 1) * (end - start);
-	}
+	var node = find('na-throughput-chart'),
+		history = state.history;
+	if (!history.length) return;
+	var latest = history[history.length - 1],
+		width = node.clientWidth || 560;
+	var height = 175,
+		left = 40,
+		right = width - 36;
 	var svg = svgEl('svg', {
 		viewBox: '0 0 ' + width + ' ' + height,
+		height: height,
 		role: 'img',
 		'aria-label': _('Real-time throughput and bypass sampling trend'),
 	});
-	var defs = svgEl('defs', {}),
-		gradient = svgEl('linearGradient', {
-			id: 'na-area-gradient',
-			x1: '0',
-			x2: '0',
-			y1: '0',
-			y2: '1',
-		});
-	gradient.appendChild(
-		svgEl('stop', {
-			offset: '0%',
-			'stop-color': '#2563eb',
-			'stop-opacity': '.42',
-		}),
-	);
-	gradient.appendChild(
-		svgEl('stop', {
-			offset: '100%',
-			'stop-color': '#2563eb',
-			'stop-opacity': '.02',
-		}),
-	);
-	defs.appendChild(gradient);
-	svg.appendChild(defs);
-	[0, 0.25, 0.5, 0.75, 1].forEach(function (ratio) {
-		var upperY = y(max * ratio, max, top, upperBottom),
-			lowerY = y(secondary * ratio, secondary, lowerTop, lowerBottom);
-		svg.appendChild(
-			svgEl('line', {
-				x1: left,
-				y1: upperY,
-				x2: width - right,
-				y2: upperY,
-				class: 'na-chart-grid',
-			}),
-		);
-		svg.appendChild(
-			svgEl('line', {
-				x1: left,
-				y1: lowerY,
-				x2: width - right,
-				y2: lowerY,
-				class: 'na-chart-grid',
-			}),
-		);
-		if (ratio < 1) {
-			svg.appendChild(
-				svgText(fixed(max * ratio), {
-					x: 4,
-					y: upperY + 3,
-					class: 'na-chart-text',
-				}),
-			);
-			svg.appendChild(
-				svgText(fixed(secondary * ratio, 0), {
-					x: 4,
-					y: lowerY + 3,
-					class: 'na-chart-text',
-				}),
-			);
-			svg.appendChild(
-				svgText(fixed(flowMax * ratio, 0), {
-					x: width - right + 6,
-					y: lowerY + 3,
-					class: 'na-chart-text',
-				}),
-			);
-		}
-	});
-	var primary = history.map(function (item, index) {
-		return [x(index), y(item.throughput, max, top, upperBottom)];
-	});
-	svg.appendChild(
-		svgEl('path', {
-			d:
-				chartPath(primary) +
-				' L ' +
-				x(history.length - 1) +
-				' ' +
-				upperBottom +
-				' L ' +
-				x(0) +
-				' ' +
-				upperBottom +
-				' Z',
-			class: 'na-chart-area',
-		}),
-	);
-	svg.appendChild(
-		svgEl('path', { d: chartPath(primary), class: 'na-chart-line' }),
-	);
-	[
-		['rx16Rate', secondary, '#7c3aed'],
-		['dpiRate', secondary, '#0d9488'],
-		['foeBound', flowMax, '#d97706'],
-	].forEach(function (series) {
-		var points = history.map(function (item, index) {
-			return [x(index), y(item[series[0]], series[1], lowerTop, lowerBottom)];
-		});
-		svg.appendChild(
-			svgEl('path', {
-				d: chartPath(points),
-				class: 'na-chart-line',
-				style: 'stroke:' + series[2],
-			}),
-		);
-	});
-	[
-		[0, _('−120s')],
-		[0.5, _('−60s')],
-		[1, _('Now')],
-	].forEach(function (label) {
-		svg.appendChild(
-			svgText(label[1], {
-				x: left + plot * label[0],
-				y: height - 7,
-				class: 'na-chart-text',
-				'text-anchor':
-					label[0] === 1 ? 'end' : label[0] === 0 ? 'start' : 'middle',
-			}),
-		);
-	});
-	svg.appendChild(
-		svgText(_('Mbps'), { x: left, y: 12, class: 'na-chart-text' }),
-	);
-	svg.appendChild(
-		svgText(_('Packets/s'), {
-			x: left,
-			y: lowerTop - 7,
-			class: 'na-chart-text',
-		}),
-	);
-	svg.appendChild(
-		svgText(_('Flows'), {
-			x: width - right,
-			y: lowerTop - 7,
-			'text-anchor': 'end',
-			class: 'na-chart-text',
-		}),
-	);
-	node.appendChild(svg);
-	var kpis = find('na-throughput-kpis'),
-		peak = Math.max.apply(
-			null,
-			history.map(function (item) {
-				return item.throughput;
-			}),
-		);
-	if (kpis) {
-		clear(kpis);
-		kpis.appendChild(
-			el('span', { class: 'na-kpi' }, [
-				_('Current'),
-				el('strong', {}, _('%s Mbps').format(fixed(latest.throughput))),
-			]),
-		);
-		kpis.appendChild(
-			el('span', { class: 'na-kpi' }, [
-				_('Peak'),
-				el('strong', {}, _('%s Mbps').format(fixed(peak))),
-			]),
-		);
-	}
-	var legend = find('na-throughput-legend');
-	if (legend) {
-		clear(legend);
+	var series = [
 		[
-			[
-				_('Hardware forwarding throughput'),
-				'#2563eb',
-				_('%s Mbps').format(fixed(latest.throughput)),
-			],
-			[
-				_('RX16 bypass sampling'),
-				'#7c3aed',
-				_('%s pkt/s').format(fixed(latest.rx16Rate)),
-			],
-			[
-				_('DPI auto-clear rate'),
-				'#0d9488',
-				_('%s /s').format(fixed(latest.dpiRate)),
-			],
-			[_('PPE bound flows'), '#d97706', num(latest.foeBound)],
-		].forEach(function (item) {
-			legend.appendChild(
-				el('span', { class: 'na-legend-item' }, [
-					el('span', { class: 'na-swatch', style: 'background:' + item[1] }),
-					item[0] + ' ' + item[2],
-				]),
+			'throughput',
+			'#3979ed',
+			_('Hardware forwarding throughput'),
+			_('%s Mbps'),
+		],
+		['rx16Rate', '#9465eb', _('RX16 bypass sampling'), _('%s pkt/s')],
+		['dpiRate', '#0d9488', _('DPI auto-clear rate'), _('%s /s')],
+		['foeBound', '#d97706', _('PPE bound flows'), '%s'],
+	];
+	var peak = Math.max.apply(
+		null,
+		history.map(function (item) {
+			return item.throughput;
+		}),
+	);
+	var rateMax = history.reduce(function (maximum, item) {
+		return Math.max(maximum, item.rx16Rate, item.dpiRate);
+	}, 1);
+	var flowMax = history.reduce(function (maximum, item) {
+		return Math.max(maximum, item.foeBound);
+	}, 1);
+	var upper = [15, 72],
+		lower = [95, 154],
+		throughputMax = Math.max(0.1, peak);
+	function grid(bounds, maximum, unit, rightMaximum) {
+		var digits = rightMaximum ? (maximum >= 10 ? 0 : 1) : 2;
+		svg.appendChild(
+			svgText(unit, { x: left, y: bounds[0] - 4, class: 'na-chart-text' }),
+		);
+		if (rightMaximum)
+			svg.appendChild(
+				svgText(_('Flows'), {
+					x: right,
+					y: bounds[0] - 4,
+					class: 'na-chart-text',
+					'text-anchor': 'end',
+				}),
 			);
+		[0, 0.5, 1].forEach(function (ratio) {
+			var y = bounds[1] - ratio * (bounds[1] - bounds[0]);
+			svg.appendChild(
+				svgEl('line', {
+					x1: left,
+					x2: right,
+					y1: y,
+					y2: y,
+					class: 'na-chart-grid',
+				}),
+			);
+			svg.appendChild(
+				svgText(fixed(maximum * ratio, digits), {
+					x: left - 5,
+					y: y + 3,
+					class: 'na-chart-text',
+					'text-anchor': 'end',
+				}),
+			);
+			if (rightMaximum && (ratio !== 0.5 || rightMaximum % 2 === 0))
+				svg.appendChild(
+					svgText(fixed(rightMaximum * ratio, 0), {
+						x: right + 4,
+						y: y + 3,
+						class: 'na-chart-text',
+					}),
+				);
 		});
 	}
+	grid(upper, throughputMax, _('Mbps'));
+	grid(lower, rateMax, _('Packets/s'), flowMax);
+	series.forEach(function (item, index) {
+		var bounds = index ? lower : upper;
+		var maximum = !index ? throughputMax : index === 3 ? flowMax : rateMax;
+		var points = history.map(function (sample) {
+			return [
+				right -
+					(right - left) * clamp((latest.time - sample.time) / 120000, 0, 1),
+				bounds[1] -
+					(bounds[1] - bounds[0]) * clamp(sample[item[0]] / maximum, 0, 1),
+			];
+		});
+		var path = chartPath(points),
+			end = points[points.length - 1];
+		if (index < 2)
+			svg.appendChild(
+				svgEl('path', {
+					d:
+						path +
+						' L ' +
+						end[0] +
+						' ' +
+						bounds[1] +
+						' H ' +
+						points[0][0] +
+						' Z',
+					fill: item[1],
+					'fill-opacity': '.14',
+				}),
+			);
+		svg.appendChild(
+			svgEl('path', { d: path, class: 'na-chart-line', stroke: item[1] }),
+		);
+		svg.appendChild(
+			svgEl('circle', { cx: end[0], cy: end[1], r: 2.4, fill: item[1] }),
+		);
+	});
+	[_('−120s'), _('−60s'), _('Now')].forEach(function (label, index) {
+		svg.appendChild(
+			svgText(label, {
+				x: left + ((right - left) * index) / 2,
+				y: 170,
+				class: 'na-chart-text',
+				'text-anchor': ['start', 'middle', 'end'][index],
+			}),
+		);
+	});
+	clear(node);
+	node.appendChild(svg);
+	find('na-throughput-kpis').replaceChildren(
+		...[
+			[_('Current'), latest.throughput],
+			[_('Peak'), peak],
+		].map(function (item) {
+			return el('span', { class: 'na-kpi' }, [
+				item[0],
+				el('strong', {}, _('%s Mbps').format(fixed(item[1]))),
+			]);
+		}),
+	);
+	var legend = find('na-throughput-legend');
+	clear(legend);
+	series.forEach(function (item, index) {
+		legend.appendChild(
+			el('span', { class: 'na-legend-item' }, [
+				swatch(item[1]),
+				item[2] +
+					' ' +
+					(index === 3
+						? num(latest[item[0]])
+						: item[3].format(fixed(latest[item[0]]))),
+			]),
+		);
+	});
 }
 
-function protocolCounts(events) {
-	var counts = Object.create(null);
-	engines.forEach(function (item) {
-		counts[item[0]] = 0;
+function observePlots() {
+	if (state.plotObserver) state.plotObserver.disconnect();
+	state.plotObserver = new ResizeObserver(function (entries) {
+		entries.forEach(function (entry) {
+			if (!entry.contentRect.width || state.tab !== 'overview') return;
+			if (entry.target.id === 'na-throughput-chart') renderCharts();
+			else renderTimeline(state.data);
+		});
 	});
-	(events || []).forEach(function (event) {
-		var key = engine(event);
-		if (counts[key] !== undefined) counts[key]++;
+	['na-throughput-chart', 'na-timeline'].forEach(function (id) {
+		state.plotObserver.observe(find(id));
 	});
-	return counts;
 }
-function renderDonut(data) {
-	var counts = protocolCounts(data.events || []);
-	drawDonut(
-		'na-donut',
-		'na-protocol-legend',
-		_('L7 protocol distribution'),
-		engines.map(function (item) {
-			var key = item[0];
-			return {
-				label: protocolLabel(key),
-				hits: counts[key],
-				color: item[1],
-				action: function () {
-					jumpToStream('protocol', key);
-				},
-			};
-		}),
+
+function swatch(color) {
+	return el('span', {
+		class: 'na-swatch',
+		style: 'background:' + color,
+		'aria-hidden': 'true',
+	});
+}
+
+function protocolMatches(event, protocol) {
+	var key = engine(event);
+	return (
+		key === protocol ||
+		(protocol === 'QUIC' && (key === 'QUIC_SNI' || key === 'QUIC_INIT'))
 	);
 }
-function drawDonut(chartId, legendId, label, items) {
-	var node = find(chartId),
-		legend = find(legendId);
-	clear(node);
-	clear(legend);
-	var total = items.reduce(function (sum, item) {
-			return sum + n(item.hits);
-		}, 0),
-		circumference = 2 * Math.PI * 72,
-		offset = 0;
-	var totalBytes = items.reduce(function (sum, item) {
-		return sum + n(item.bytes);
-	}, 0);
-	var svg = svgEl('svg', {
-		viewBox: '0 0 220 220',
-		role: 'img',
-		'aria-label': label,
+
+function categoryColor(key) {
+	if (key === 'other') return '#64748b';
+	var index = 0;
+	for (var offset = 0; offset < key.length; offset++)
+		index = (index * 31 + key.charCodeAt(offset)) % (categoryColors.length - 1);
+	return categoryColors[index];
+}
+
+function renderComposition(data) {
+	var events = data.events || [];
+	var protocols = protocolGroups.map(function (group) {
+		return {
+			label: group[1],
+			color: group[3],
+			hits: events.filter(function (event) {
+				return group[2].includes(engine(event));
+			}).length,
+			action: function () {
+				jumpToStream('protocol', group[0]);
+			},
+		};
 	});
-	svg.appendChild(
-		svgEl('circle', {
-			cx: 110,
-			cy: 110,
-			r: 72,
-			stroke: 'var(--na-border)',
-			'stroke-width': 22,
-			fill: 'none',
-		}),
-	);
-	items.forEach(function (item) {
-		var length = total ? (n(item.hits) / total) * circumference : 0;
-		if (length) {
-			svg.appendChild(
-				svgEl(
-					'circle',
+	var categories = state.composition === 'category';
+	var items = categories
+		? categoryRows(data)
+				.map(function (item) {
+					var key = categoryKey(item);
+					return {
+						label: item.name,
+						hits: n(item.hits),
+						bytes: item.bytes,
+						color: categoryColor(key),
+						action: function () {
+							jumpToStream('category', key);
+						},
+					};
+				})
+				.filter(function (item) {
+					return item.hits > 0;
+				})
+		: engines
+				.concat(otherEngines)
+				.map(function (item) {
+					return {
+						label: protocolLabel(item[0]),
+						color: item[1],
+						hits: events.filter(function (event) {
+							return engine(event) === item[0];
+						}).length,
+						action: function () {
+							jumpToStream('protocol', item[0]);
+						},
+					};
+				})
+				.filter(function (item) {
+					return item.hits > 0;
+				});
+	var chart = find('na-donut'),
+		legend = find('na-donut-legend'),
+		footer = find('na-protocol-footer');
+	var signature = JSON.stringify([state.composition, items]);
+	if (
+		chart.dataset.signature !== signature &&
+		!legend.contains(document.activeElement)
+	) {
+		chart.dataset.signature = signature;
+		var svg = svgEl('svg', {
+			viewBox: '0 0 140 140',
+			role: 'img',
+			'aria-label': categories
+				? _('OAF category distribution')
+				: _('L7 protocol distribution'),
+		});
+		var total = items.reduce(function (sum, item) {
+			return sum + item.hits;
+		}, 0);
+		var totalBytes = items.reduce(function (sum, item) {
+			return sum + n(item.bytes);
+		}, 0);
+		var circumference = 2 * Math.PI * 56,
+			offset = 0;
+		var ring = { cx: 70, cy: 70, r: 56, 'stroke-width': 15, fill: 'none' };
+		svg.appendChild(
+			svgEl('circle', Object.assign({ stroke: 'var(--na-border)' }, ring)),
+		);
+		clear(legend);
+		items.forEach(function (item) {
+			if (item.hits) {
+				var length = (item.hits / total) * circumference;
+				svg.appendChild(
+					svgEl(
+						'circle',
+						Object.assign(
+							{
+								stroke: item.color,
+								'stroke-dasharray':
+									length + ' ' + Math.max(0, circumference - length),
+								'stroke-dashoffset': -offset,
+								transform: 'rotate(-90 70 70)',
+							},
+							ring,
+						),
+						[
+							svgEl('title', {}, [
+								item.label +
+									' · ' +
+									num(item.hits) +
+									' · ' +
+									share(item.hits, total),
+							]),
+						],
+					),
+				);
+				offset += length;
+			}
+			legend.appendChild(
+				button(
+					[
+						el('span', {}, [swatch(item.color), el('span', {}, item.label)]),
+						el('span', {}, num(item.hits)),
+						el('span', { class: 'na-muted' }, share(item.hits, total)),
+					],
+					item.action,
 					{
-						cx: 110,
-						cy: 110,
-						r: 72,
-						fill: 'none',
-						stroke: item.color,
-						'stroke-width': 22,
-						'stroke-dasharray': length + ' ' + (circumference - length),
-						'stroke-dashoffset': -offset,
-						transform: 'rotate(-90 110 110)',
+						class: 'na-legend-item',
+						title:
+							item.bytes == null
+								? undefined
+								: bytes(item.bytes) + ' · ' + share(item.bytes, totalBytes),
 					},
-					[svgEl('title', {}, [item.label + ' · ' + num(item.hits)])],
 				),
 			);
-			offset += length;
-		}
+		});
+		if (!items.length)
+			legend.appendChild(
+				el('span', { class: 'na-muted' }, _('No matching records')),
+			);
+		svg.appendChild(
+			svgText(num(total), {
+				x: 70,
+				y: 70,
+				class: 'na-donut-center',
+				'text-anchor': 'middle',
+			}),
+		);
+		svg.appendChild(
+			svgText(_('Events'), {
+				x: 70,
+				y: 87,
+				class: 'na-donut-caption',
+				'text-anchor': 'middle',
+			}),
+		);
+		clear(chart);
+		chart.appendChild(svg);
+	}
+	find('na-category-prompt').hidden =
+		!categories || (data.oaf || {}).loaded === true;
+	['category', 'protocol'].forEach(function (mode) {
+		find('na-composition-' + mode).setAttribute(
+			'aria-pressed',
+			String(state.composition === mode),
+		);
 	});
-	svg.appendChild(
-		svgText(num(total), {
-			x: 110,
-			y: 106,
-			class: 'na-donut-center',
-			'text-anchor': 'middle',
-		}),
-	);
-	svg.appendChild(
-		svgText(_('Events'), {
-			x: 110,
-			y: 123,
-			class: 'na-donut-caption',
-			'text-anchor': 'middle',
-		}),
-	);
-	node.appendChild(svg);
-	items.forEach(function (item) {
-		var hits = num(item.hits) + ' · ' + share(item.hits, total);
-		var traffic =
-			item.bytes == null
-				? ''
-				: ' · ' +
-					bytes(item.bytes) +
-					' (' +
-					share(item.bytes, totalBytes) +
-					')';
-		legend.appendChild(
+	var footerSignature = JSON.stringify(protocols);
+	if (
+		footer.dataset.signature === footerSignature ||
+		footer.contains(document.activeElement)
+	)
+		return;
+	footer.dataset.signature = footerSignature;
+	clear(footer);
+	protocols.forEach(function (item) {
+		footer.appendChild(
 			button(
-				[
-					el('span', { class: 'na-swatch', style: 'background:' + item.color }),
-					el('span', {}, [
-						item.label,
-						el('small', { class: 'na-meta' }, hits + traffic),
-					]),
-				],
+				[swatch(item.color), item.label + ' ' + num(item.hits)],
 				item.action,
 				{ class: 'na-legend-item' },
 			),
 		);
 	});
 }
+
+function renderDeviceMatrix(data) {
+	var target = find('na-device-matrix'),
+		devices = new Map();
+	function device(ip) {
+		if (!devices.has(ip))
+			devices.set(ip, {
+				ip: ip,
+				host: dhcp(data, ip),
+				risk: 0,
+				flows: 0,
+				total: 0,
+				apps: new Map(),
+			});
+		return devices.get(ip);
+	}
+	(data.clients || []).forEach(function (client) {
+		if (!client.ip) return;
+		var item = device(client.ip);
+		item.flows = n(client.active_flows);
+		item.risk = n(client.risk_score);
+	});
+	function add(ip, entry, hits) {
+		var app = Boolean(entry.app_name),
+			key = app ? appKey(entry) : categoryKey(entry);
+		var item = device(ip);
+		if (!item.apps.has(key))
+			item.apps.set(key, {
+				filter: app ? 'app' : 'category',
+				key: key,
+				color: categoryColor(categoryKey(entry)),
+				label: entry.app_name || entry.cat_name || _('Regular web / Other'),
+				hits: 0,
+			});
+		item.apps.get(key).hits += hits;
+		item.total += hits;
+	}
+	var covered = new Set();
+	(data.sankey_edges || []).forEach(function (edge) {
+		if (!edge.client_ip || n(edge.hits) <= 0) return;
+		covered.add(edge.client_ip);
+		add(edge.client_ip, edge, n(edge.hits));
+	});
+	(data.events || []).forEach(function (event) {
+		if (event.src_ip && !covered.has(event.src_ip)) add(event.src_ip, event, 1);
+	});
+	var visible = Array.from(devices.values())
+		.sort(function (first, second) {
+			return (
+				(second.total || second.flows) - (first.total || first.flows) ||
+				second.flows - first.flows
+			);
+		})
+		.slice(0, 8)
+		.map(function (item) {
+			item.apps = Array.from(item.apps.values()).sort(function (first, second) {
+				return second.hits - first.hits;
+			});
+			return item;
+		});
+	var signature = JSON.stringify(visible);
+	if (
+		target.dataset.signature === signature ||
+		target.contains(document.activeElement) ||
+		(target.dataset.signature && target.matches(':hover'))
+	)
+		return;
+	target.dataset.signature = signature;
+	clear(target);
+	if (!visible.length) target.appendChild(empty(_('No client flows yet')));
+	visible.forEach(function (item) {
+		var meter = el(
+			'div',
+			{ class: 'na-bar-track na-device-meter' },
+			item.apps.map(function (app) {
+				return el('span', {
+					title:
+						app.label +
+						' · ' +
+						num(app.hits) +
+						' · ' +
+						share(app.hits, item.total),
+					style:
+						'width:' +
+						(app.hits / item.total) * 100 +
+						'%;background:' +
+						app.color,
+				});
+			}),
+		);
+		var chips = el(
+			'div',
+			{ class: 'na-pill-line' },
+			item.apps.map(function (app) {
+				return button(
+					[swatch(app.color), el('span', {}, app.label + ' ' + num(app.hits))],
+					function () {
+						jumpToStream(app.filter, app.key, item.ip);
+					},
+					{ class: 'na-legend-item na-app-chip' },
+				);
+			}),
+		);
+		var risk = item.risk >= 70 ? 'err' : item.risk >= 30 ? 'warn' : 'ok';
+		var count = item.total
+			? _('%s events').format(num(item.total))
+			: _('%s flows').format(num(item.flows));
+		target.appendChild(
+			el('article', { class: 'na-device-row' }, [
+				el('div', { class: 'na-device-head' }, [
+					button(
+						[
+							el('strong', {}, item.host || item.ip),
+							item.host ? badge(_('DHCP'), 'ok') : null,
+							item.host ? el('span', { class: 'na-muted' }, item.ip) : null,
+						],
+						function () {
+							jumpToStream('client', item.ip);
+						},
+						{ class: 'na-link' },
+					),
+					el('span', { class: 'na-pill' }, [
+						count,
+						badge(_('Risk %s').format(num(item.risk)), risk),
+					]),
+				]),
+				item.total
+					? meter
+					: el('span', { class: 'na-muted' }, _('No matching records')),
+				item.total ? chips : null,
+			]),
+		);
+	});
+}
+
+function renderTimeline(data) {
+	var node = find('na-timeline'),
+		events = data.events || [],
+		count = 24,
+		duration = 96000;
+	var latest = events.reduce(
+		function (maximum, event) {
+			return Math.max(maximum, n(event.ts_ms));
+		},
+		n(stats(data).uptime_ms),
+	);
+	var buckets = Array.from({ length: count }, function () {
+		return new Map();
+	});
+	var hasEvents = false;
+	events.forEach(function (event) {
+		var age = latest - n(event.ts_ms),
+			key = engine(event);
+		if (
+			event.ts_ms != null &&
+			age < duration &&
+			engines.some(function (item) {
+				return item[0] === key;
+			})
+		) {
+			countKey(buckets[count - 1 - Math.floor(age / (duration / count))], key);
+			hasEvents = true;
+		}
+	});
+	var maximum = buckets.reduce(function (limit, bucket) {
+		var total = 0;
+		bucket.forEach(function (hits) {
+			total += hits;
+		});
+		return Math.max(limit, total);
+	}, 1);
+	var width = node.clientWidth || 430,
+		height = 68,
+		left = 22,
+		right = width - 1,
+		bottom = 48;
+	var slot = (right - left) / count,
+		bar = Math.min(14, slot * 0.65);
+	var svg = svgEl('svg', {
+		viewBox: '0 0 ' + width + ' ' + height,
+		height: height,
+		role: 'img',
+		'aria-label': _('Stacked event timeline'),
+	});
+	[8, 28, bottom].forEach(function (y) {
+		svg.appendChild(
+			svgEl('line', {
+				x1: left,
+				x2: right,
+				y1: y,
+				y2: y,
+				class: 'na-chart-grid',
+			}),
+		);
+	});
+	if (hasEvents)
+		svg.appendChild(
+			svgText(num(maximum), {
+				x: left - 4,
+				y: 11,
+				'text-anchor': 'end',
+				class: 'na-chart-text',
+			}),
+		);
+	else
+		svg.appendChild(
+			svgText(_('No recent events'), {
+				x: width / 2,
+				y: 25,
+				'text-anchor': 'middle',
+				class: 'na-chart-text',
+			}),
+		);
+	buckets.forEach(function (bucket, index) {
+		var y = bottom;
+		engines.forEach(function (item) {
+			var hits = bucket.get(item[0]);
+			if (!hits) return;
+			var size = (hits * 40) / maximum;
+			y -= size;
+			svg.appendChild(
+				svgEl(
+					'rect',
+					{
+						x: left + index * slot + (slot - bar) / 2,
+						y: y,
+						width: bar,
+						height: size,
+						fill: item[1],
+					},
+					[svgEl('title', {}, [protocolLabel(item[0]) + ' · ' + num(hits)])],
+				),
+			);
+		});
+	});
+	[90, 60, 30, 0].forEach(function (age) {
+		svg.appendChild(
+			svgText(age ? _('−%s s').format(age) : _('Now'), {
+				x: right - ((right - left) * age) / (duration / 1000),
+				y: 63,
+				'text-anchor': age ? 'middle' : 'end',
+				class: 'na-chart-text',
+			}),
+		);
+	});
+	clear(node);
+	node.appendChild(svg);
+}
 function renderDomains(data) {
 	var node = find('na-domains');
 	if (!node) return;
-	clear(node);
 	var aggregate = Object.create(null);
 	(data.events || []).forEach(function (event) {
 		if (
@@ -1108,7 +1279,26 @@ function renderDomains(data) {
 		.sort(function (a, b) {
 			return aggregate[b].count - aggregate[a].count;
 		})
-		.slice(0, 8);
+		.slice(0, 6);
+	var signature = JSON.stringify(
+		hosts.map(function (host) {
+			var entry = aggregate[host];
+			return [
+				host,
+				entry.count,
+				entry.clients.size,
+				leading(entry.apps),
+				leading(entry.protocols),
+			];
+		}),
+	);
+	if (
+		node.dataset.signature === signature ||
+		node.contains(document.activeElement)
+	)
+		return;
+	node.dataset.signature = signature;
+	clear(node);
 	if (!hosts.length) {
 		node.appendChild(
 			el('div', { class: 'na-empty' }, _('No domains decoded yet')),
@@ -1120,49 +1310,46 @@ function renderDomains(data) {
 		var entry = aggregate[host],
 			app = leading(entry.apps),
 			dominant = leading(entry.protocols);
-		var row = el(
-			'button',
-			{
-				type: 'button',
-				class: 'na-bar-row na-domain',
-				title: _('Filter by domain'),
-				'aria-pressed': String(state.domain === host),
-			},
-			[
-				el('span', {}, [
-					host,
-					el('span', { class: 'na-bar-count' }, [
-						badge(
-							app || protocolLabel(dominant),
-							app ? 'na-app' : protocolClass(dominant),
+		var label = app || protocolLabel(dominant);
+		node.appendChild(
+			button(
+				[
+					el('span', { class: 'na-domain-label' }, [
+						el('span', { class: 'na-bar-host na-ellipsis', title: host }, host),
+						el(
+							'span',
+							{
+								class:
+									'na-badge na-ellipsis ' +
+									(app ? 'na-app' : protocolClass(dominant)),
+								title: label,
+							},
+							label,
 						),
-						' · ' +
-							_('%s hits · %s devices').format(
-								num(entry.count),
-								num(entry.clients.size),
-							),
 					]),
-				]),
-				el('span', { class: 'na-bar-track' }, [
-					el('span', {
-						class: 'na-bar-fill',
-						style: 'width:' + (aggregate[host].count * 100) / maximum + '%',
-					}),
-				]),
-			],
+					progressBar(entry.count / maximum),
+					el(
+						'span',
+						{ class: 'na-bar-count' },
+						_('%s hits · %s devices').format(
+							num(entry.count),
+							num(entry.clients.size),
+						),
+					),
+				],
+				function () {
+					jumpToStream('domain', host);
+				},
+				{ class: 'na-bar-row na-domain', title: host },
+			),
 		);
-		row.addEventListener('click', function () {
-			jumpToStream('domain', host);
-		});
-		node.appendChild(row);
 	});
 }
 function renderAnalytics(data) {
 	renderCharts();
-	renderDonut(data);
+	renderComposition(data);
 	renderDomains(data);
-	renderCategories(data);
-	renderSankey(data);
+	renderDeviceMatrix(data);
 	renderTimeline(data);
 }
 function countKey(map, key) {
@@ -1195,30 +1382,6 @@ function categoryRows(data) {
 	return rows.sort(function (first, second) {
 		return n(second.hits) - n(first.hits);
 	});
-}
-function renderCategories(data) {
-	var section = find('na-category-overview'),
-		prompt = find('na-category-prompt');
-	var loaded = (data.oaf || {}).loaded === true;
-	section.hidden = !loaded;
-	prompt.hidden = loaded;
-	if (!loaded) return;
-	drawDonut(
-		'na-category-donut',
-		'na-category-legend',
-		_('OAF category distribution'),
-		categoryRows(data).map(function (item, index) {
-			return {
-				label: item.name,
-				hits: item.hits,
-				bytes: item.bytes,
-				color: categoryColors[index % categoryColors.length],
-				action: function () {
-					jumpToStream('category', categoryKey(item));
-				},
-			};
-		}),
-	);
 }
 function renderRankings(data) {
 	var categories = categoryRows(data),
@@ -1294,352 +1457,6 @@ function renderRankings(data) {
 		),
 	);
 }
-function renderSankey(data) {
-	var target = find('na-sankey');
-	var edges = (data.sankey_edges || []).filter(function (item) {
-		return item.client_ip && n(item.hits) > 0;
-	});
-	if (!edges.length) {
-		var observed = new Map();
-		(data.events || []).forEach(function (event) {
-			if (!event.src_ip) return;
-			var key = JSON.stringify([
-				event.src_ip,
-				appKey(event),
-				categoryKey(event),
-			]);
-			var edge =
-				observed.get(key) ||
-				Object.assign({}, event, { client_ip: event.src_ip, hits: 0 });
-			edge.hits++;
-			observed.set(key, edge);
-		});
-		edges = Array.from(observed.values());
-	}
-	var signature = JSON.stringify([edges, data.dhcp_hosts || {}]);
-	if (
-		target.dataset.signature === signature ||
-		target.contains(document.activeElement) ||
-		target.matches(':hover')
-	)
-		return;
-	target.dataset.signature = signature;
-	clear(target);
-	if (!edges.length) {
-		target.appendChild(empty(_('No client flows yet')));
-		return;
-	}
-	function rightKey(item) {
-		return item.app_name ? appKey(item) : categoryKey(item);
-	}
-	function topKeys(items, keyFor) {
-		var counts = new Map();
-		items.forEach(function (item) {
-			var key = keyFor(item);
-			counts.set(key, (counts.get(key) || 0) + n(item.hits));
-		});
-		return Array.from(counts.keys())
-			.sort(function (first, second) {
-				return counts.get(second) - counts.get(first);
-			})
-			.slice(0, 8);
-	}
-	var leftKeys = topKeys(edges, function (item) {
-		return item.client_ip;
-	});
-	var rightKeys = topKeys(edges, rightKey);
-	var visible = edges.filter(function (item) {
-		return (
-			leftKeys.includes(item.client_ip) && rightKeys.includes(rightKey(item))
-		);
-	});
-	var left = new Map(),
-		right = new Map();
-	function addNode(map, key, label, filter, hits) {
-		if (!map.has(key))
-			map.set(key, {
-				key: key,
-				label: label,
-				filter: filter,
-				hits: 0,
-				used: 0,
-			});
-		map.get(key).hits += n(hits);
-	}
-	visible.forEach(function (item) {
-		addNode(
-			left,
-			item.client_ip,
-			dhcp(data, item.client_ip) || item.client_ip,
-			'client',
-			item.hits,
-		);
-		var label = item.app_name
-			? item.app_name + (item.cat_name ? ' (' + item.cat_name + ')' : '')
-			: item.cat_name || appName(item);
-		addNode(
-			right,
-			rightKey(item),
-			label,
-			item.app_name ? 'app' : 'category',
-			item.hits,
-		);
-	});
-	var height = Math.max(168, Math.max(left.size, right.size) * 27 + 42);
-	var total = visible.reduce(function (sum, item) {
-		return sum + n(item.hits);
-	}, 0);
-	var gap = 14,
-		scale = Math.min(
-			46,
-			(height - 44 - (Math.max(left.size, right.size) - 1) * gap) /
-				Math.max(total, 1),
-		);
-	function position(map, keys) {
-		var cursor = (height + 24 - total * scale - (map.size - 1) * gap) / 2;
-		keys
-			.filter(function (key) {
-				return map.has(key);
-			})
-			.forEach(function (key, index) {
-				var node = map.get(key);
-				node.y = cursor;
-				node.color = categoryColors[index % categoryColors.length];
-				cursor += node.hits * scale + gap;
-			});
-	}
-	position(left, leftKeys);
-	position(right, rightKeys);
-	var svg = svgEl('svg', {
-		viewBox: '0 0 600 ' + height,
-		class: 'na-sankey',
-		role: 'group',
-		'aria-label': _('Client to application Sankey'),
-	});
-	svg.appendChild(
-		svgText(_('LAN client'), { x: 12, y: 15, class: 'na-chart-text' }),
-	);
-	svg.appendChild(
-		svgText(_('Application / Category'), {
-			x: 414,
-			y: 15,
-			class: 'na-chart-text',
-		}),
-	);
-	var ribbons = visible.map(function (item) {
-		var source = left.get(item.client_ip),
-			dest = right.get(rightKey(item));
-		var width = n(item.hits) * scale,
-			start = source.y + source.used,
-			end = dest.y + dest.used;
-		source.used += width;
-		dest.used += width;
-		var path = svgEl(
-			'path',
-			{
-				class: 'na-ribbon',
-				fill: source.color,
-				d:
-					'M161 ' +
-					start +
-					' C242 ' +
-					start +
-					' 315 ' +
-					end +
-					' 396 ' +
-					end +
-					' V' +
-					(end + width) +
-					' C315 ' +
-					(end + width) +
-					' 242 ' +
-					(start + width) +
-					' 161 ' +
-					(start + width) +
-					' Z',
-			},
-			[
-				svgEl('title', {}, [
-					source.label +
-						' → ' +
-						dest.label +
-						' · ' +
-						_('%s hits').format(num(item.hits)) +
-						' · ' +
-						bytes(item.bytes),
-				]),
-			],
-		);
-		svg.appendChild(path);
-		return { path: path, source: source, dest: dest };
-	});
-	function highlight(active) {
-		var connected = new Set(active ? [active] : []);
-		svg.classList.toggle('na-highlight', !!active);
-		ribbons.forEach(function (item) {
-			var match = active === item.source || active === item.dest;
-			if (match) {
-				connected.add(item.source);
-				connected.add(item.dest);
-			}
-			item.path.classList.toggle('na-connected', match);
-		});
-		[left, right].forEach(function (map) {
-			map.forEach(function (node) {
-				node.element.classList.toggle('na-connected', connected.has(node));
-			});
-		});
-	}
-	[left, right].forEach(function (map, column) {
-		map.forEach(function (node) {
-			var title =
-				node.label +
-				(node.filter === 'client' && node.key !== node.label
-					? ' · ' + node.key
-					: '') +
-				' · ' +
-				_('%s hits').format(num(node.hits));
-			var fullLabel = Array.from(node.label);
-			var maxLabel = column ? 14 : 10;
-			var label =
-				fullLabel.length > maxLabel
-					? fullLabel.slice(0, maxLabel - 1).join('') + '…'
-					: node.label;
-			var group = svgEl(
-				'g',
-				{ class: 'na-node', role: 'button', tabindex: 0, 'aria-label': title },
-				[
-					svgEl('title', {}, [title]),
-					svgEl('rect', {
-						x: column ? 396 : 153,
-						y: node.y,
-						width: 8,
-						height: Math.max(1, node.hits * scale),
-						rx: 2,
-						fill: node.color,
-					}),
-					svgText(label, {
-						x: column ? 414 : 143,
-						y: node.y + (node.hits * scale) / 2,
-						'text-anchor': column ? 'start' : 'end',
-						'dominant-baseline': 'middle',
-					}),
-				],
-			);
-			node.element = group;
-			group.addEventListener('mouseenter', function () {
-				highlight(node);
-			});
-			group.addEventListener('mouseleave', function () {
-				highlight(null);
-			});
-			group.addEventListener('focus', function () {
-				highlight(node);
-			});
-			group.addEventListener('blur', function () {
-				highlight(null);
-			});
-			group.addEventListener('click', function () {
-				jumpToStream(node.filter, node.key);
-			});
-			group.addEventListener('keydown', function (event) {
-				if (event.key === 'Enter' || event.key === ' ') {
-					event.preventDefault();
-					group.dispatchEvent(new Event('click'));
-				}
-			});
-			svg.appendChild(group);
-		});
-	});
-	target.appendChild(svg);
-}
-function renderTimeline(data) {
-	var node = find('na-timeline');
-	clear(node);
-	var events = data.events || [],
-		bucketMs = 10000,
-		count = 12;
-	var latest = Math.max(
-		n(stats(data).uptime_ms),
-		n(events.length && events[0].ts_ms),
-	);
-	var last = Math.floor(latest / bucketMs);
-	var buckets = Array.from({ length: count }, function () {
-		return protocolCounts([]);
-	});
-	events.forEach(function (event) {
-		var bucket =
-			buckets[Math.floor(n(event.ts_ms) / bucketMs) - last + count - 1];
-		if (event.ts_ms != null && bucket && bucket[engine(event)] != null)
-			bucket[engine(event)]++;
-	});
-	var maximum = Math.max.apply(
-		null,
-		[1].concat(
-			buckets.map(function (bucket) {
-				return engines.reduce(function (total, item) {
-					return total + bucket[item[0]];
-				}, 0);
-			}),
-		),
-	);
-	var svg = svgEl('svg', {
-		viewBox: '0 0 480 128',
-		role: 'img',
-		'aria-label': _('Stacked event timeline'),
-	});
-	[17, 58, 99].forEach(function (top) {
-		svg.appendChild(
-			svgEl('line', {
-				x1: 30,
-				x2: 474,
-				y1: top,
-				y2: top,
-				class: 'na-chart-grid',
-			}),
-		);
-	});
-	svg.appendChild(
-		svgText(num(maximum), {
-			x: 24,
-			y: 20,
-			'text-anchor': 'end',
-			class: 'na-chart-text',
-		}),
-	);
-	buckets.forEach(function (bucket, index) {
-		var base = 99,
-			x = 34 + index * 37;
-		engines.forEach(function (item) {
-			var hits = bucket[item[0]],
-				height = (hits * 82) / maximum;
-			if (!hits) return;
-			base -= height;
-			svg.appendChild(
-				svgEl(
-					'rect',
-					{ x: x, y: base, height: height, width: 24, fill: item[1] },
-					[svgEl('title', {}, [protocolLabel(item[0]) + ' · ' + num(hits)])],
-				),
-			);
-		});
-		if (index % 3 === 2)
-			svg.appendChild(
-				svgText(
-					index === count - 1
-						? _('Now')
-						: _('−%s s').format((count - 1 - index) * 10),
-					{
-						x: x + 12,
-						y: 118,
-						class: 'na-chart-text',
-						'text-anchor': 'middle',
-					},
-				),
-			);
-	});
-	node.appendChild(svg);
-}
 function eventMatches(event) {
 	var hay = [
 		event.src_ip,
@@ -1657,7 +1474,7 @@ function eventMatches(event) {
 		(!state.domain || text(event.host) === state.domain) &&
 		(!state.category || categoryKey(event) === state.category) &&
 		(!state.app || appKey(event) === state.app) &&
-		(state.protocol === 'ALL' || engine(event) === state.protocol)
+		(state.protocol === 'ALL' || protocolMatches(event, state.protocol))
 	);
 }
 function sortedEvents(data) {
@@ -1777,10 +1594,10 @@ function eventEngineLabel(event) {
 		? _('QUIC SNI · decrypted')
 		: protocolLabel(engine(event));
 }
-function eventHeaders() {
+function eventHeaders(preview) {
 	return [
 		_('Time / Sequence'),
-		_('LAN client'),
+		preview ? _('LAN client (DHCP)') : _('LAN client'),
 		_('Application / Category'),
 		_('Domain / Address'),
 		_('Detection engine'),
@@ -1792,47 +1609,54 @@ function renderEvents(data, preview) {
 	if (!node) return;
 	if (!preview) renderFilters();
 	var records = sortedEvents(data);
-	var rows = (
-		preview ? records.slice(0, 12) : records.filter(eventMatches)
-	).map(function (event) {
-		var identity = clientIdentity(
-			data,
-			event.src_ip,
-			endpoint(event.src_ip, event.src_port),
-		);
-		var destination = endpoint(event.dst_ip, event.dst_port);
-		return el('tr', {}, [
-			el('td', {}, [
-				eventTime(data, event),
-				el('small', { class: 'na-meta' }, '#' + text(event.seq)),
-			]),
-			el('td', { class: 'na-host' }, [identity]),
-			el('td', { class: 'na-host' }, [
-				el('span', { class: 'na-pill-line' }, [
-					badge(appName(event), event.app_name ? 'na-app' : ''),
-					event.cat_name ? badge(event.cat_name, 'na-category') : null,
+	var headers = eventHeaders(preview);
+	var rows = (preview ? records.slice(0, 8) : records.filter(eventMatches)).map(
+		function (event) {
+			var identity = clientIdentity(
+				data,
+				event.src_ip,
+				endpoint(event.src_ip, event.src_port),
+			);
+			var destination = endpoint(event.dst_ip, event.dst_port);
+			return el('tr', {}, [
+				el('td', {}, [
+					eventTime(data, event),
+					el('small', { class: 'na-meta' }, '#' + text(event.seq)),
 				]),
-			]),
-			el(
-				'td',
-				{ class: 'na-host' },
-				event.host
-					? [event.host, el('small', { class: 'na-meta' }, destination)]
-					: destination,
-			),
-			el('td', {}, [
-				badge(eventEngineLabel(event), protocolClass(engine(event))),
-			]),
-			el('td', {}, [
-				badge(
-					event.dpi_cleared ? _('DPI cleared') : _('DPI pending'),
-					event.dpi_cleared ? 'ok' : 'warn',
+				el('td', { class: 'na-host' }, [identity]),
+				el('td', { class: 'na-host' }, [
+					el('span', { class: 'na-pill-line' }, [
+						badge(appName(event), event.app_name ? 'na-app' : ''),
+						event.cat_name ? badge(event.cat_name, 'na-category') : null,
+					]),
+				]),
+				el(
+					'td',
+					{ class: 'na-host' },
+					event.host
+						? [event.host, el('small', { class: 'na-meta' }, destination)]
+						: destination,
 				),
-			]),
-		]);
-	});
+				el('td', {}, [
+					badge(eventEngineLabel(event), protocolClass(engine(event))),
+				]),
+				el('td', {}, [
+					badge(
+						event.dpi_cleared ? _('DPI cleared') : _('DPI pending'),
+						event.dpi_cleared ? 'ok' : 'warn',
+					),
+				]),
+			]);
+		},
+	);
+	if (preview)
+		rows.forEach(function (row) {
+			Array.from(row.cells).forEach(function (cell, index) {
+				cell.dataset.label = headers[index];
+			});
+		});
 	var left = node.firstChild ? node.firstChild.scrollLeft : 0;
-	var body = table(eventHeaders(), rows);
+	var body = table(headers, rows);
 	clear(node);
 	node.appendChild(body);
 	body.scrollLeft = left;
@@ -2484,25 +2308,25 @@ function renderOverviewStrip(data) {
 	setText('na-kpi-fe-value', _('%s Mbps').format(fixed(latest.throughput)));
 	setText(
 		'na-kpi-fe-detail',
-		_('RX %s · %s packets').format(
+		_('RX %s · TX %s').format(
 			bytes(counter('gdm_rx_bytes')),
-			num(counter('gdm_rx_pkts')),
+			bytes(counter('gdm_tx_bytes')),
 		),
+	);
+	find('na-kpi-fe-detail').title = _('RX %s · TX %s').format(
+		_('%s packets').format(num(counter('gdm_rx_pkts'))),
+		_('%s packets').format(num(counter('gdm_tx_pkts'))),
 	);
 	setText(
-		'na-kpi-fe-extra',
-		_('TX %s · %s packets').format(
-			bytes(counter('gdm_tx_bytes')),
-			num(counter('gdm_tx_pkts')),
-		),
+		'na-kpi-ppe-value',
+		_('%s bound flows').format(num(values.foe_bound_total)),
 	);
-	setText('na-kpi-ppe-value', num(values.foe_bound_total));
 	setText(
 		'na-kpi-ppe-detail',
-		'IPv4 ' +
-			num(values.foe_v4_bound) +
-			' · IPv6 ' +
-			num(values.foe_v6_bound) +
+		_('IPv4 %s · IPv6 %s').format(
+			num(values.foe_v4_bound),
+			num(values.foe_v6_bound),
+		) +
 			' · ' +
 			_('0% ARM DPI'),
 	);
@@ -2511,23 +2335,19 @@ function renderOverviewStrip(data) {
 	clear(cores);
 	[header.core4_state, header.core5_state, (data.core6 || {}).state].forEach(
 		function (status, index) {
-			var coreState =
-				n(status) === 2
-					? _('RUNNING')
-					: data.available
-						? _('STOPPED')
-						: _('UNAVAILABLE');
+			var label =
+				_('Core %s').format(index + 4) + ' · ' + coreStatus(data, status);
 			cores.appendChild(
-				badge(
-					_('Core %s').format(index + 4) + ' · ' + coreState,
-					n(status) === 2 ? 'ok' : '',
-				),
+				el('span', { class: 'na-pill', title: label, 'aria-label': label }, [
+					coreDot(status),
+					'C' + (index + 4),
+				]),
 			);
 		},
 	);
 	setText(
 		'na-kpi-l7-value',
-		_('%s captured events').format(
+		_('%s events').format(
 			num(rings.l7_write_idx == null ? events.length : rings.l7_write_idx),
 		),
 	);
@@ -2537,32 +2357,23 @@ function renderOverviewStrip(data) {
 	);
 	setText(
 		'na-kpi-l7-extra',
-		'TLS ' +
-			num(values.l7_tls) +
-			' · QUIC ' +
-			num(values.l7_quic) +
-			' · HTTP ' +
-			num(values.l7_http) +
-			' · DNS ' +
-			num(values.l7_dns),
+		_('%s apps / %s categories').format(num(apps.size), num(categories.size)),
 	);
 	setText(
-		'na-kpi-l7-classified',
-		_('%s identified apps · %s categories').format(
-			num(apps.size),
-			num(categories.size),
-		),
+		'na-kpi-oaf-value',
+		oaf.loaded ? _('%s apps').format(num(oaf.apps)) : _('Not imported'),
 	);
-	setText('na-kpi-oaf-value', oaf.loaded ? _('Loaded') : _('Not imported'));
 	setText(
 		'na-kpi-oaf-detail',
-		oaf.loaded ? oafCounts(oaf) : _('No external rules active'),
+		oaf.loaded
+			? _('%s categories · %s rules').format(num(oaf.cats), num(oaf.rules))
+			: _('No external rules active'),
 	);
 	setText(
 		'na-kpi-oaf-extra',
-		[oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'custom_oaf.cfg' : '']
+		[oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'cfg' : '']
 			.filter(Boolean)
-			.join(' · '),
+			.join(' + '),
 	);
 }
 function overviewStrip() {
@@ -2570,10 +2381,10 @@ function overviewStrip() {
 		'section',
 		{ class: 'na-strip', 'aria-label': _('Hardware and audit summary') },
 		[
-			['fe', _('Hardware throughput and packets'), '#0d9488'],
-			['ppe', _('PPE flows and core status'), '#5266cb'],
-			['l7', _('Captured behavior events'), '#b96b09'],
-			['oaf', _('Active external OAF rules'), '#be4167'],
+			['fe', _('Hardware forwarding throughput'), '#0d9488'],
+			['ppe', _('PPE Hardware Flow Table'), '#5266cb'],
+			['l7', _('Behavior detection'), '#b96b09'],
+			['oaf', _('External OAF rule library'), '#be4167'],
 		].map(function (item) {
 			var prefix = 'na-kpi-' + item[0];
 			return el(
@@ -2583,11 +2394,12 @@ function overviewStrip() {
 					el('h3', {}, item[1]),
 					el('strong', { id: prefix + '-value' }),
 					el('small', { id: prefix + '-detail' }),
-					el('small', {
-						id: prefix + '-extra',
-						class: item[0] === 'ppe' ? 'na-pill-line' : '',
-					}),
-					item[0] === 'l7' ? el('small', { id: prefix + '-classified' }) : null,
+					item[0] === 'fe'
+						? null
+						: el('small', {
+								id: prefix + '-extra',
+								class: item[0] === 'ppe' ? 'na-pill-line' : '',
+							}),
 				],
 			);
 		}),
@@ -2908,6 +2720,43 @@ function ruleFileCard(target) {
 	);
 }
 
+function overviewCard(title, action, children, cls) {
+	return el(
+		'section',
+		{ class: 'na-card na-overview-card ' + (cls || '') },
+		[
+			el('div', { class: 'na-chart-head' }, [
+				el('h2', { class: 'na-title' }, title),
+				action,
+			]),
+		].concat(children),
+	);
+}
+
+function compositionToggle() {
+	return el(
+		'div',
+		{
+			class: 'na-segmented',
+			role: 'group',
+			'aria-label': _('Traffic composition'),
+		},
+		[
+			['category', _('Application categories')],
+			['protocol', _('L7 protocols')],
+		].map(function (item) {
+			return button(
+				item[1],
+				function () {
+					state.composition = item[0];
+					renderComposition(state.data);
+				},
+				{ id: 'na-composition-' + item[0], class: 'na-legend-item' },
+			);
+		}),
+	);
+}
+
 function dashboard(data) {
 	var cfg = data.config || {};
 	return el('div', { class: 'cbi-map na-root' }, [
@@ -2918,11 +2767,7 @@ function dashboard(data) {
 				el('span', { id: 'na-status' }, statusBadge(statusCode(data))),
 			]),
 			el('div', { class: 'na-toolbar-group' }, [
-				el(
-					'span',
-					{ id: 'na-connection', class: 'na-connection' },
-					_('Live · 2s'),
-				),
+				el('span', { id: 'na-connection', class: 'na-connection' }, _('2s')),
 				button(_('Pause refresh'), togglePolling, {
 					id: 'na-pause',
 					'aria-pressed': 'false',
@@ -2936,7 +2781,7 @@ function dashboard(data) {
 		overviewStrip(),
 		makeTabs(),
 		pane('overview', [
-			el('details', { class: 'na-card' }, [
+			el('details', { class: 'na-card na-control-strip' }, [
 				el('summary', { class: 'na-title' }, _('Auditor controls')),
 				el('div', { class: 'na-toolbar na-block' }, [
 					el(
@@ -3012,107 +2857,106 @@ function dashboard(data) {
 				]),
 				el('span', { id: 'na-config-state', class: 'na-dirty' }),
 			]),
-			el('section', { class: 'na-card' }, [
-				el('div', { class: 'na-toolbar' }, [
-					el('div', {}, [
-						el('h2', { class: 'na-title' }, _('Real-time hardware pipeline')),
-						el(
-							'p',
-							{ class: 'na-subtitle' },
-							_('AN7581 pure-NPU three-core telemetry'),
-						),
-					]),
+			overviewCard(
+				_('Real-time hardware pipeline'),
+				el(
+					'span',
+					{ class: 'na-muted' },
+					_('AN7581 pure-NPU three-core telemetry'),
+				),
+				[el('div', { id: 'na-pipeline' })],
+				'na-pipeline-card',
+			),
+			el('div', { class: 'na-analytics' }, [
+				overviewCard(
+					_('Real-time throughput and bypass sampling trend'),
+					el('div', { id: 'na-throughput-kpis', class: 'na-kpis' }),
+					[
+						el('div', {
+							id: 'na-throughput-chart',
+							class: 'na-plot na-throughput',
+						}),
+						el('div', {
+							id: 'na-throughput-legend',
+							class: 'na-legend na-throughput-legend',
+						}),
+					],
+				),
+				overviewCard(
+					_('Traffic composition'),
+					compositionToggle(),
+					[
+						el('div', { class: 'na-donut-wrap' }, [
+							el('div', { id: 'na-donut', class: 'na-donut' }),
+							el('div', { id: 'na-donut-legend', class: 'na-donut-legend' }),
+						]),
+						el('div', { id: 'na-category-prompt' }, [
+							button(
+								_('No OAF rules imported · Open rule center'),
+								function () {
+									selectTab('rules', true);
+								},
+								{ class: 'na-legend-item na-selected' },
+							),
+						]),
+						el('div', {
+							id: 'na-protocol-footer',
+							class: 'na-legend na-composition-footer',
+						}),
+					],
+					'na-composition',
+				),
+			]),
+			el('div', { class: 'na-analytics na-analytics-activity' }, [
+				overviewCard(
+					_('Client → application behavior'),
 					el(
 						'span',
 						{ class: 'na-muted' },
-						_('Animated flow indicates active processing'),
+						_('Click a device or app to filter logs'),
 					),
-				]),
-				el('div', { id: 'na-pipeline', class: 'na-pipeline' }),
-			]),
-			el('section', { class: 'na-grid' }, [
-				el('div', { class: 'na-card' }, [
-					el('div', { class: 'na-chart-head' }, [
-						el('div', {}, [
-							el(
-								'h2',
-								{ class: 'na-title' },
-								_('Real-time throughput and bypass sampling trend'),
-							),
-							el(
-								'p',
-								{ class: 'na-subtitle' },
-								_('Rolling 60 samples · approximately two minutes'),
+					[
+						el('div', { id: 'na-device-matrix', class: 'na-device-matrix' }),
+						el('div', { class: 'na-matrix-footer' }, [
+							button(
+								_('Client profiles') + ' →',
+								function () {
+									selectTab('clients', true);
+								},
+								{ class: 'na-link' },
 							),
 						]),
-						el('div', { id: 'na-throughput-kpis', class: 'na-kpis' }),
-					]),
-					el('div', { id: 'na-throughput-chart', class: 'na-chart' }),
-					el('div', { id: 'na-throughput-legend', class: 'na-legend' }),
-				]),
-				el('div', { class: 'na-card' }, [
-					el('div', { id: 'na-category-overview' }, [
-						el('h2', { class: 'na-title' }, _('OAF category distribution')),
-						el('div', { class: 'na-donut-wrap' }, [
-							el('div', { id: 'na-category-donut', class: 'na-donut' }),
-							el('div', {
-								id: 'na-category-legend',
-								class: 'na-legend na-category-legend',
-							}),
-						]),
-					]),
-					el('div', { id: 'na-category-prompt' }, [
-						button(
-							_('No OAF rules imported · Open rule center'),
-							function () {
-								selectTab('rules', true);
-							},
-							{ class: 'na-legend-item na-selected' },
-						),
-					]),
-					el(
-						'h2',
-						{ class: 'na-title na-block' },
-						_('L7 protocol distribution'),
-					),
-					el('div', { class: 'na-donut-wrap' }, [
-						el('div', { id: 'na-donut', class: 'na-donut' }),
-						el('div', { id: 'na-protocol-legend', class: 'na-legend' }),
-					]),
-				]),
-			]),
-			el('section', { class: 'na-grid' }, [
-				card(_('Client to application Sankey'), [
-					el('div', { id: 'na-sankey', class: 'na-chart-scroll' }),
-				]),
-				card(_('Stacked event timeline'), [
-					el('div', { id: 'na-timeline', class: 'na-chart-scroll' }),
+					],
+				),
+				overviewCard(_('Event timeline and top domains'), null, [
+					el('div', { id: 'na-timeline', class: 'na-plot na-timeline' }),
 					el(
 						'div',
-						{ class: 'na-chart-legend' },
+						{ class: 'na-timeline-legend' },
 						engines.map(function (item) {
 							return el('span', { class: 'na-meta' }, [
-								el('span', {
-									class: 'na-swatch',
-									style: 'background:' + item[1],
-								}),
-								' ' + protocolLabel(item[0]),
+								swatch(item[1]),
+								protocolLabel(item[0]),
 							]);
 						}),
 					),
-					el('h3', { class: 'na-title' }, _('Top domains')),
-					el('div', { id: 'na-domains', class: 'na-bar-list' }),
+					el('div', { class: 'na-domain-heading' }, [
+						el('h3', { class: 'na-title' }, _('Top 6 domains')),
+					]),
+					el('div', { id: 'na-domains', class: 'na-domain-list' }),
 				]),
 			]),
-			card(_('Latest audit events'), [
-				el('div', { class: 'na-toolbar-group' }, [
-					button(_('Open audit stream'), function () {
-						selectTab('stream', true);
-					}),
-					button(_('Export CSV'), exportCsv),
-				]),
-				el('div', { id: 'na-preview' }),
-			]),
+			overviewCard(
+				_('Latest activity'),
+				button(
+					_('View all logs') + ' →',
+					function () {
+						jumpToStream('protocol', 'ALL');
+					},
+					{ class: 'na-link' },
+				),
+				[el('div', { id: 'na-preview', class: 'na-preview' })],
+			),
 		]),
 		pane('rankings', [
 			card(_('Category breakdown'), [el('div', { id: 'na-category-table' })]),
@@ -3149,8 +2993,11 @@ function dashboard(data) {
 									renderEvents(state.data);
 								},
 							},
-							[option('ALL', _('All protocols'), true)].concat(
-								engines.map(function (item) {
+							[
+								option('ALL', _('All protocols'), true),
+								option('QUIC', _('QUIC')),
+							].concat(
+								engines.concat(otherEngines).map(function (item) {
 									return option(item[0], protocolLabel(item[0]));
 								}),
 							),
@@ -3317,6 +3164,7 @@ return view.extend({
 		renderStatus(state.data);
 		renderOverviewStrip(state.data);
 		selectTab(state.tab);
+		observePlots();
 		poll.remove(pollSnapshot);
 		poll.add(pollSnapshot, 2);
 		return state.root;

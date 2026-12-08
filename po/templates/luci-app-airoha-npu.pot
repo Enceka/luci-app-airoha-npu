@@ -1451,3 +1451,172 @@ msgstr ""
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js
 msgid "%s identified apps · %s categories"
 msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:310
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:341
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2998
+msgid "QUIC"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:340
+msgid "TLS"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:342
+msgid "HTTP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:449
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2770
+msgid "2s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:490
+#, javascript-format
+msgid "%s bound · v4 %s / v6 %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:500
+#, javascript-format
+msgid "Residual: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:509
+msgid "0 IRQ"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:550
+#, javascript-format
+msgid "%s scans/s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:551
+#, javascript-format
+msgid "%s clients"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:552
+#, javascript-format
+msgid "%s alerts"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:559
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2317
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2318
+#, javascript-format
+msgid "%s packets"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:560
+#, javascript-format
+msgid "%s L7"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:561
+#, javascript-format
+msgid "%s clears"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:565
+msgid "Core 6 · OAF Classification & Risk"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:568
+#, javascript-format
+msgid "%s classified"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:569
+#, javascript-format
+msgid "%s rule hits"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1110
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2350
+#, javascript-format
+msgid "%s events"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1111
+#, javascript-format
+msgid "%s flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1211
+msgid "No recent events"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:1600
+msgid "LAN client (DHCP)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2311
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2316
+#, javascript-format
+msgid "RX %s · TX %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2322
+#, javascript-format
+msgid "%s bound flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2360
+#, javascript-format
+msgid "%s apps / %s categories"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2364
+#, javascript-format
+msgid "%s apps"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2369
+#, javascript-format
+msgid "%s categories · %s rules"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2386
+msgid "Behavior detection"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2387
+msgid "External OAF rule library"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2742
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2886
+msgid "Traffic composition"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2745
+msgid "Application categories"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2746
+msgid "L7 protocols"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2912
+msgid "Client → application behavior"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2916
+msgid "Click a device or app to filter logs"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2931
+msgid "Event timeline and top domains"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2944
+msgid "Top 6 domains"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2950
+msgid "Latest activity"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:2952
+msgid "View all logs"
+msgstr ""
