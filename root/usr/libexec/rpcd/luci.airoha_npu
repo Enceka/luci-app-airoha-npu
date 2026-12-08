@@ -2106,7 +2106,7 @@ audit_oaf_files_json() {
 get_audit_snapshot() {
 	local snap cfg rules available running hosts files
 	if [ -x "$OAF_CLI" ]; then
-		snap=$($OAF_CLI snapshot --json --limit 200 2>/dev/null) || snap='{"available":true,"running":false}'
+		snap=$($OAF_CLI snapshot --json --limit 512 2>/dev/null) || snap='{"available":true,"running":false}'
 	else
 		snap='{"available":false,"running":false}'
 	fi
