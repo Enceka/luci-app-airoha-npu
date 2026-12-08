@@ -2154,25 +2154,37 @@ oaf_reload() {
 	printf '%s' "$result"
 }
 
+oaf_running() {
+	[ "$($OAF_CLI status --json 2>/dev/null | jsonfilter -q -e '@.running')" = true ]
+}
+
 oaf_install() {
 	local target="$1" candidate="$2" database="$OAF_DB" config="$OAF_CFG" result
 	case "$target" in
 		db) database=$candidate ;;
 		cfg) config=$candidate ;;
 	esac
-	result=$(oaf_reload "$database" "$config") || {
-		case "$target" in
-			db) oaf_error 'invalid oaf.db' ;;
-			cfg) oaf_error 'could not hot-reload OAF rules' ;;
-		esac
-		return 1
-	}
-	if ! mv -f "$candidate" "$file"; then
-		oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
-		oaf_error 'could not replace OAF file'
-		return 1
+	if oaf_running; then
+		result=$(oaf_reload "$database" "$config") || {
+			case "$target" in
+				db) oaf_error 'invalid oaf.db' ;;
+				cfg) oaf_error 'could not hot-reload OAF rules' ;;
+			esac
+			return 1
+		}
+		if ! mv -f "$candidate" "$file"; then
+			oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
+			oaf_error 'could not replace OAF file'
+			return 1
+		fi
+		oaf=$result
+	else
+		if ! mv -f "$candidate" "$file"; then
+			oaf_error 'could not replace OAF file'
+			return 1
+		fi
+		oaf='{"ok":true,"hot_reloaded":false}'
 	fi
-	oaf=$result
 }
 
 upload_oaf_file() (
@@ -2273,11 +2285,19 @@ clear_oaf_rules() (
 	esac
 	[ -f "$OAF_DB" ] || database=''
 	[ -f "$OAF_CFG" ] || config=''
-	oaf=$(oaf_reload "$database" "$config") || { oaf_error 'could not hot-reload OAF rules'; return; }
-	if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
-		oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
-		oaf_error 'could not remove OAF file'
-		return
+	if oaf_running; then
+		oaf=$(oaf_reload "$database" "$config") || { oaf_error 'could not hot-reload OAF rules'; return; }
+		if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
+			oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
+			oaf_error 'could not remove OAF file'
+			return
+		fi
+	else
+		if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
+			oaf_error 'could not remove OAF file'
+			return
+		fi
+		oaf='{"ok":true,"hot_reloaded":false}'
 	fi
 	[ "$target" = cfg ] || rm -f /tmp/.airoha_oaf_upload_db.tmp
 	[ "$target" = db ] || rm -f /tmp/.airoha_oaf_upload_cfg.tmp
