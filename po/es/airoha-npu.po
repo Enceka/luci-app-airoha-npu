@@ -146,9 +146,9 @@ msgid "Could not set the governor: %s"
 msgstr "No se pudo establecer el regulador: %s"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:317
-#, fuzzy, javascript-format
+#, javascript-format
 msgid "Could not set the minimum frequency: %s"
-msgstr "No se pudo establecer la frecuencia máxima: %s"
+msgstr "No se pudo establecer la frecuencia mínima: %s"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:329
 #, javascript-format
@@ -215,11 +215,11 @@ msgid "The frequency must be between %d and %d MHz"
 msgstr "La frecuencia debe estar entre %d y %d MHz"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:387
-#, fuzzy, javascript-format
+#, javascript-format
 msgid ""
 "Direct PLL write, %d-%d MHz. Tested up to %d MHz; not re-applied after "
 "reboot."
-msgstr "Escritura directa en PLL, %d-%d MHz. Probado hasta %d MHz."
+msgstr "Escritura directa en PLL, %d-%d MHz. Probado hasta %d MHz; no se vuelve a aplicar tras reiniciar."
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:428
 msgid "Airoha SoC Status"
@@ -238,9 +238,8 @@ msgid "Governor"
 msgstr "Regulador"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:436
-#, fuzzy
 msgid "Min Frequency"
-msgstr "Máx. frecuencia"
+msgstr "Mín. frecuencia"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:437
 msgid "Max Frequency"
@@ -250,7 +249,7 @@ msgstr "Máx. frecuencia"
 msgid ""
 "Governor and frequency limits are saved to /etc/config/cpufreq and re-"
 "applied at boot."
-msgstr ""
+msgstr "El regulador y los límites de frecuencia se guardan en /etc/config/cpufreq y se vuelven a aplicar al arrancar."
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:437
 msgid "Overclock"
@@ -262,7 +261,7 @@ msgstr "Núcleos de CPU"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:439
 msgid "CPU Temperature"
-msgstr ""
+msgstr "Temperatura de la CPU"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:440
 msgid "SoC"
@@ -1505,3 +1504,412 @@ msgstr "Auditoría de tráfico NPU"
 
 #~ msgid "Unbound:"
 #~ msgstr "Desatado:"
+
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "DHCP"
+msgstr "DHCP"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s GiB"
+msgstr "%s GiB"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s MiB"
+msgstr "%s MiB"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s KiB"
+msgstr "%s KiB"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s B"
+msgstr "%s B"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Regular web / Other"
+msgstr "Web general / Otras"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Signature"
+msgstr "Firma"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Refresh paused"
+msgstr "Actualización en pausa"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF classified events"
+msgstr "Eventos clasificados por OAF"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Events"
+msgstr "Eventos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s hits · %s devices"
+msgstr "%s coincidencias · %s dispositivos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF category distribution"
+msgstr "Distribución de categorías OAF"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Category"
+msgstr "Categoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Event hits"
+msgstr "Eventos coincidentes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Estimated traffic"
+msgstr "Tráfico estimado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Share"
+msgstr "Proporción"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Application"
+msgstr "Aplicación"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Application ID"
+msgstr "ID de aplicación"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "No client flows yet"
+msgstr "Aún no hay flujos de clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Client to application Sankey"
+msgstr "Diagrama de Sankey de clientes y aplicaciones"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "LAN client"
+msgstr "Cliente de la LAN"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Application / Category"
+msgstr "Aplicación / Categoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s hits"
+msgstr "%s coincidencias"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Stacked event timeline"
+msgstr "Cronología apilada de eventos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "−%s s"
+msgstr "−%s s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "All categories"
+msgstr "Todas las categorías"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Time / Sequence"
+msgstr "Hora / Secuencia"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Domain / Address"
+msgstr "Dominio / Dirección"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Detection engine"
+msgstr "Motor de detección"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "DPI state"
+msgstr "Estado de DPI"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Time"
+msgstr "Hora"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "DHCP hostname"
+msgstr "Nombre de host DHCP"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Top application"
+msgstr "Aplicación más activa"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Visual overview"
+msgstr "Resumen visual"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Apps and categories"
+msgstr "Clasificación de aplicaciones y categorías"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Audit stream"
+msgstr "Registro de auditoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Client profiles"
+msgstr "Perfiles de clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Rule import and management"
+msgstr "Importación y gestión de reglas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Audit views"
+msgstr "Vistas de auditoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s categories · %s apps · %s rules"
+msgstr "%s categorías · %s aplicaciones · %s reglas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "RX %s · %s packets"
+msgstr "RX %s · %s paquetes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "TX %s · %s packets"
+msgstr "TX %s · %s paquetes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "0% ARM DPI"
+msgstr "0% DPI en ARM"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Core %s"
+msgstr "Núcleo %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s captured events"
+msgstr "%s eventos capturados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s clients · %s domains"
+msgstr "%s clientes · %s dominios"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Loaded"
+msgstr "Cargado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Not imported"
+msgstr "Sin importar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "No external rules active"
+msgstr "No hay reglas externas activas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Hardware and audit summary"
+msgstr "Resumen de hardware y auditoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Hardware throughput and packets"
+msgstr "Rendimiento y paquetes de hardware"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "PPE flows and core status"
+msgstr "Flujos PPE y estado de los núcleos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Captured behavior events"
+msgstr "Eventos y dominios detectados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Active external OAF rules"
+msgstr "Estado de las reglas externas OAF"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Resume refresh"
+msgstr "Reanudar actualización"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Pause refresh"
+msgstr "Pausar actualización"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Snapshot unavailable"
+msgstr "Instantánea no disponible"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Invalid oaf.db"
+msgstr "oaf.db no válido"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Invalid custom_oaf.cfg"
+msgstr "custom_oaf.cfg no válido"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "custom_oaf.cfg is missing"
+msgstr "Falta custom_oaf.cfg"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF file is too large"
+msgstr "El archivo OAF es demasiado grande"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Could not hot-reload OAF rules"
+msgstr "No se pudieron recargar las reglas OAF"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Audit configuration is busy. Try again."
+msgstr "La configuración de auditoría está ocupada. Inténtelo de nuevo."
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF operation failed"
+msgstr "No se pudo completar la operación OAF"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF transfer changed. Try again."
+msgstr "El archivo OAF cambió durante la transferencia. Inténtelo de nuevo."
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Transferred %s / %s"
+msgstr "Transferidos %s / %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF file does not exist"
+msgstr "El archivo OAF no existe"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Working…"
+msgstr "Procesando…"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Complete"
+msgstr "Completado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Discard unsaved custom rule edits?"
+msgstr "¿Descartar los cambios no guardados en las reglas personalizadas?"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom rules must use UTF-8"
+msgstr "Las reglas personalizadas deben usar UTF-8"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Loaded: %s · %s"
+msgstr "Cargado: %s · %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "On disk: %s"
+msgstr "En disco: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Active generation: %s"
+msgstr "Generación activa: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Loaded: %s"
+msgstr "Cargado: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Select %s file"
+msgstr "Seleccionar archivo %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Upload and hot-load %s"
+msgstr "Subir y cargar %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Select a file first"
+msgstr "Seleccione primero un archivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Clear %s"
+msgstr "Borrar %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Remove %s and hot-reload the remaining rules?"
+msgstr "¿Borrar %s y recargar las reglas restantes?"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Compile oaf.db from custom rules"
+msgstr "Compilar oaf.db a partir de reglas personalizadas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Download oaf.db"
+msgstr "Descargar oaf.db"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "UTF-8 rule editor"
+msgstr "Editor de reglas UTF-8"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Load current rules"
+msgstr "Cargar reglas actuales"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Save and hot-reload to NPU"
+msgstr "Guardar y recargar en la NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "External compiled rules (oaf.db)"
+msgstr "Base de reglas externa compilada (oaf.db)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom text rules (custom_oaf.cfg)"
+msgstr "Reglas de texto personalizadas (custom_oaf.cfg)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Refresh now"
+msgstr "Actualizar ahora"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Export CSV"
+msgstr "Exportar CSV"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Auditor controls"
+msgstr "Controles y umbrales de auditoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "No OAF rules imported · Open rule center"
+msgstr "Sin reglas OAF importadas · Abrir el centro de reglas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Top domains"
+msgstr "Dominios más visitados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Latest audit events"
+msgstr "Últimos eventos de auditoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Open audit stream"
+msgstr "Abrir el registro de auditoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Category breakdown"
+msgstr "Desglose por categoría"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Top identified apps"
+msgstr "Aplicaciones detectadas más frecuentes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Search client, domain or app"
+msgstr "Buscar cliente, dominio o aplicación"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Client details"
+msgstr "Detalles de clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Firmware ships with no built-in rules. Import an external database or custom rules as needed."
+msgstr "El firmware no incluye reglas. Importe una base de datos externa o reglas personalizadas cuando lo necesite."
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Core 6 high-risk watchlist"
+msgstr "Reglas de vigilancia de alto riesgo del núcleo 6"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "All clients"
+msgstr "Todos los clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s identified apps · %s categories"
+msgstr "%s aplicaciones identificadas · %s categorías"

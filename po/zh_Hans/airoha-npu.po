@@ -168,7 +168,7 @@ msgstr "确认超频"
 msgid ""
 "%d MHz is above %d MHz, which is as far as this has been tested. The board "
 "may run unstable or stop responding until it is power cycled."
-msgstr ""
+msgstr "%d MHz 超过了已验证的上限 %d MHz。设备可能运行不稳或失去响应，需要断电重启。"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:341
 msgid "Cancel"
@@ -424,7 +424,7 @@ msgstr "QUIC Initial"
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:865
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1792
 msgid "HTTP Host"
-msgstr "HTTP Host"
+msgstr "HTTP 域名"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:221
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:866
@@ -697,7 +697,7 @@ msgstr "已观测"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1090
 msgid "DPI cleared"
-msgstr "DPI 已清除"
+msgstr "已自动清除"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1090
 msgid "DPI pending"
@@ -943,7 +943,7 @@ msgstr "紧凑表格"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1761
 msgid "Live L7 domain event stream"
-msgstr "实时 L7 域名事件流"
+msgstr "实时 L7 与特征签名事件"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1765
 msgid "Search, filter, and inspect decoded traffic"
@@ -1403,3 +1403,412 @@ msgstr "NPU 流量审计"
 
 #~ msgid "Wired"
 #~ msgstr "有线"
+
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "DHCP"
+msgstr "DHCP"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s GiB"
+msgstr "%s GiB"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s MiB"
+msgstr "%s MiB"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s KiB"
+msgstr "%s KiB"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s B"
+msgstr "%s 字节"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Regular web / Other"
+msgstr "常规网页 / 其他"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Signature"
+msgstr "特征签名"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Refresh paused"
+msgstr "刷新已暂停"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF classified events"
+msgstr "OAF 已分类事件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Events"
+msgstr "事件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s hits · %s devices"
+msgstr "%s 次 · %s 设备"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF category distribution"
+msgstr "OAF 应用分类占比"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Category"
+msgstr "分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Event hits"
+msgstr "命中事件数"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Estimated traffic"
+msgstr "流量估算"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Share"
+msgstr "占比"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Application"
+msgstr "应用名称"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Application ID"
+msgstr "应用 ID"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "No client flows yet"
+msgstr "暂无终端行为流向"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Client to application Sankey"
+msgstr "终端 ↔ 应用/分类 行为流向桑基图"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "LAN client"
+msgstr "局域网终端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Application / Category"
+msgstr "应用 / 分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s hits"
+msgstr "%s 次命中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Stacked event timeline"
+msgstr "行为事件堆叠时间轴"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "−%s s"
+msgstr "−%s 秒"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "All categories"
+msgstr "全部分类"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Time / Sequence"
+msgstr "时间 / 序号"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Domain / Address"
+msgstr "目标域名 / 地址"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Detection engine"
+msgstr "识别引擎"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "DPI state"
+msgstr "DPI 状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Time"
+msgstr "时间"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "DHCP hostname"
+msgstr "DHCP 主机名"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Top application"
+msgstr "最活跃应用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Visual overview"
+msgstr "可视化总览"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Apps and categories"
+msgstr "应用与分类排行"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Audit stream"
+msgstr "行为审计日志"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Client profiles"
+msgstr "终端行为画像"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Rule import and management"
+msgstr "规则库导入与管理"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Audit views"
+msgstr "审计视图"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s categories · %s apps · %s rules"
+msgstr "%s 分类 · %s 应用 · %s 规则"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "RX %s · %s packets"
+msgstr "接收 %s · %s 包"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "TX %s · %s packets"
+msgstr "发送 %s · %s 包"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "0% ARM DPI"
+msgstr "0% ARM DPI"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Core %s"
+msgstr "核心 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s captured events"
+msgstr "已捕获 %s 条事件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s clients · %s domains"
+msgstr "%s 终端 · %s 域名"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Loaded"
+msgstr "已加载"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Not imported"
+msgstr "未导入"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "No external rules active"
+msgstr "暂无有效的外部规则"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Hardware and audit summary"
+msgstr "硬件与审计摘要"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Hardware throughput and packets"
+msgstr "硬件总吞吐与包量"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "PPE flows and core status"
+msgstr "PPE 流表与三核状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Captured behavior events"
+msgstr "行为事件与域名识别"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Active external OAF rules"
+msgstr "外部 OAF 规则库状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Resume refresh"
+msgstr "恢复刷新"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Pause refresh"
+msgstr "暂停刷新"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Snapshot unavailable"
+msgstr "暂时无法获取快照"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Invalid oaf.db"
+msgstr "oaf.db 无效"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Invalid custom_oaf.cfg"
+msgstr "custom_oaf.cfg 无效"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "custom_oaf.cfg is missing"
+msgstr "未找到 custom_oaf.cfg"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF file is too large"
+msgstr "OAF 文件超过大小限制"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Could not hot-reload OAF rules"
+msgstr "无法热重载 OAF 规则"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Audit configuration is busy. Try again."
+msgstr "审计配置正在更新，请重试。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF operation failed"
+msgstr "OAF 操作失败"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF transfer changed. Try again."
+msgstr "OAF 传输期间文件发生变化，请重试。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Transferred %s / %s"
+msgstr "已传输 %s / %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "OAF file does not exist"
+msgstr "OAF 文件不存在"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Working…"
+msgstr "处理中…"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Complete"
+msgstr "操作完成"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Discard unsaved custom rule edits?"
+msgstr "放弃尚未保存的自定义规则修改？"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom rules must use UTF-8"
+msgstr "自定义规则必须使用 UTF-8 编码"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Loaded: %s · %s"
+msgstr "已加载：%s · %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "On disk: %s"
+msgstr "已存储：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Active generation: %s"
+msgstr "当前生效代次：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Loaded: %s"
+msgstr "已加载：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Select %s file"
+msgstr "选择 %s 文件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Upload and hot-load %s"
+msgstr "上传并热加载 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Select a file first"
+msgstr "请先选择文件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Clear %s"
+msgstr "清空 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Remove %s and hot-reload the remaining rules?"
+msgstr "清空 %s 并热重载剩余规则？"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Compile oaf.db from custom rules"
+msgstr "从自定义规则编译 oaf.db"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Download oaf.db"
+msgstr "下载 oaf.db"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "UTF-8 rule editor"
+msgstr "UTF-8 规则编辑器"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Load current rules"
+msgstr "加载当前规则"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Save and hot-reload to NPU"
+msgstr "保存并热重载到 NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "External compiled rules (oaf.db)"
+msgstr "外部编译规则库（oaf.db）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom text rules (custom_oaf.cfg)"
+msgstr "自定义文本规则（custom_oaf.cfg）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Refresh now"
+msgstr "立即刷新"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Export CSV"
+msgstr "导出 CSV"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Auditor controls"
+msgstr "审计控制与阈值"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "No OAF rules imported · Open rule center"
+msgstr "未导入 OAF 规则 · 前往规则库管理"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Top domains"
+msgstr "高频访问域名排行"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Latest audit events"
+msgstr "最新行为事件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Open audit stream"
+msgstr "打开行为审计日志"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Category breakdown"
+msgstr "应用分类明细"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Top identified apps"
+msgstr "已识别应用排行"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Search client, domain or app"
+msgstr "搜索终端、域名或应用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Client details"
+msgstr "终端明细"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Firmware ships with no built-in rules. Import an external database or custom rules as needed."
+msgstr "固件默认不内置任何规则，请按需导入外部规则库或自定义规则。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Core 6 high-risk watchlist"
+msgstr "Core 6 高危监测规则"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "All clients"
+msgstr "全部终端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "%s identified apps · %s categories"
+msgstr "已识别 %s 应用 · %s 分类"

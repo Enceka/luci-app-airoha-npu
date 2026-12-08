@@ -26,6 +26,26 @@ var callRules = rpc.declare({
 	params: ['rules'],
 });
 
+var callUpload = rpc.declare({
+	object: 'luci.airoha_npu',
+	method: 'uploadOafFile',
+	params: ['target', 'mode', 'hex'],
+});
+var callRead = rpc.declare({
+	object: 'luci.airoha_npu',
+	method: 'readOafFile',
+	params: ['target', 'offset', 'length'],
+});
+var callCompile = rpc.declare({
+	object: 'luci.airoha_npu',
+	method: 'compileOafDb',
+});
+var callClear = rpc.declare({
+	object: 'luci.airoha_npu',
+	method: 'clearOafRules',
+	params: ['target'],
+});
+
 var css = [
 	'.na-root{--na-bg:var(--surface-color,var(--background-color-high,#fff));--na-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--na-fg:var(--text-color-highest,#172033);--na-muted:var(--text-color-medium,#64748b);--na-border:var(--border-color,#d8dee9);--na-primary:var(--primary-color-high,#2563eb);display:flex;flex-direction:column;gap:14px;color:var(--na-fg)}',
 	'.na-root *{box-sizing:border-box}.na-card{background:var(--na-bg);border:1px solid var(--na-border);border-radius:12px;padding:16px;min-width:0;box-shadow:0 6px 22px rgba(15,23,42,.04)}.na-title{font-size:15px;font-weight:700;margin:0}.na-subtitle,.na-muted,.na-connection{font-size:11px;color:var(--na-muted)}.na-subtitle{margin:4px 0 0}.na-toolbar,.na-header,.na-header-main,.na-toolbar-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.na-toolbar,.na-header{justify-content:space-between}.na-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}',
@@ -39,6 +59,10 @@ var css = [
 	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .na-root{--na-bg:var(--surface-color,var(--background-color-high,#252526));--na-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--na-fg:var(--text-color-highest,#e6e6e6);--na-muted:var(--text-color-medium,#adb5bd);--na-border:var(--border-color,#454545)}}:root[data-argon-mode="dark"] .na-root,[data-darkmode="true"] .na-root{--na-bg:var(--surface-color,var(--background-color-high,#252526));--na-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--na-fg:var(--text-color-highest,#e6e6e6);--na-muted:var(--text-color-medium,#adb5bd);--na-border:var(--border-color,#454545)}',
 	'.na-core-live{animation:na-core-live 1.6s ease-in-out infinite}@keyframes na-core-live{50%{opacity:.4}}.na-pipeline{overflow:auto}.na-pipeline svg{min-width:760px}.na-card{border-radius:8px}.na-root .na-table tr,.na-root .na-table td{background:transparent;color:inherit}.na-bar-fill{display:block}.na-donut svg{max-height:180px}.na-alert-title{margin-top:12px}.na-bar-row:focus-visible,.na-client:focus-visible{outline:2px solid var(--na-primary)}@media(prefers-reduced-motion:reduce){.na-flow-active,.na-core-live{animation:none}.na-client{transition:none}}',
 	'.na-root,.na-grid>*{min-width:0}.na-root .na-table{max-width:100%}.na-root .na-table table{width:100%}.na-bar-row{width:100%;text-align:left;background:transparent;color:var(--na-fg);border:0}.na-bar-row[aria-pressed="true"]{background:var(--na-sub)}.na-toolbar-group,.na-toolbar-group input{max-width:100%}@media(max-width:560px){.na-bar-row{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) auto}}',
+	'.na-tabs{display:flex;gap:4px;overflow:auto;border-bottom:1px solid var(--na-border)}.na-tabs .na-btn{border:0;border-bottom:2px solid transparent;border-radius:0;height:41px;background:none}.na-tabs [aria-selected="true"]{color:var(--na-primary);border-bottom-color:currentColor;font-weight:700}.na-pane{display:grid;gap:14px;min-width:0}.na-pane[hidden]{display:none}.na-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.na-summary{padding:10px 12px;border-top:2px solid var(--na-accent);overflow-wrap:anywhere}.na-summary strong{display:block;font-size:19px;margin:4px 0;font-variant-numeric:tabular-nums}.na-summary small{display:block;color:var(--na-muted);line-height:1.55}.na-summary h3{margin:0;font-size:11px;color:var(--na-muted)}.na-chart-scroll{overflow:auto}.na-chart-scroll svg{display:block;width:100%;min-width:470px}.na-ribbon{opacity:.42}.na-sankey g[role=button]{cursor:pointer}.na-sankey g[role=button]:focus-visible text{fill:var(--na-primary);text-decoration:underline}.na-sankey.na-highlight .na-ribbon:not(.na-connected),.na-sankey.na-highlight .na-node:not(.na-connected){opacity:.14}.na-sankey .na-ribbon.na-connected{opacity:.85}.na-sankey text{fill:var(--na-fg);font-size:12px}.na-sankey .na-chart-text{fill:var(--na-muted);font-size:10px}',
+	'.na-block{margin-top:12px}.na-stack{display:grid;gap:8px}.na-link{border:0;background:none;color:var(--na-primary);padding:2px 0;cursor:pointer;text-align:left}.na-link:hover{text-decoration:underline}.na-meta{display:block;font-size:11px;color:var(--na-muted);overflow-wrap:anywhere}.na-app{background:#0f766e}.na-category{background:#475569}.na-rule-editor{width:100%;min-height:180px;resize:vertical;padding:10px;background:var(--na-sub);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px;font-family:monospace}.na-file-actions{padding-top:10px}.na-file-actions .na-btn{height:auto;min-height:32px;white-space:normal}.na-file-actions input{max-width:100%;color:var(--na-fg)}.na-transfer{color:var(--na-muted);font-size:11px}.na-pill-line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.na-domain{display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,.5fr);width:100%;gap:8px;align-items:center}.na-domain span{overflow-wrap:anywhere}.na-domain .na-bar-count{display:block}.na-chart-legend{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0}.na-bar-track.na-share{display:inline-block;width:70px;vertical-align:middle;margin-right:6px}',
+	'.na-root h2.na-title,.na-root h3.na-title,.na-root .na-summary h3{padding:0;background:none;border:0;box-shadow:none;color:inherit}.na-root .na-summary h3{color:var(--na-muted)}.na-root .na-summary small.na-pill-line{display:flex}.na-root .na-header .na-title{font-size:17px}.na-category-legend{max-height:180px;overflow:auto}',
+	'@media(max-width:1050px){.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.na-summary{padding:8px}}@media(prefers-reduced-motion:reduce){.na-pulse.na-running{animation:none}}',
 ].join('');
 
 var state = {
@@ -52,7 +76,13 @@ var state = {
 	protocol: 'ALL',
 	client: '',
 	domain: '',
-	clientTable: false,
+	category: '',
+	app: '',
+	tab: 'overview',
+	paused: false,
+	fileBusy: false,
+	cfgDirty: false,
+	fileRevision: 0,
 	history: [],
 	counters: {},
 	initializedCounters: false,
@@ -126,6 +156,59 @@ function cell(value, cls) {
 }
 function badge(value, cls) {
 	return el('span', { class: 'na-badge ' + (cls || '') }, text(value));
+}
+function button(label, action, attrs) {
+	return el(
+		'button',
+		Object.assign({ type: 'button', class: 'na-btn', click: action }, attrs),
+		label,
+	);
+}
+function empty(label) {
+	return el('div', { class: 'na-empty' }, label);
+}
+function dhcp(data, ip) {
+	var hosts = data.dhcp_hosts || {};
+	return Object.prototype.hasOwnProperty.call(hosts, ip) ? text(hosts[ip]) : '';
+}
+function clientIdentity(data, ip, address) {
+	var host = dhcp(data, ip);
+	return host
+		? el('span', {}, [
+				el('span', { class: 'na-pill-line' }, [host, badge(_('DHCP'), 'ok')]),
+				el('span', { class: 'na-meta' }, address || ip),
+			])
+		: el('span', {}, address || ip);
+}
+function endpoint(ip, port) {
+	return port
+		? (text(ip).includes(':') ? '[' + ip + ']' : text(ip)) + ':' + port
+		: text(ip);
+}
+function bytes(value) {
+	var size = n(value);
+	if (size >= 1073741824) return _('%s GiB').format(fixed(size / 1073741824));
+	if (size >= 1048576) return _('%s MiB').format(fixed(size / 1048576));
+	if (size >= 1024) return _('%s KiB').format(fixed(size / 1024));
+	return _('%s B').format(num(size));
+}
+function appName(item) {
+	return item.app_name || _('Regular web / Other');
+}
+function categoryKey(item) {
+	return item.cat_name ? 'cat:' + (n(item.cat_id) || item.cat_name) : 'other';
+}
+function appKey(item) {
+	return item.app_name ? 'app:' + (n(item.app_id) || item.app_name) : 'other';
+}
+function jumpToStream(key, value) {
+	['client', 'domain', 'category', 'app', 'filter'].forEach(function (name) {
+		state[name] = '';
+	});
+	state.protocol = 'ALL';
+	state[key] = value;
+	find('na-search').value = '';
+	selectTab('stream', true);
 }
 function notify(message, type) {
 	ui.addNotification(null, el('p', {}, message), type || 'info');
@@ -212,18 +295,41 @@ function statusBadge(value) {
 	);
 }
 function protocolLabel(value) {
-	return (
-		{
-			TLS_SNI: _('TLS SNI'),
-			QUIC_SNI: _('QUIC SNI'),
-			QUIC_INIT: _('QUIC Initial'),
-			HTTP_HOST: _('HTTP Host'),
-			DNS_QUERY: _('DNS'),
-			SAMPLE: _('Packet sample'),
-			NONE: _('Not decoded'),
-		}[value] || _('Unknown')
-	);
+	var labels = {
+		TLS_SNI: _('TLS SNI'),
+		QUIC_SNI: _('QUIC SNI'),
+		QUIC_INIT: _('QUIC Initial'),
+		HTTP_HOST: _('HTTP Host'),
+		DNS_QUERY: _('DNS'),
+		SAMPLE: _('Packet sample'),
+		SIGNATURE: _('Signature'),
+		NONE: _('Not decoded'),
+	};
+	return Object.prototype.hasOwnProperty.call(labels, value)
+		? labels[value]
+		: _('Unknown');
 }
+function engine(event) {
+	return event.engine || event.l7 || 'NONE';
+}
+var engines = [
+	['TLS_SNI', '#2563eb'],
+	['QUIC_SNI', '#7c3aed'],
+	['QUIC_INIT', '#5266cb'],
+	['HTTP_HOST', '#0d9488'],
+	['DNS_QUERY', '#b96b09'],
+	['SIGNATURE', '#be4167'],
+];
+var categoryColors = [
+	'#0d9488',
+	'#5266cb',
+	'#b96b09',
+	'#be4167',
+	'#2581a7',
+	'#7c3aed',
+	'#57933f',
+	'#64748b',
+];
 function protocolClass(value) {
 	return value === 'QUIC_SNI' || value === 'QUIC_INIT' ? 'quic' : '';
 }
@@ -314,7 +420,11 @@ function renderStatus(data) {
 	}
 	setText(
 		'na-connection',
-		data.running === true ? _('Live · 2s') : _('Waiting for auditor'),
+		state.paused
+			? _('Refresh paused')
+			: data.running === true
+				? _('Live · 2s')
+				: _('Waiting for auditor'),
 	);
 }
 
@@ -338,7 +448,7 @@ function renderPipeline(data) {
 		return Math.max(maximum, n(client.risk_score));
 	}, 0);
 	var svg = svgEl('svg', {
-		viewBox: '0 0 920 308',
+		viewBox: '0 0 920 328',
 		role: 'img',
 		'aria-label': _('Real-time hardware pipeline'),
 	});
@@ -496,8 +606,18 @@ function renderPipeline(data) {
 			628,
 			_('Core 6 · Rules & Risk'),
 			core6.state,
-			[_('Active rules'), _('Rule hits'), _('Highest risk')],
-			[num(core6.rules_active), num(core6.rule_hits_total), num(highestRisk)],
+			[
+				_('Active rules'),
+				_('Rule hits'),
+				_('Highest risk'),
+				_('OAF classified events'),
+			],
+			[
+				num(core6.rules_active),
+				num(core6.rule_hits_total),
+				num(highestRisk),
+				num((data.oaf || {}).classified_events),
+			],
 		],
 	];
 	cores.forEach(function (core) {
@@ -512,7 +632,7 @@ function renderPipeline(data) {
 				x: core[0],
 				y: 175,
 				width: 276,
-				height: 116,
+				height: 136,
 				rx: 9,
 				fill: 'var(--na-bg)',
 				stroke: 'var(--na-border)',
@@ -836,39 +956,52 @@ function renderCharts() {
 }
 
 function protocolCounts(events) {
-	var counts = {
-		TLS_SNI: 0,
-		QUIC_SNI: 0,
-		QUIC_INIT: 0,
-		HTTP_HOST: 0,
-		DNS_QUERY: 0,
-	};
+	var counts = Object.create(null);
+	engines.forEach(function (item) {
+		counts[item[0]] = 0;
+	});
 	(events || []).forEach(function (event) {
-		if (counts[event.l7] !== undefined) counts[event.l7]++;
+		var key = engine(event);
+		if (counts[key] !== undefined) counts[key]++;
 	});
 	return counts;
 }
 function renderDonut(data) {
-	var node = find('na-donut');
-	if (!node) return;
+	var counts = protocolCounts(data.events || []);
+	drawDonut(
+		'na-donut',
+		'na-protocol-legend',
+		_('L7 protocol distribution'),
+		engines.map(function (item) {
+			var key = item[0];
+			return {
+				label: protocolLabel(key),
+				hits: counts[key],
+				color: item[1],
+				action: function () {
+					jumpToStream('protocol', key);
+				},
+			};
+		}),
+	);
+}
+function drawDonut(chartId, legendId, label, items) {
+	var node = find(chartId),
+		legend = find(legendId);
 	clear(node);
-	var counts = protocolCounts(data.events || []),
-		total = Object.keys(counts).reduce(function (sum, key) {
-			return sum + counts[key];
+	clear(legend);
+	var total = items.reduce(function (sum, item) {
+			return sum + n(item.hits);
 		}, 0),
 		circumference = 2 * Math.PI * 72,
 		offset = 0;
-	var items = [
-		['TLS_SNI', _('TLS SNI'), '#2563eb'],
-		['QUIC_SNI', _('QUIC SNI'), '#7c3aed'],
-		['QUIC_INIT', _('QUIC Initial'), '#4f46e5'],
-		['HTTP_HOST', _('HTTP Host'), '#0d9488'],
-		['DNS_QUERY', _('DNS'), '#d97706'],
-	];
+	var totalBytes = items.reduce(function (sum, item) {
+		return sum + n(item.bytes);
+	}, 0);
 	var svg = svgEl('svg', {
 		viewBox: '0 0 220 220',
 		role: 'img',
-		'aria-label': _('L7 protocol distribution'),
+		'aria-label': label,
 	});
 	svg.appendChild(
 		svgEl('circle', {
@@ -881,20 +1014,24 @@ function renderDonut(data) {
 		}),
 	);
 	items.forEach(function (item) {
-		var length = total ? (counts[item[0]] / total) * circumference : 0;
+		var length = total ? (n(item.hits) / total) * circumference : 0;
 		if (length) {
 			svg.appendChild(
-				svgEl('circle', {
-					cx: 110,
-					cy: 110,
-					r: 72,
-					fill: 'none',
-					stroke: item[2],
-					'stroke-width': 22,
-					'stroke-dasharray': length + ' ' + (circumference - length),
-					'stroke-dashoffset': -offset,
-					transform: 'rotate(-90 110 110)',
-				}),
+				svgEl(
+					'circle',
+					{
+						cx: 110,
+						cy: 110,
+						r: 72,
+						fill: 'none',
+						stroke: item.color,
+						'stroke-width': 22,
+						'stroke-dasharray': length + ' ' + (circumference - length),
+						'stroke-dashoffset': -offset,
+						transform: 'rotate(-90 110 110)',
+					},
+					[svgEl('title', {}, [item.label + ' · ' + num(item.hits)])],
+				),
 			);
 			offset += length;
 		}
@@ -908,7 +1045,7 @@ function renderDonut(data) {
 		}),
 	);
 	svg.appendChild(
-		svgText(_('decoded events'), {
+		svgText(_('Events'), {
 			x: 110,
 			y: 123,
 			class: 'na-donut-caption',
@@ -916,31 +1053,30 @@ function renderDonut(data) {
 		}),
 	);
 	node.appendChild(svg);
-	var legend = find('na-protocol-legend');
-	if (legend) {
-		clear(legend);
-		items.forEach(function (item) {
-			var button = el(
-				'button',
-				{
-					type: 'button',
-					class:
-						'na-legend-item ' +
-						(state.protocol === item[0] ? 'na-selected' : ''),
-				},
+	items.forEach(function (item) {
+		var hits = num(item.hits) + ' · ' + share(item.hits, total);
+		var traffic =
+			item.bytes == null
+				? ''
+				: ' · ' +
+					bytes(item.bytes) +
+					' (' +
+					share(item.bytes, totalBytes) +
+					')';
+		legend.appendChild(
+			button(
 				[
-					el('span', { class: 'na-swatch', style: 'background:' + item[2] }),
-					item[1] + ' ' + num(counts[item[0]]),
+					el('span', { class: 'na-swatch', style: 'background:' + item.color }),
+					el('span', {}, [
+						item.label,
+						el('small', { class: 'na-meta' }, hits + traffic),
+					]),
 				],
-			);
-			button.addEventListener('click', function () {
-				state.protocol = state.protocol === item[0] ? 'ALL' : item[0];
-				renderAnalytics(data);
-				renderEvents(data);
-			});
-			legend.appendChild(button);
-		});
-	}
+				item.action,
+				{ class: 'na-legend-item' },
+			),
+		);
+	});
 }
 function renderDomains(data) {
 	var node = find('na-domains');
@@ -957,10 +1093,16 @@ function renderDomains(data) {
 			return;
 		var host = text(event.host);
 		if (!aggregate[host])
-			aggregate[host] = { count: 0, protocols: Object.create(null) };
+			aggregate[host] = {
+				count: 0,
+				protocols: new Map(),
+				apps: new Map(),
+				clients: new Set(),
+			};
 		aggregate[host].count++;
-		aggregate[host].protocols[event.l7] =
-			(aggregate[host].protocols[event.l7] || 0) + 1;
+		aggregate[host].clients.add(event.src_ip);
+		countKey(aggregate[host].protocols, engine(event));
+		if (event.app_name) countKey(aggregate[host].apps, event.app_name);
 	});
 	var hosts = Object.keys(aggregate)
 		.sort(function (a, b) {
@@ -975,37 +1117,42 @@ function renderDomains(data) {
 	}
 	var maximum = aggregate[hosts[0]].count;
 	hosts.forEach(function (host) {
-		var protocols = aggregate[host].protocols;
-		var dominant = Object.keys(protocols).sort(function (a, b) {
-			return protocols[b] - protocols[a];
-		})[0];
+		var entry = aggregate[host],
+			app = leading(entry.apps),
+			dominant = leading(entry.protocols);
 		var row = el(
 			'button',
 			{
 				type: 'button',
-				class: 'na-bar-row',
+				class: 'na-bar-row na-domain',
 				title: _('Filter by domain'),
 				'aria-pressed': String(state.domain === host),
 			},
 			[
-				el('span', { class: 'na-bar-host' }, host),
+				el('span', {}, [
+					host,
+					el('span', { class: 'na-bar-count' }, [
+						badge(
+							app || protocolLabel(dominant),
+							app ? 'na-app' : protocolClass(dominant),
+						),
+						' · ' +
+							_('%s hits · %s devices').format(
+								num(entry.count),
+								num(entry.clients.size),
+							),
+					]),
+				]),
 				el('span', { class: 'na-bar-track' }, [
 					el('span', {
 						class: 'na-bar-fill',
 						style: 'width:' + (aggregate[host].count * 100) / maximum + '%',
 					}),
 				]),
-				el('span', { class: 'na-bar-count' }, [
-					num(aggregate[host].count),
-					' ',
-					badge(protocolLabel(dominant), protocolClass(dominant)),
-				]),
 			],
 		);
 		row.addEventListener('click', function () {
-			state.domain = state.domain === host ? '' : host;
-			renderAnalytics(data);
-			renderEvents(data);
+			jumpToStream('domain', host);
 		});
 		node.appendChild(row);
 	});
@@ -1014,33 +1161,599 @@ function renderAnalytics(data) {
 	renderCharts();
 	renderDonut(data);
 	renderDomains(data);
+	renderCategories(data);
+	renderSankey(data);
+	renderTimeline(data);
+}
+function countKey(map, key) {
+	map.set(key, (map.get(key) || 0) + 1);
+}
+function leading(map) {
+	return Array.from(map.keys()).sort(function (first, second) {
+		return map.get(second) - map.get(first);
+	})[0];
+}
+function share(hits, total) {
+	return fixed(total ? (n(hits) * 100) / total : 0) + '%';
+}
+function categoryRows(data) {
+	var rows = (data.categories || []).map(function (category) {
+		return Object.assign({}, category, { cat_name: category.name });
+	});
+	if ((data.oaf || {}).loaded || (data.events || []).length) {
+		var unclassified = (data.events || []).filter(function (event) {
+			return !event.cat_name;
+		});
+		rows.push({
+			name: _('Regular web / Other'),
+			hits: (data.oaf || {}).loaded
+				? n(data.oaf.unclassified_events)
+				: unclassified.length,
+			bytes: null,
+		});
+	}
+	return rows.sort(function (first, second) {
+		return n(second.hits) - n(first.hits);
+	});
+}
+function renderCategories(data) {
+	var section = find('na-category-overview'),
+		prompt = find('na-category-prompt');
+	var loaded = (data.oaf || {}).loaded === true;
+	section.hidden = !loaded;
+	prompt.hidden = loaded;
+	if (!loaded) return;
+	drawDonut(
+		'na-category-donut',
+		'na-category-legend',
+		_('OAF category distribution'),
+		categoryRows(data).map(function (item, index) {
+			return {
+				label: item.name,
+				hits: item.hits,
+				bytes: item.bytes,
+				color: categoryColors[index % categoryColors.length],
+				action: function () {
+					jumpToStream('category', categoryKey(item));
+				},
+			};
+		}),
+	);
+}
+function renderRankings(data) {
+	var categories = categoryRows(data),
+		oaf = data.oaf || {};
+	var total = categories.reduce(function (sum, item) {
+		return sum + n(item.hits);
+	}, 0);
+	function shareCell(hits, denominator) {
+		var ratio = share(hits, denominator);
+		return el('td', {}, [
+			el('span', { class: 'na-bar-track na-share' }, [
+				el('span', { class: 'na-bar-fill', style: 'width:' + ratio }),
+			]),
+			ratio,
+		]);
+	}
+	var catNode = find('na-category-table'),
+		appNode = find('na-app-table');
+	clear(catNode);
+	clear(appNode);
+	catNode.appendChild(
+		table(
+			[_('Category'), _('Event hits'), _('Estimated traffic'), _('Share')],
+			categories.map(function (item) {
+				return el('tr', {}, [
+					el('td', {}, [
+						button(
+							item.name,
+							function () {
+								jumpToStream('category', categoryKey(item));
+							},
+							{ class: 'na-link' },
+						),
+					]),
+					cell(num(item.hits)),
+					cell(item.bytes == null ? '—' : bytes(item.bytes)),
+					shareCell(item.hits, total),
+				]);
+			}),
+		),
+	);
+	appNode.appendChild(
+		table(
+			[
+				_('Application'),
+				_('Category'),
+				_('Application ID'),
+				_('Event hits'),
+				_('Estimated traffic'),
+				_('Share'),
+			],
+			(data.top_apps || []).map(function (item) {
+				return el('tr', {}, [
+					el('td', {}, [
+						button(
+							item.name,
+							function () {
+								jumpToStream(
+									'app',
+									appKey({ app_name: item.name, app_id: item.app_id }),
+								);
+							},
+							{ class: 'na-link' },
+						),
+					]),
+					cell(item.cat_name),
+					cell(item.app_id),
+					cell(num(item.hits)),
+					cell(bytes(item.bytes)),
+					shareCell(item.hits, oaf.classified_events),
+				]);
+			}),
+		),
+	);
+}
+function renderSankey(data) {
+	var target = find('na-sankey');
+	var edges = (data.sankey_edges || []).filter(function (item) {
+		return item.client_ip && n(item.hits) > 0;
+	});
+	if (!edges.length) {
+		var observed = new Map();
+		(data.events || []).forEach(function (event) {
+			if (!event.src_ip) return;
+			var key = JSON.stringify([
+				event.src_ip,
+				appKey(event),
+				categoryKey(event),
+			]);
+			var edge =
+				observed.get(key) ||
+				Object.assign({}, event, { client_ip: event.src_ip, hits: 0 });
+			edge.hits++;
+			observed.set(key, edge);
+		});
+		edges = Array.from(observed.values());
+	}
+	var signature = JSON.stringify([edges, data.dhcp_hosts || {}]);
+	if (
+		target.dataset.signature === signature ||
+		target.contains(document.activeElement) ||
+		target.matches(':hover')
+	)
+		return;
+	target.dataset.signature = signature;
+	clear(target);
+	if (!edges.length) {
+		target.appendChild(empty(_('No client flows yet')));
+		return;
+	}
+	function rightKey(item) {
+		return item.app_name ? appKey(item) : categoryKey(item);
+	}
+	function topKeys(items, keyFor) {
+		var counts = new Map();
+		items.forEach(function (item) {
+			var key = keyFor(item);
+			counts.set(key, (counts.get(key) || 0) + n(item.hits));
+		});
+		return Array.from(counts.keys())
+			.sort(function (first, second) {
+				return counts.get(second) - counts.get(first);
+			})
+			.slice(0, 8);
+	}
+	var leftKeys = topKeys(edges, function (item) {
+		return item.client_ip;
+	});
+	var rightKeys = topKeys(edges, rightKey);
+	var visible = edges.filter(function (item) {
+		return (
+			leftKeys.includes(item.client_ip) && rightKeys.includes(rightKey(item))
+		);
+	});
+	var left = new Map(),
+		right = new Map();
+	function addNode(map, key, label, filter, hits) {
+		if (!map.has(key))
+			map.set(key, {
+				key: key,
+				label: label,
+				filter: filter,
+				hits: 0,
+				used: 0,
+			});
+		map.get(key).hits += n(hits);
+	}
+	visible.forEach(function (item) {
+		addNode(
+			left,
+			item.client_ip,
+			dhcp(data, item.client_ip) || item.client_ip,
+			'client',
+			item.hits,
+		);
+		var label = item.app_name
+			? item.app_name + (item.cat_name ? ' (' + item.cat_name + ')' : '')
+			: item.cat_name || appName(item);
+		addNode(
+			right,
+			rightKey(item),
+			label,
+			item.app_name ? 'app' : 'category',
+			item.hits,
+		);
+	});
+	var height = Math.max(168, Math.max(left.size, right.size) * 27 + 42);
+	var total = visible.reduce(function (sum, item) {
+		return sum + n(item.hits);
+	}, 0);
+	var gap = 14,
+		scale = Math.min(
+			46,
+			(height - 44 - (Math.max(left.size, right.size) - 1) * gap) /
+				Math.max(total, 1),
+		);
+	function position(map, keys) {
+		var cursor = (height + 24 - total * scale - (map.size - 1) * gap) / 2;
+		keys
+			.filter(function (key) {
+				return map.has(key);
+			})
+			.forEach(function (key, index) {
+				var node = map.get(key);
+				node.y = cursor;
+				node.color = categoryColors[index % categoryColors.length];
+				cursor += node.hits * scale + gap;
+			});
+	}
+	position(left, leftKeys);
+	position(right, rightKeys);
+	var svg = svgEl('svg', {
+		viewBox: '0 0 600 ' + height,
+		class: 'na-sankey',
+		role: 'group',
+		'aria-label': _('Client to application Sankey'),
+	});
+	svg.appendChild(
+		svgText(_('LAN client'), { x: 12, y: 15, class: 'na-chart-text' }),
+	);
+	svg.appendChild(
+		svgText(_('Application / Category'), {
+			x: 414,
+			y: 15,
+			class: 'na-chart-text',
+		}),
+	);
+	var ribbons = visible.map(function (item) {
+		var source = left.get(item.client_ip),
+			dest = right.get(rightKey(item));
+		var width = n(item.hits) * scale,
+			start = source.y + source.used,
+			end = dest.y + dest.used;
+		source.used += width;
+		dest.used += width;
+		var path = svgEl(
+			'path',
+			{
+				class: 'na-ribbon',
+				fill: source.color,
+				d:
+					'M161 ' +
+					start +
+					' C242 ' +
+					start +
+					' 315 ' +
+					end +
+					' 396 ' +
+					end +
+					' V' +
+					(end + width) +
+					' C315 ' +
+					(end + width) +
+					' 242 ' +
+					(start + width) +
+					' 161 ' +
+					(start + width) +
+					' Z',
+			},
+			[
+				svgEl('title', {}, [
+					source.label +
+						' → ' +
+						dest.label +
+						' · ' +
+						_('%s hits').format(num(item.hits)) +
+						' · ' +
+						bytes(item.bytes),
+				]),
+			],
+		);
+		svg.appendChild(path);
+		return { path: path, source: source, dest: dest };
+	});
+	function highlight(active) {
+		var connected = new Set(active ? [active] : []);
+		svg.classList.toggle('na-highlight', !!active);
+		ribbons.forEach(function (item) {
+			var match = active === item.source || active === item.dest;
+			if (match) {
+				connected.add(item.source);
+				connected.add(item.dest);
+			}
+			item.path.classList.toggle('na-connected', match);
+		});
+		[left, right].forEach(function (map) {
+			map.forEach(function (node) {
+				node.element.classList.toggle('na-connected', connected.has(node));
+			});
+		});
+	}
+	[left, right].forEach(function (map, column) {
+		map.forEach(function (node) {
+			var title =
+				node.label +
+				(node.filter === 'client' && node.key !== node.label
+					? ' · ' + node.key
+					: '') +
+				' · ' +
+				_('%s hits').format(num(node.hits));
+			var fullLabel = Array.from(node.label);
+			var maxLabel = column ? 14 : 10;
+			var label =
+				fullLabel.length > maxLabel
+					? fullLabel.slice(0, maxLabel - 1).join('') + '…'
+					: node.label;
+			var group = svgEl(
+				'g',
+				{ class: 'na-node', role: 'button', tabindex: 0, 'aria-label': title },
+				[
+					svgEl('title', {}, [title]),
+					svgEl('rect', {
+						x: column ? 396 : 153,
+						y: node.y,
+						width: 8,
+						height: Math.max(1, node.hits * scale),
+						rx: 2,
+						fill: node.color,
+					}),
+					svgText(label, {
+						x: column ? 414 : 143,
+						y: node.y + (node.hits * scale) / 2,
+						'text-anchor': column ? 'start' : 'end',
+						'dominant-baseline': 'middle',
+					}),
+				],
+			);
+			node.element = group;
+			group.addEventListener('mouseenter', function () {
+				highlight(node);
+			});
+			group.addEventListener('mouseleave', function () {
+				highlight(null);
+			});
+			group.addEventListener('focus', function () {
+				highlight(node);
+			});
+			group.addEventListener('blur', function () {
+				highlight(null);
+			});
+			group.addEventListener('click', function () {
+				jumpToStream(node.filter, node.key);
+			});
+			group.addEventListener('keydown', function (event) {
+				if (event.key === 'Enter' || event.key === ' ') {
+					event.preventDefault();
+					group.dispatchEvent(new Event('click'));
+				}
+			});
+			svg.appendChild(group);
+		});
+	});
+	target.appendChild(svg);
+}
+function renderTimeline(data) {
+	var node = find('na-timeline');
+	clear(node);
+	var events = data.events || [],
+		bucketMs = 10000,
+		count = 12;
+	var latest = Math.max(
+		n(stats(data).uptime_ms),
+		n(events.length && events[0].ts_ms),
+	);
+	var last = Math.floor(latest / bucketMs);
+	var buckets = Array.from({ length: count }, function () {
+		return protocolCounts([]);
+	});
+	events.forEach(function (event) {
+		var bucket =
+			buckets[Math.floor(n(event.ts_ms) / bucketMs) - last + count - 1];
+		if (event.ts_ms != null && bucket && bucket[engine(event)] != null)
+			bucket[engine(event)]++;
+	});
+	var maximum = Math.max.apply(
+		null,
+		[1].concat(
+			buckets.map(function (bucket) {
+				return engines.reduce(function (total, item) {
+					return total + bucket[item[0]];
+				}, 0);
+			}),
+		),
+	);
+	var svg = svgEl('svg', {
+		viewBox: '0 0 480 128',
+		role: 'img',
+		'aria-label': _('Stacked event timeline'),
+	});
+	[17, 58, 99].forEach(function (top) {
+		svg.appendChild(
+			svgEl('line', {
+				x1: 30,
+				x2: 474,
+				y1: top,
+				y2: top,
+				class: 'na-chart-grid',
+			}),
+		);
+	});
+	svg.appendChild(
+		svgText(num(maximum), {
+			x: 24,
+			y: 20,
+			'text-anchor': 'end',
+			class: 'na-chart-text',
+		}),
+	);
+	buckets.forEach(function (bucket, index) {
+		var base = 99,
+			x = 34 + index * 37;
+		engines.forEach(function (item) {
+			var hits = bucket[item[0]],
+				height = (hits * 82) / maximum;
+			if (!hits) return;
+			base -= height;
+			svg.appendChild(
+				svgEl(
+					'rect',
+					{ x: x, y: base, height: height, width: 24, fill: item[1] },
+					[svgEl('title', {}, [protocolLabel(item[0]) + ' · ' + num(hits)])],
+				),
+			);
+		});
+		if (index % 3 === 2)
+			svg.appendChild(
+				svgText(
+					index === count - 1
+						? _('Now')
+						: _('−%s s').format((count - 1 - index) * 10),
+					{
+						x: x + 12,
+						y: 118,
+						class: 'na-chart-text',
+						'text-anchor': 'middle',
+					},
+				),
+			);
+	});
+	node.appendChild(svg);
 }
 function eventMatches(event) {
-	var hay = (
-		text(event.src_ip) +
-		' ' +
-		text(event.dst_ip) +
-		' ' +
-		text(event.host)
-	).toLowerCase();
+	var hay = [
+		event.src_ip,
+		event.dst_ip,
+		event.host,
+		event.app_name,
+		event.cat_name,
+		dhcp(state.data, event.src_ip),
+	]
+		.join(' ')
+		.toLowerCase();
 	return (
-		(!state.filter || hay.indexOf(state.filter.toLowerCase()) >= 0) &&
+		(!state.filter || hay.includes(state.filter.trim().toLowerCase())) &&
 		(!state.client || text(event.src_ip) === state.client) &&
 		(!state.domain || text(event.host) === state.domain) &&
-		(state.protocol === 'ALL' || event.l7 === state.protocol)
+		(!state.category || categoryKey(event) === state.category) &&
+		(!state.app || appKey(event) === state.app) &&
+		(state.protocol === 'ALL' || engine(event) === state.protocol)
 	);
+}
+function sortedEvents(data) {
+	return (data.events || []).slice().sort(function (first, second) {
+		return n(second.seq) - n(first.seq);
+	});
+}
+function categoryOptions(data) {
+	var options = new Map();
+	categoryRows(data).forEach(function (item) {
+		options.set(categoryKey(item), item.name);
+	});
+	(data.events || []).forEach(function (item) {
+		if (item.cat_name) options.set(categoryKey(item), item.cat_name);
+	});
+	return options;
+}
+function updateFilterSelect(select, options, value, allLabel) {
+	var signature = JSON.stringify(Array.from(options));
+	if (select.dataset.signature !== signature) {
+		clear(select);
+		select.appendChild(option('', allLabel));
+		options.forEach(function (label, key) {
+			select.appendChild(option(key, label));
+		});
+		select.dataset.signature = signature;
+	}
+	select.value = value;
 }
 function renderFilters() {
 	var node = find('na-filters');
 	if (!node) return;
 	clear(node);
 	var filters = [];
-	if (state.client) filters.push([_('Client'), state.client, 'client']);
+	if (state.client)
+		filters.push([
+			_('Client'),
+			dhcp(state.data, state.client) || state.client,
+			'client',
+		]);
 	if (state.domain) filters.push([_('Domain'), state.domain, 'domain']);
 	if (state.protocol !== 'ALL')
 		filters.push([_('Protocol'), protocolLabel(state.protocol), 'protocol']);
 	var protocol = find('na-protocol');
 	if (protocol) protocol.value = state.protocol;
+	var categories = categoryOptions(state.data);
+	if (state.category)
+		filters.push([
+			_('Category'),
+			categories.get(state.category) || state.category,
+			'category',
+		]);
+	if (state.app) {
+		var app = (state.data.events || []).find(function (event) {
+			return appKey(event) === state.app;
+		});
+		var ranked = (state.data.top_apps || []).find(function (item) {
+			return 'app:' + (n(item.app_id) || item.name) === state.app;
+		});
+		filters.push([
+			_('Application'),
+			app ? appName(app) : ranked ? ranked.name : state.app,
+			'app',
+		]);
+	}
+	if (state.category && !categories.has(state.category))
+		categories.set(state.category, state.category);
+	updateFilterSelect(
+		find('na-category'),
+		categories,
+		state.category,
+		_('All categories'),
+	);
+	var ips = new Set(
+		(state.data.clients || []).map(function (item) {
+			return item.ip;
+		}),
+	);
+	(state.data.events || []).forEach(function (event) {
+		if (event.src_ip) ips.add(event.src_ip);
+	});
+	if (state.client) ips.add(state.client);
+	var clients = new Map(
+		Array.from(ips)
+			.sort()
+			.map(function (ip) {
+				var host = dhcp(state.data, ip);
+				return [ip, host ? host + ' (' + ip + ')' : ip];
+			}),
+	);
+	updateFilterSelect(
+		find('na-client-filter'),
+		clients,
+		state.client,
+		_('All clients'),
+	);
 	filters.forEach(function (item) {
 		var chip = el('span', { class: 'na-filter-chip' }, [
 			item[0] + ': ' + item[1],
@@ -1049,61 +1762,139 @@ function renderFilters() {
 		chip.querySelector('button').addEventListener('click', function () {
 			state[item[2]] = item[2] === 'protocol' ? 'ALL' : '';
 			renderEvents(state.data);
-			renderClients(state.data);
-			renderAnalytics(state.data);
-			renderAlerts(state.data);
 		});
 		node.appendChild(chip);
 	});
 }
-function renderEvents(data) {
-	var node = find('na-events');
+function eventTime(data, event) {
+	if (event.ts_ms == null || !stats(data).uptime_ms) return '—';
+	return new Date(
+		state.lastTime - Math.max(0, n(stats(data).uptime_ms) - n(event.ts_ms)),
+	).toLocaleTimeString();
+}
+function eventEngineLabel(event) {
+	return event.sni_decrypted && engine(event) === 'QUIC_SNI'
+		? _('QUIC SNI · decrypted')
+		: protocolLabel(engine(event));
+}
+function eventHeaders() {
+	return [
+		_('Time / Sequence'),
+		_('LAN client'),
+		_('Application / Category'),
+		_('Domain / Address'),
+		_('Detection engine'),
+		_('DPI state'),
+	];
+}
+function renderEvents(data, preview) {
+	var node = find(preview ? 'na-preview' : 'na-events');
 	if (!node) return;
+	if (!preview) renderFilters();
+	var records = sortedEvents(data);
+	var rows = (
+		preview ? records.slice(0, 12) : records.filter(eventMatches)
+	).map(function (event) {
+		var identity = clientIdentity(
+			data,
+			event.src_ip,
+			endpoint(event.src_ip, event.src_port),
+		);
+		var destination = endpoint(event.dst_ip, event.dst_port);
+		return el('tr', {}, [
+			el('td', {}, [
+				eventTime(data, event),
+				el('small', { class: 'na-meta' }, '#' + text(event.seq)),
+			]),
+			el('td', { class: 'na-host' }, [identity]),
+			el('td', { class: 'na-host' }, [
+				el('span', { class: 'na-pill-line' }, [
+					badge(appName(event), event.app_name ? 'na-app' : ''),
+					event.cat_name ? badge(event.cat_name, 'na-category') : null,
+				]),
+			]),
+			el(
+				'td',
+				{ class: 'na-host' },
+				event.host
+					? [event.host, el('small', { class: 'na-meta' }, destination)]
+					: destination,
+			),
+			el('td', {}, [
+				badge(eventEngineLabel(event), protocolClass(engine(event))),
+			]),
+			el('td', {}, [
+				badge(
+					event.dpi_cleared ? _('DPI cleared') : _('DPI pending'),
+					event.dpi_cleared ? 'ok' : 'warn',
+				),
+			]),
+		]);
+	});
+	var left = node.firstChild ? node.firstChild.scrollLeft : 0;
+	var body = table(eventHeaders(), rows);
 	clear(node);
-	renderFilters();
-	var rows = (data.events || [])
+	node.appendChild(body);
+	body.scrollLeft = left;
+}
+function saveDownload(filename, blob) {
+	var url = URL.createObjectURL(blob);
+	var link = el('a', { href: url, download: filename });
+	document.body.appendChild(link);
+	link.click();
+	link.remove();
+	window.setTimeout(function () {
+		URL.revokeObjectURL(url);
+	}, 1000);
+}
+function exportCsv() {
+	function csvCell(value) {
+		var literal = text(value);
+		if (/^[\x00-\x20]*[=+@-]|^[\t\r\n]/.test(literal)) literal = "'" + literal;
+		return '"' + literal.replace(/"/g, '""') + '"';
+	}
+	var lines = [
+		[
+			_('Time'),
+			_('Sequence'),
+			_('DHCP hostname'),
+			_('Client'),
+			_('Application'),
+			_('Category'),
+			_('Domain'),
+			_('Destination'),
+			_('Detection engine'),
+			_('DPI state'),
+		],
+	];
+	sortedEvents(state.data)
 		.filter(eventMatches)
-		.sort(function (a, b) {
-			return n(b.seq) - n(a.seq);
-		})
-		.map(function (event) {
-			return el('tr', {}, [
-				cell(event.seq),
-				cell(text(event.src_ip) + ':' + text(event.src_port)),
-				cell(text(event.dst_ip) + ':' + text(event.dst_port)),
-				el('td', {}, [
-					badge(
-						event.sni_decrypted
-							? _('QUIC SNI · decrypted')
-							: protocolLabel(event.l7),
-						protocolClass(event.l7),
-					),
-				]),
-				cell(event.host || '—', 'na-host'),
-				el('td', {}, [
-					badge(
-						event.sni_decrypted ? _('Decrypted') : _('Observed'),
-						event.sni_decrypted ? 'ok' : '',
-					),
-					' ',
-					badge(
-						event.dpi_cleared ? _('DPI cleared') : _('DPI pending'),
-						event.dpi_cleared ? 'ok' : 'warn',
-					),
-				]),
+		.forEach(function (event) {
+			lines.push([
+				eventTime(state.data, event),
+				event.seq,
+				dhcp(state.data, event.src_ip),
+				endpoint(event.src_ip, event.src_port),
+				appName(event),
+				event.cat_name,
+				event.host,
+				endpoint(event.dst_ip, event.dst_port),
+				eventEngineLabel(event),
+				event.dpi_cleared ? _('DPI cleared') : _('DPI pending'),
 			]);
 		});
-	node.appendChild(
-		table(
+	saveDownload(
+		'npu-audit-' + new Date().toISOString().slice(0, 10) + '.csv',
+		new Blob(
 			[
-				_('Sequence'),
-				_('Client'),
-				_('Destination'),
-				_('Protocol'),
-				_('Domain / Host'),
-				_('Inspection state'),
+				'\uFEFF',
+				lines
+					.map(function (line) {
+						return line.map(csvCell).join(',');
+					})
+					.join('\r\n') + '\r\n',
 			],
-			rows,
+			{ type: 'text/csv;charset=utf-8' },
 		),
 	);
 }
@@ -1139,7 +1930,9 @@ function gauge(score) {
 function renderClients(data) {
 	var node = find('na-clients');
 	if (!node) return;
+	var clientTable = find('na-client-table');
 	clear(node);
+	clear(clientTable);
 	var clients = (data.clients || []).slice().sort(function (a, b) {
 		return (
 			n(b.risk_score) - n(a.risk_score) || n(b.active_flows) - n(a.active_flows)
@@ -1152,48 +1945,58 @@ function renderClients(data) {
 		return;
 	}
 	function selectClient(ip) {
-		state.client = state.client === ip ? '' : ip;
-		renderClients(data);
-		renderEvents(data);
-		renderAlerts(data);
+		jumpToStream('client', ip);
 	}
-	if (state.clientTable) {
-		node.appendChild(
-			table(
-				[
-					_('Client IP'),
-					_('Risk score'),
-					_('Active flows'),
-					_('5s new'),
-					_('Unique ports'),
-					_('Unique IPs'),
-				],
-				clients.map(function (client) {
-					return el('tr', {}, [
-						el('td', {}, [
-							el(
-								'button',
-								{
-									class: 'na-btn',
-									type: 'button',
-									click: function () {
-										selectClient(client.ip);
-									},
+	var topByClient = new Map();
+	(data.sankey_edges || []).forEach(function (item) {
+		if (
+			!item.app_name ||
+			(topByClient.has(item.client_ip) &&
+				n(topByClient.get(item.client_ip).hits) >= n(item.hits))
+		)
+			return;
+		topByClient.set(item.client_ip, item);
+	});
+	clientTable.appendChild(
+		table(
+			[
+				_('LAN client'),
+				_('Top application'),
+				_('Risk score'),
+				_('Active flows'),
+				_('5s new'),
+				_('Unique ports'),
+				_('Unique IPs'),
+			],
+			clients.map(function (client) {
+				return el('tr', {}, [
+					el('td', {}, [
+						el(
+							'button',
+							{
+								class: 'na-btn',
+								type: 'button',
+								click: function () {
+									selectClient(client.ip);
 								},
-								client.ip,
-							),
-						]),
-						cell(client.risk_score),
-						cell(client.active_flows),
-						cell(client.new_flows_win),
-						cell(client.uniq_dports),
-						cell(client.uniq_dips),
-					]);
-				}),
-			),
-		);
-		return;
-	}
+							},
+							clientIdentity(data, client.ip),
+						),
+					]),
+					cell(
+						topByClient.has(client.ip)
+							? appName(topByClient.get(client.ip))
+							: '—',
+					),
+					cell(client.risk_score),
+					cell(client.active_flows),
+					cell(client.new_flows_win),
+					cell(client.uniq_dports),
+					cell(client.uniq_dips),
+				]);
+			}),
+		),
+	);
 	var grid = el('div', { class: 'na-client-grid' });
 	clients.forEach(function (client) {
 		var score = clamp(client.risk_score, 0, 100),
@@ -1210,7 +2013,9 @@ function renderClients(data) {
 			},
 			[
 				el('div', { class: 'na-client-head' }, [
-					el('span', { class: 'na-client-ip' }, client.ip),
+					el('span', { class: 'na-client-ip' }, [
+						clientIdentity(data, client.ip),
+					]),
 					badge(
 						_('Risk %s').format(score),
 						score >= 70 ? 'err' : score >= 30 ? 'warn' : 'ok',
@@ -1244,6 +2049,9 @@ function renderClients(data) {
 						return el('span', { class: 'na-tag ' + tag[1] }, tag[0]);
 					}),
 				),
+				topByClient.has(client.ip)
+					? badge(appName(topByClient.get(client.ip)), 'na-app')
+					: null,
 			],
 		);
 		card.setAttribute('tabindex', '0');
@@ -1260,7 +2068,6 @@ function renderClients(data) {
 		grid.appendChild(card);
 	});
 	node.appendChild(grid);
-	renderFilters();
 }
 function severityLabel(value) {
 	return value === 3 ? _('High') : value === 2 ? _('Medium') : _('Low');
@@ -1483,7 +2290,7 @@ function saveConfig(button) {
 				setText('na-config-state', '');
 			}
 			notify(_('Auditor settings applied'));
-			return pollSnapshot();
+			return pollSnapshot(true);
 		})
 		.catch(function () {
 			notify(
@@ -1513,7 +2320,7 @@ function toggleAuditor(button) {
 		})
 		.then(function (result) {
 			if (!result || !result.ok) throw new Error();
-			return pollSnapshot();
+			return pollSnapshot(true);
 		})
 		.catch(function () {
 			notify(_('Could not change auditor state. Please try again.'), 'error');
@@ -1542,7 +2349,7 @@ function saveRules(button) {
 					? _('Rules saved and hot-reloaded')
 					: _('Rules saved'),
 			);
-			return pollSnapshot();
+			return pollSnapshot(true);
 		})
 		.catch(function () {
 			notify(
@@ -1554,8 +2361,252 @@ function saveRules(button) {
 			button.disabled = false;
 		});
 }
-function pollSnapshot() {
-	if (document.hidden) return Promise.resolve();
+var tabs = [
+	['overview', _('Visual overview')],
+	['rankings', _('Apps and categories')],
+	['stream', _('Audit stream')],
+	['clients', _('Client profiles')],
+	['rules', _('Rule import and management')],
+];
+
+function renderActiveTab(data) {
+	switch (state.tab) {
+		case 'overview':
+			renderPipeline(data);
+			renderAnalytics(data);
+			renderEvents(data, true);
+			break;
+		case 'rankings':
+			renderRankings(data);
+			break;
+		case 'stream':
+			renderEvents(data);
+			break;
+		case 'clients':
+			renderClients(data);
+			renderAlerts(data);
+			break;
+		case 'rules':
+			renderOafFiles(data);
+			renderRules(data);
+			break;
+	}
+}
+function selectTab(name, focus) {
+	state.tab = name;
+	tabs.forEach(function (item) {
+		var selected = item[0] === name,
+			tab = find('na-tab-' + item[0]);
+		tab.setAttribute('aria-selected', String(selected));
+		tab.tabIndex = selected ? 0 : -1;
+		find('na-pane-' + item[0]).hidden = !selected;
+	});
+	renderActiveTab(state.data);
+	if (focus) find('na-tab-' + name).focus();
+}
+function makeTabs() {
+	return el(
+		'nav',
+		{ class: 'na-tabs', role: 'tablist', 'aria-label': _('Audit views') },
+		tabs.map(function (item, index) {
+			return button(
+				item[1],
+				function () {
+					selectTab(item[0]);
+				},
+				{
+					id: 'na-tab-' + item[0],
+					role: 'tab',
+					'aria-controls': 'na-pane-' + item[0],
+					keydown: function (event) {
+						var next = {
+							ArrowRight: index + 1,
+							ArrowLeft: index - 1,
+							Home: 0,
+							End: tabs.length - 1,
+						}[event.key];
+						if (next == null) return;
+						event.preventDefault();
+						selectTab(tabs[(next + tabs.length) % tabs.length][0], true);
+					},
+				},
+			);
+		}),
+	);
+}
+function pane(name, children) {
+	return el(
+		'section',
+		{
+			class: 'na-pane',
+			id: 'na-pane-' + name,
+			role: 'tabpanel',
+			'aria-labelledby': 'na-tab-' + name,
+		},
+		children,
+	);
+}
+function card(title, children) {
+	return el(
+		'section',
+		{ class: 'na-card na-stack' },
+		[el('h2', { class: 'na-title' }, title)].concat(children),
+	);
+}
+function oafCounts(oaf) {
+	return _('%s categories · %s apps · %s rules').format(
+		num(oaf.cats),
+		num(oaf.apps),
+		num(oaf.rules),
+	);
+}
+function renderOverviewStrip(data) {
+	var values = stats(data),
+		oaf = data.oaf || {},
+		rings = data.rings || {};
+	var latest = state.history[state.history.length - 1] || {};
+	var events = data.events || [],
+		clients = new Set(),
+		hosts = new Set(),
+		apps = new Set(),
+		categories = new Set();
+	events.forEach(function (item) {
+		if (item.src_ip) clients.add(item.src_ip);
+		if (item.host) hosts.add(item.host);
+		if (item.app_name) apps.add(appKey(item));
+		if (item.cat_name) categories.add(categoryKey(item));
+	});
+	function counter(key) {
+		return [].concat(values[key] || []).reduce(function (sum, value) {
+			return sum + n(value);
+		}, 0);
+	}
+	setText('na-kpi-fe-value', _('%s Mbps').format(fixed(latest.throughput)));
+	setText(
+		'na-kpi-fe-detail',
+		_('RX %s · %s packets').format(
+			bytes(counter('gdm_rx_bytes')),
+			num(counter('gdm_rx_pkts')),
+		),
+	);
+	setText(
+		'na-kpi-fe-extra',
+		_('TX %s · %s packets').format(
+			bytes(counter('gdm_tx_bytes')),
+			num(counter('gdm_tx_pkts')),
+		),
+	);
+	setText('na-kpi-ppe-value', num(values.foe_bound_total));
+	setText(
+		'na-kpi-ppe-detail',
+		'IPv4 ' +
+			num(values.foe_v4_bound) +
+			' · IPv6 ' +
+			num(values.foe_v6_bound) +
+			' · ' +
+			_('0% ARM DPI'),
+	);
+	var cores = find('na-kpi-ppe-extra'),
+		header = data.hdr || {};
+	clear(cores);
+	[header.core4_state, header.core5_state, (data.core6 || {}).state].forEach(
+		function (status, index) {
+			var coreState =
+				n(status) === 2
+					? _('RUNNING')
+					: data.available
+						? _('STOPPED')
+						: _('UNAVAILABLE');
+			cores.appendChild(
+				badge(
+					_('Core %s').format(index + 4) + ' · ' + coreState,
+					n(status) === 2 ? 'ok' : '',
+				),
+			);
+		},
+	);
+	setText(
+		'na-kpi-l7-value',
+		_('%s captured events').format(
+			num(rings.l7_write_idx == null ? events.length : rings.l7_write_idx),
+		),
+	);
+	setText(
+		'na-kpi-l7-detail',
+		_('%s clients · %s domains').format(num(clients.size), num(hosts.size)),
+	);
+	setText(
+		'na-kpi-l7-extra',
+		'TLS ' +
+			num(values.l7_tls) +
+			' · QUIC ' +
+			num(values.l7_quic) +
+			' · HTTP ' +
+			num(values.l7_http) +
+			' · DNS ' +
+			num(values.l7_dns),
+	);
+	setText(
+		'na-kpi-l7-classified',
+		_('%s identified apps · %s categories').format(
+			num(apps.size),
+			num(categories.size),
+		),
+	);
+	setText('na-kpi-oaf-value', oaf.loaded ? _('Loaded') : _('Not imported'));
+	setText(
+		'na-kpi-oaf-detail',
+		oaf.loaded ? oafCounts(oaf) : _('No external rules active'),
+	);
+	setText(
+		'na-kpi-oaf-extra',
+		[oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'custom_oaf.cfg' : '']
+			.filter(Boolean)
+			.join(' · '),
+	);
+}
+function overviewStrip() {
+	return el(
+		'section',
+		{ class: 'na-strip', 'aria-label': _('Hardware and audit summary') },
+		[
+			['fe', _('Hardware throughput and packets'), '#0d9488'],
+			['ppe', _('PPE flows and core status'), '#5266cb'],
+			['l7', _('Captured behavior events'), '#b96b09'],
+			['oaf', _('Active external OAF rules'), '#be4167'],
+		].map(function (item) {
+			var prefix = 'na-kpi-' + item[0];
+			return el(
+				'article',
+				{ class: 'na-card na-summary', style: '--na-accent:' + item[2] },
+				[
+					el('h3', {}, item[1]),
+					el('strong', { id: prefix + '-value' }),
+					el('small', { id: prefix + '-detail' }),
+					el('small', {
+						id: prefix + '-extra',
+						class: item[0] === 'ppe' ? 'na-pill-line' : '',
+					}),
+					item[0] === 'l7' ? el('small', { id: prefix + '-classified' }) : null,
+				],
+			);
+		}),
+	);
+}
+function togglePolling() {
+	state.paused = !state.paused;
+	if (state.paused) poll.remove(pollSnapshot);
+	else {
+		poll.add(pollSnapshot, 2);
+		pollSnapshot(true);
+	}
+	setText('na-pause', state.paused ? _('Resume refresh') : _('Pause refresh'));
+	find('na-pause').setAttribute('aria-pressed', String(state.paused));
+	renderStatus(state.data);
+}
+function pollSnapshot(force) {
+	if (document.hidden || (state.paused && force !== true))
+		return Promise.resolve();
 	if (state.pending) return state.pending;
 	state.pending = callSnapshot()
 		.then(function (data) {
@@ -1563,17 +2614,15 @@ function pollSnapshot() {
 			updateControls(state.data.config);
 			recordSample(state.data);
 			renderStatus(state.data);
-			renderPipeline(state.data);
-			renderAnalytics(state.data);
-			renderEvents(state.data);
-			renderClients(state.data);
-			renderAlerts(state.data);
-			renderRules(state.data);
+			renderOverviewStrip(state.data);
+			renderActiveTab(state.data);
 		})
 		.catch(function () {
 			setText(
 				'na-connection',
-				_('Snapshot unavailable. Retrying in 2 seconds…'),
+				state.paused
+					? _('Snapshot unavailable')
+					: _('Snapshot unavailable. Retrying in 2 seconds…'),
 			);
 		})
 		.finally(function () {
@@ -1582,22 +2631,314 @@ function pollSnapshot() {
 	return state.pending;
 }
 
+function oafResult(result) {
+	if (result && result.ok) return result;
+	var messages = {
+		'invalid oaf.db': _('Invalid oaf.db'),
+		'invalid custom_oaf.cfg': _('Invalid custom_oaf.cfg'),
+		'custom_oaf.cfg is missing': _('custom_oaf.cfg is missing'),
+		'OAF file is too large': _('OAF file is too large'),
+		'could not hot-reload OAF rules': _('Could not hot-reload OAF rules'),
+		'audit configuration busy': _('Audit configuration is busy. Try again.'),
+	};
+	throw new Error(
+		result && Object.prototype.hasOwnProperty.call(messages, result.error)
+			? messages[result.error]
+			: _('OAF operation failed'),
+	);
+}
+function hexBytes(array) {
+	return Array.from(array, function (value) {
+		return value.toString(16).padStart(2, '0');
+	}).join('');
+}
+async function uploadFile(target, array) {
+	var maximum = target === 'db' ? 393216 : 262144,
+		chunk = 24576;
+	if (array.length > maximum) throw new Error(_('OAF file is too large'));
+	for (var offset = 0; offset < array.length; offset += chunk) {
+		var end = Math.min(offset + chunk, array.length);
+		var result = oafResult(
+			await callUpload(
+				target,
+				offset ? 'append' : 'start',
+				hexBytes(array.subarray(offset, end)),
+			),
+		);
+		if (result.size !== end)
+			throw new Error(_('OAF transfer changed. Try again.'));
+		setText(
+			'na-transfer-' + target,
+			_('Transferred %s / %s').format(bytes(end), bytes(array.length)),
+		);
+	}
+	if (!array.length) oafResult(await callUpload(target, 'start', ''));
+	return oafResult(await callUpload(target, 'commit', ''));
+}
+async function readFile(target) {
+	var size,
+		offset = 0,
+		array;
+	var maximum = target === 'db' ? 393216 : 262144;
+	var length = 16384;
+	while (true) {
+		var result = oafResult(await callRead(target, offset, length));
+		if (!result.exists) throw new Error(_('OAF file does not exist'));
+		if (size === undefined) {
+			size = result.size;
+			if (!Number.isInteger(size) || size < 0 || size > maximum)
+				throw new Error(_('OAF file is too large'));
+			array = new Uint8Array(size);
+		}
+		var hex = result.hex;
+		if (
+			result.size !== size ||
+			result.offset !== offset ||
+			typeof hex !== 'string' ||
+			!/^[0-9a-f]*$/i.test(hex) ||
+			hex.length !== Math.min(length, size - offset) * 2
+		)
+			throw new Error(_('OAF transfer changed. Try again.'));
+		for (var index = 0; index < hex.length; index += 2)
+			array[offset++] = parseInt(hex.slice(index, index + 2), 16);
+		setText(
+			'na-transfer-' + target,
+			_('Transferred %s / %s').format(bytes(offset), bytes(size)),
+		);
+		if (offset === size) return array;
+		if (result.eof) throw new Error(_('OAF transfer changed. Try again.'));
+	}
+}
+function updateFileButtons() {
+	if (!state.root) return;
+	var files = state.data.oaf_files || {};
+	state.root
+		.querySelectorAll('.na-file-actions .na-btn')
+		.forEach(function (node) {
+			var required = node.dataset.file;
+			node.disabled =
+				state.fileBusy || (required ? !files[required + '_exists'] : false);
+		});
+}
+async function fileAction(target, action) {
+	if (state.fileBusy) return;
+	state.fileBusy = true;
+	updateFileButtons();
+	setText('na-transfer-' + target, _('Working…'));
+	try {
+		var completed = await action();
+		setText('na-transfer-' + target, completed === false ? '' : _('Complete'));
+		if (completed === false) return;
+		await state.pending;
+		await pollSnapshot(true);
+	} catch (error) {
+		setText('na-transfer-' + target, _('OAF operation failed'));
+		notify(error.message || _('OAF operation failed'), 'error');
+	} finally {
+		state.fileBusy = false;
+		updateFileButtons();
+	}
+}
+function setCfg(value) {
+	find('na-cfg-editor').value = value;
+	state.cfgDirty = false;
+	setText('na-cfg-dirty', '');
+}
+function canReplaceCfg() {
+	return (
+		!state.cfgDirty || window.confirm(_('Discard unsaved custom rule edits?'))
+	);
+}
+function decodeCfg(raw) {
+	try {
+		return new TextDecoder('utf-8', { fatal: true }).decode(raw);
+	} catch (error) {
+		throw new Error(_('Custom rules must use UTF-8'));
+	}
+}
+function renderOafFiles(data) {
+	var files = data.oaf_files || {},
+		oaf = data.oaf || {};
+	setText(
+		'na-db-status',
+		!files.db_exists
+			? _('Not imported')
+			: oaf.has_db && oaf.loaded
+				? _('Loaded: %s · %s').format(oafCounts(oaf), bytes(files.db_size))
+				: _('On disk: %s').format(bytes(files.db_size)),
+	);
+	setText(
+		'na-db-generation',
+		oaf.has_db ? _('Active generation: %s').format(num(oaf.gen)) : '',
+	);
+	setText(
+		'na-cfg-status',
+		files.cfg_exists
+			? (oaf.has_cfg ? _('Loaded: %s') : _('On disk: %s')).format(
+					bytes(files.cfg_size),
+				)
+			: _('Not imported'),
+	);
+	updateFileButtons();
+}
+function ruleFileCard(target) {
+	var database = target === 'db',
+		filename = database ? 'oaf.db' : 'custom_oaf.cfg';
+	var input = el('input', {
+		type: 'file',
+		accept: database ? '.db,.bin' : '.cfg,.txt',
+		'aria-label': _('Select %s file').format(filename),
+	});
+	function action(label, task, required) {
+		return button(
+			label,
+			function () {
+				return fileAction(target, task);
+			},
+			required ? { 'data-file': required } : {},
+		);
+	}
+	var upload = action(
+		_('Upload and hot-load %s').format(filename),
+		async function () {
+			var file = input.files[0];
+			if (!file) throw new Error(_('Select a file first'));
+			if (file.size > (database ? 393216 : 262144))
+				throw new Error(_('OAF file is too large'));
+			if (!database && !canReplaceCfg()) return false;
+			var revision = state.fileRevision;
+			var raw = new Uint8Array(await file.arrayBuffer());
+			var content = database ? '' : decodeCfg(raw);
+			await uploadFile(target, raw);
+			if (!database && revision === state.fileRevision) setCfg(content);
+			input.value = '';
+		},
+	);
+	var clearFile = action(
+		_('Clear %s').format(filename),
+		async function () {
+			if (
+				!window.confirm(
+					_('Remove %s and hot-reload the remaining rules?').format(filename),
+				) ||
+				(!database && !canReplaceCfg())
+			)
+				return false;
+			var revision = state.fileRevision;
+			oafResult(await callClear(target));
+			if (!database && revision === state.fileRevision) setCfg('');
+		},
+		target,
+	);
+	var controls = [input, upload];
+	if (database)
+		controls.push(
+			action(
+				_('Compile oaf.db from custom rules'),
+				async function () {
+					oafResult(await callCompile());
+				},
+				'cfg',
+			),
+			action(
+				_('Download oaf.db'),
+				async function () {
+					saveDownload(
+						filename,
+						new Blob([await readFile(target)], {
+							type: 'application/octet-stream',
+						}),
+					);
+				},
+				'db',
+			),
+		);
+	controls.push(clearFile);
+	var contents = [
+		el('strong', { id: 'na-' + target + '-status' }),
+		database ? el('span', { class: 'na-meta', id: 'na-db-generation' }) : null,
+		el('div', { class: 'na-toolbar-group na-file-actions' }, controls),
+		el('span', {
+			class: 'na-transfer',
+			id: 'na-transfer-' + target,
+			role: 'status',
+		}),
+	];
+	if (!database)
+		contents.push(
+			el('details', {}, [
+				el('summary', {}, _('UTF-8 rule editor')),
+				el('textarea', {
+					class: 'na-rule-editor',
+					id: 'na-cfg-editor',
+					spellcheck: 'false',
+					'aria-label': _('UTF-8 rule editor'),
+					input: function () {
+						state.cfgDirty = true;
+						state.fileRevision++;
+						setText('na-cfg-dirty', _('Unsaved changes'));
+					},
+				}),
+				el('div', { class: 'na-toolbar-group na-file-actions' }, [
+					action(
+						_('Load current rules'),
+						async function () {
+							if (!canReplaceCfg()) return false;
+							var revision = state.fileRevision;
+							var content = decodeCfg(await readFile(target));
+							if (revision === state.fileRevision) setCfg(content);
+						},
+						'cfg',
+					),
+					action(_('Save and hot-reload to NPU'), async function () {
+						var revision = state.fileRevision,
+							content = find('na-cfg-editor').value;
+						await uploadFile(target, new TextEncoder().encode(content));
+						if (revision === state.fileRevision) setCfg(content);
+					}),
+					el('span', { class: 'na-dirty', id: 'na-cfg-dirty' }),
+				]),
+			]),
+		);
+	return card(
+		database
+			? _('External compiled rules (oaf.db)')
+			: _('Custom text rules (custom_oaf.cfg)'),
+		contents,
+	);
+}
+
 function dashboard(data) {
 	var cfg = data.config || {};
 	return el('div', { class: 'cbi-map na-root' }, [
 		el('style', {}, css),
-		el('section', { class: 'na-card' }, [
-			el('div', { class: 'na-header' }, [
-				el('div', { class: 'na-header-main' }, [
-					el('h2', { class: 'na-title' }, _('NPU Traffic Behavior Audit')),
-					el('span', { id: 'na-status' }, statusBadge(statusCode(data))),
-				]),
-				el('div', { class: 'na-toolbar-group' }, [
-					el(
-						'span',
-						{ id: 'na-connection', class: 'na-connection' },
-						_('Live · 2s'),
-					),
+		el('div', { class: 'na-header' }, [
+			el('div', { class: 'na-header-main' }, [
+				el('h2', { class: 'na-title' }, _('NPU Traffic Behavior Audit')),
+				el('span', { id: 'na-status' }, statusBadge(statusCode(data))),
+			]),
+			el('div', { class: 'na-toolbar-group' }, [
+				el(
+					'span',
+					{ id: 'na-connection', class: 'na-connection' },
+					_('Live · 2s'),
+				),
+				button(_('Pause refresh'), togglePolling, {
+					id: 'na-pause',
+					'aria-pressed': 'false',
+				}),
+				button(_('Refresh now'), function () {
+					return pollSnapshot(true);
+				}),
+				button(_('Export CSV'), exportCsv),
+			]),
+		]),
+		overviewStrip(),
+		makeTabs(),
+		pane('overview', [
+			el('details', { class: 'na-card' }, [
+				el('summary', { class: 'na-title' }, _('Auditor controls')),
+				el('div', { class: 'na-toolbar na-block' }, [
 					el(
 						'button',
 						{
@@ -1611,240 +2952,51 @@ function dashboard(data) {
 						data.running === true ? _('Stop Auditor') : _('Start Auditor'),
 					),
 				]),
-			]),
-			el('div', { class: 'na-controls' }, [
-				el('label', { class: 'na-field' }, [
-					_('Enable Auditor'),
-					el('input', {
-						id: 'na-enabled',
-						type: 'checkbox',
-						checked: n(cfg.enabled) === 1,
-						change: configEdited,
-					}),
-				]),
-				el('label', { class: 'na-field' }, [
-					_('DPI Mode'),
-					el('select', { id: 'na-dpi', change: configEdited }, [
-						option(
-							'1',
-							_('L7 ports: 53/80/443/8080/8443'),
-							n(cfg.dpi_mode) === 1,
-						),
-						option('2', _('All bound flows'), n(cfg.dpi_mode) === 2),
-						option('0', _('Off'), n(cfg.dpi_mode) === 0),
+				el('div', { class: 'na-controls' }, [
+					el('label', { class: 'na-field' }, [
+						_('Enable Auditor'),
+						el('input', {
+							id: 'na-enabled',
+							type: 'checkbox',
+							checked: n(cfg.enabled) === 1,
+							change: configEdited,
+						}),
 					]),
-				]),
-				controlInput(
-					'na-port',
-					_('Port scan threshold'),
-					cfg.port_scan_thresh,
-					[5, 255],
-				),
-				controlInput(
-					'na-fanout',
-					_('Fanout threshold'),
-					cfg.fanout_thresh,
-					[5, 255],
-				),
-				controlInput(
-					'na-flood',
-					_('Flow flood threshold'),
-					cfg.flow_flood_thresh,
-					[16, 4096],
-				),
-				controlInput(
-					'na-samples',
-					_('Maximum sample packets'),
-					cfg.max_sample_pkts,
-					[1, 64],
-				),
-				el(
-					'button',
-					{
-						class: 'na-btn na-btn-primary',
-						type: 'button',
-						click: function () {
-							return saveConfig(this);
-						},
-					},
-					_('Save and apply'),
-				),
-			]),
-			el('span', { id: 'na-config-state', class: 'na-dirty' }),
-		]),
-		el('section', { class: 'na-card' }, [
-			el('div', { class: 'na-toolbar' }, [
-				el('div', {}, [
-					el('h2', { class: 'na-title' }, _('Real-time hardware pipeline')),
-					el(
-						'p',
-						{ class: 'na-subtitle' },
-						_('AN7581 pure-NPU three-core telemetry'),
-					),
-				]),
-				el(
-					'span',
-					{ class: 'na-muted' },
-					_('Animated flow indicates active processing'),
-				),
-			]),
-			el('div', { id: 'na-pipeline', class: 'na-pipeline' }),
-		]),
-		el('section', { class: 'na-grid' }, [
-			el('div', { class: 'na-card' }, [
-				el('div', { class: 'na-chart-head' }, [
-					el('div', {}, [
-						el(
-							'h2',
-							{ class: 'na-title' },
-							_('Real-time throughput and bypass sampling trend'),
-						),
-						el(
-							'p',
-							{ class: 'na-subtitle' },
-							_('Rolling 60 samples · approximately two minutes'),
-						),
+					el('label', { class: 'na-field' }, [
+						_('DPI Mode'),
+						el('select', { id: 'na-dpi', change: configEdited }, [
+							option(
+								'1',
+								_('L7 ports: 53/80/443/8080/8443'),
+								n(cfg.dpi_mode) === 1,
+							),
+							option('2', _('All bound flows'), n(cfg.dpi_mode) === 2),
+							option('0', _('Off'), n(cfg.dpi_mode) === 0),
+						]),
 					]),
-					el('div', { id: 'na-throughput-kpis', class: 'na-kpis' }),
-				]),
-				el('div', { id: 'na-throughput-chart', class: 'na-chart' }),
-				el('div', { id: 'na-throughput-legend', class: 'na-legend' }),
-			]),
-			el('div', { class: 'na-card' }, [
-				el(
-					'h2',
-					{ class: 'na-title' },
-					_('L7 protocol distribution and top domains'),
-				),
-				el(
-					'p',
-					{ class: 'na-subtitle' },
-					_('Select a protocol or domain to filter the live stream'),
-				),
-				el('div', { class: 'na-donut-wrap' }, [
-					el('div', { id: 'na-donut', class: 'na-donut' }),
-					el('div', { id: 'na-protocol-legend', class: 'na-legend' }),
-				]),
-				el('div', { id: 'na-domains', class: 'na-bar-list' }),
-			]),
-		]),
-		el('section', { class: 'na-card' }, [
-			el('div', { class: 'na-toolbar' }, [
-				el('div', {}, [
-					el('h2', { class: 'na-title' }, _('Active client risk profiles')),
-					el(
-						'p',
-						{ class: 'na-subtitle' },
-						_('Click a client card to filter events and alerts'),
+					controlInput(
+						'na-port',
+						_('Port scan threshold'),
+						cfg.port_scan_thresh,
+						[5, 255],
 					),
-				]),
-				el(
-					'button',
-					{
-						class: 'na-btn',
-						type: 'button',
-						'aria-pressed': String(state.clientTable),
-						click: function () {
-							state.clientTable = !state.clientTable;
-							this.setAttribute('aria-pressed', String(state.clientTable));
-							renderClients(state.data);
-						},
-					},
-					_('Compact table'),
-				),
-			]),
-			el('div', { id: 'na-clients' }),
-		]),
-		el('section', { class: 'na-card' }, [
-			el('div', { class: 'na-toolbar' }, [
-				el('div', {}, [
-					el('h2', { class: 'na-title' }, _('Live L7 domain event stream')),
-					el(
-						'p',
-						{ class: 'na-subtitle' },
-						_('Search, filter, and inspect decoded traffic'),
+					controlInput(
+						'na-fanout',
+						_('Fanout threshold'),
+						cfg.fanout_thresh,
+						[5, 255],
 					),
-				]),
-				el('div', { class: 'na-toolbar-group' }, [
-					el('input', {
-						id: 'na-search',
-						placeholder: _('Search IP or domain'),
-						input: function () {
-							state.filter = this.value;
-							renderEvents(state.data);
-						},
-					}),
-					el(
-						'select',
-						{
-							id: 'na-protocol',
-							change: function () {
-								state.protocol = this.value;
-								renderEvents(state.data);
-								renderAnalytics(state.data);
-							},
-						},
-						[
-							option('ALL', _('All protocols'), true),
-							option('TLS_SNI', _('TLS SNI')),
-							option('QUIC_SNI', _('QUIC SNI')),
-							option('QUIC_INIT', _('QUIC Initial')),
-							option('HTTP_HOST', _('HTTP Host')),
-							option('DNS_QUERY', _('DNS')),
-						],
+					controlInput(
+						'na-flood',
+						_('Flow flood threshold'),
+						cfg.flow_flood_thresh,
+						[16, 4096],
 					),
-				]),
-			]),
-			el('div', { id: 'na-filters', class: 'na-filter-bar' }),
-			el('div', { id: 'na-events' }),
-		]),
-		el('section', { class: 'na-card' }, [
-			el('h2', { class: 'na-title' }, _('Security alerts and rule hits')),
-			el('div', { class: 'na-grid' }, [
-				el('div', {}, [
-					el('h3', { class: 'na-alert-title' }, _('Core 6 rule hits')),
-					el('div', { id: 'na-hits' }),
-				]),
-				el('div', {}, [
-					el('h3', { class: 'na-alert-title' }, _('Core 4 anomaly alerts')),
-					el('div', { id: 'na-alerts' }),
-				]),
-			]),
-		]),
-		el('section', { class: 'na-card' }, [
-			el('div', { class: 'na-toolbar' }, [
-				el('div', {}, [
-					el('h2', { class: 'na-title' }, _('Hot-update monitoring rules')),
-					el(
-						'p',
-						{ class: 'na-subtitle' },
-						_('Core 6 match counts update with live telemetry'),
-					),
-				]),
-				el('div', { class: 'na-toolbar-group' }, [
-					el('span', { id: 'na-rules-state', class: 'na-dirty' }),
-					el(
-						'button',
-						{
-							class: 'na-btn',
-							type: 'button',
-							click: function () {
-								if (readRules().length >= 64) {
-									notify(_('Maximum 64 rules'), 'warning');
-									return;
-								}
-								find('na-rules-body').appendChild(
-									ruleRow({
-										enabled: 1,
-										type: 'suffix',
-										severity: 'med',
-										value: '',
-									}),
-								);
-								rulesEdited();
-							},
-						},
-						_('Add rule'),
+					controlInput(
+						'na-samples',
+						_('Maximum sample packets'),
+						cfg.max_sample_pkts,
+						[1, 64],
 					),
 					el(
 						'button',
@@ -1852,32 +3004,280 @@ function dashboard(data) {
 							class: 'na-btn na-btn-primary',
 							type: 'button',
 							click: function () {
-								return saveRules(this);
+								return saveConfig(this);
 							},
 						},
-						_('Save and hot-reload rules'),
+						_('Save and apply'),
 					),
 				]),
+				el('span', { id: 'na-config-state', class: 'na-dirty' }),
 			]),
-			el('div', { class: 'na-table' }, [
-				el('table', {}, [
-					el('thead', {}, [
+			el('section', { class: 'na-card' }, [
+				el('div', { class: 'na-toolbar' }, [
+					el('div', {}, [
+						el('h2', { class: 'na-title' }, _('Real-time hardware pipeline')),
 						el(
-							'tr',
-							{},
-							[
-								_('Enabled'),
-								_('Type'),
-								_('Severity'),
-								_('Value'),
-								_('Matches'),
-								_('Action'),
-							].map(function (header) {
-								return el('th', {}, header);
-							}),
+							'p',
+							{ class: 'na-subtitle' },
+							_('AN7581 pure-NPU three-core telemetry'),
 						),
 					]),
-					el('tbody', { id: 'na-rules-body' }),
+					el(
+						'span',
+						{ class: 'na-muted' },
+						_('Animated flow indicates active processing'),
+					),
+				]),
+				el('div', { id: 'na-pipeline', class: 'na-pipeline' }),
+			]),
+			el('section', { class: 'na-grid' }, [
+				el('div', { class: 'na-card' }, [
+					el('div', { class: 'na-chart-head' }, [
+						el('div', {}, [
+							el(
+								'h2',
+								{ class: 'na-title' },
+								_('Real-time throughput and bypass sampling trend'),
+							),
+							el(
+								'p',
+								{ class: 'na-subtitle' },
+								_('Rolling 60 samples · approximately two minutes'),
+							),
+						]),
+						el('div', { id: 'na-throughput-kpis', class: 'na-kpis' }),
+					]),
+					el('div', { id: 'na-throughput-chart', class: 'na-chart' }),
+					el('div', { id: 'na-throughput-legend', class: 'na-legend' }),
+				]),
+				el('div', { class: 'na-card' }, [
+					el('div', { id: 'na-category-overview' }, [
+						el('h2', { class: 'na-title' }, _('OAF category distribution')),
+						el('div', { class: 'na-donut-wrap' }, [
+							el('div', { id: 'na-category-donut', class: 'na-donut' }),
+							el('div', {
+								id: 'na-category-legend',
+								class: 'na-legend na-category-legend',
+							}),
+						]),
+					]),
+					el('div', { id: 'na-category-prompt' }, [
+						button(
+							_('No OAF rules imported · Open rule center'),
+							function () {
+								selectTab('rules', true);
+							},
+							{ class: 'na-legend-item na-selected' },
+						),
+					]),
+					el(
+						'h2',
+						{ class: 'na-title na-block' },
+						_('L7 protocol distribution'),
+					),
+					el('div', { class: 'na-donut-wrap' }, [
+						el('div', { id: 'na-donut', class: 'na-donut' }),
+						el('div', { id: 'na-protocol-legend', class: 'na-legend' }),
+					]),
+				]),
+			]),
+			el('section', { class: 'na-grid' }, [
+				card(_('Client to application Sankey'), [
+					el('div', { id: 'na-sankey', class: 'na-chart-scroll' }),
+				]),
+				card(_('Stacked event timeline'), [
+					el('div', { id: 'na-timeline', class: 'na-chart-scroll' }),
+					el(
+						'div',
+						{ class: 'na-chart-legend' },
+						engines.map(function (item) {
+							return el('span', { class: 'na-meta' }, [
+								el('span', {
+									class: 'na-swatch',
+									style: 'background:' + item[1],
+								}),
+								' ' + protocolLabel(item[0]),
+							]);
+						}),
+					),
+					el('h3', { class: 'na-title' }, _('Top domains')),
+					el('div', { id: 'na-domains', class: 'na-bar-list' }),
+				]),
+			]),
+			card(_('Latest audit events'), [
+				el('div', { class: 'na-toolbar-group' }, [
+					button(_('Open audit stream'), function () {
+						selectTab('stream', true);
+					}),
+					button(_('Export CSV'), exportCsv),
+				]),
+				el('div', { id: 'na-preview' }),
+			]),
+		]),
+		pane('rankings', [
+			card(_('Category breakdown'), [el('div', { id: 'na-category-table' })]),
+			card(_('Top identified apps'), [el('div', { id: 'na-app-table' })]),
+		]),
+		pane('stream', [
+			el('section', { class: 'na-card' }, [
+				el('div', { class: 'na-toolbar' }, [
+					el('div', {}, [
+						el('h2', { class: 'na-title' }, _('Live L7 domain event stream')),
+						el(
+							'p',
+							{ class: 'na-subtitle' },
+							_('Search, filter, and inspect decoded traffic'),
+						),
+					]),
+					el('div', { class: 'na-toolbar-group' }, [
+						el('input', {
+							id: 'na-search',
+							placeholder: _('Search client, domain or app'),
+							'aria-label': _('Search client, domain or app'),
+							input: function () {
+								state.filter = this.value;
+								renderEvents(state.data);
+							},
+						}),
+						el(
+							'select',
+							{
+								id: 'na-protocol',
+								'aria-label': _('Detection engine'),
+								change: function () {
+									state.protocol = this.value;
+									renderEvents(state.data);
+								},
+							},
+							[option('ALL', _('All protocols'), true)].concat(
+								engines.map(function (item) {
+									return option(item[0], protocolLabel(item[0]));
+								}),
+							),
+						),
+						el('select', {
+							id: 'na-category',
+							'aria-label': _('Category'),
+							change: function () {
+								state.category = this.value;
+								renderEvents(state.data);
+							},
+						}),
+						el('select', {
+							id: 'na-client-filter',
+							'aria-label': _('LAN client'),
+							change: function () {
+								state.client = this.value;
+								renderEvents(state.data);
+							},
+						}),
+						button(_('Export CSV'), exportCsv),
+					]),
+				]),
+				el('div', { id: 'na-filters', class: 'na-filter-bar' }),
+				el('div', { id: 'na-events' }),
+			]),
+		]),
+		pane('clients', [
+			card(_('Active client risk profiles'), [
+				el('div', { id: 'na-clients' }),
+				el('h3', { class: 'na-title' }, _('Client details')),
+				el('div', { id: 'na-client-table' }),
+			]),
+			el('section', { class: 'na-card' }, [
+				el('h2', { class: 'na-title' }, _('Security alerts and rule hits')),
+				el('div', { class: 'na-grid' }, [
+					el('div', {}, [
+						el('h3', { class: 'na-alert-title' }, _('Core 6 rule hits')),
+						el('div', { id: 'na-hits' }),
+					]),
+					el('div', {}, [
+						el('h3', { class: 'na-alert-title' }, _('Core 4 anomaly alerts')),
+						el('div', { id: 'na-alerts' }),
+					]),
+				]),
+			]),
+		]),
+		pane('rules', [
+			el(
+				'div',
+				{ class: 'na-notice' },
+				_(
+					'Firmware ships with no built-in rules. Import an external database or custom rules as needed.',
+				),
+			),
+			el('div', { class: 'na-grid' }, [
+				ruleFileCard('db'),
+				ruleFileCard('cfg'),
+			]),
+			el('section', { class: 'na-card' }, [
+				el('div', { class: 'na-toolbar' }, [
+					el('div', {}, [
+						el('h2', { class: 'na-title' }, _('Core 6 high-risk watchlist')),
+						el(
+							'p',
+							{ class: 'na-subtitle' },
+							_('Core 6 match counts update with live telemetry'),
+						),
+					]),
+					el('div', { class: 'na-toolbar-group' }, [
+						el('span', { id: 'na-rules-state', class: 'na-dirty' }),
+						el(
+							'button',
+							{
+								class: 'na-btn',
+								type: 'button',
+								click: function () {
+									if (readRules().length >= 64) {
+										notify(_('Maximum 64 rules'), 'warning');
+										return;
+									}
+									find('na-rules-body').appendChild(
+										ruleRow({
+											enabled: 1,
+											type: 'suffix',
+											severity: 'med',
+											value: '',
+										}),
+									);
+									rulesEdited();
+								},
+							},
+							_('Add rule'),
+						),
+						el(
+							'button',
+							{
+								class: 'na-btn na-btn-primary',
+								type: 'button',
+								click: function () {
+									return saveRules(this);
+								},
+							},
+							_('Save and hot-reload rules'),
+						),
+					]),
+				]),
+				el('div', { class: 'na-table' }, [
+					el('table', {}, [
+						el('thead', {}, [
+							el(
+								'tr',
+								{},
+								[
+									_('Enabled'),
+									_('Type'),
+									_('Severity'),
+									_('Value'),
+									_('Matches'),
+									_('Action'),
+								].map(function (header) {
+									return el('th', {}, header);
+								}),
+							),
+						]),
+						el('tbody', { id: 'na-rules-body' }),
+					]),
 				]),
 			]),
 		]),
@@ -1915,12 +3315,8 @@ return view.extend({
 		}
 		recordSample(state.data);
 		renderStatus(state.data);
-		renderPipeline(state.data);
-		renderAnalytics(state.data);
-		renderEvents(state.data);
-		renderClients(state.data);
-		renderAlerts(state.data);
-		renderRules(state.data);
+		renderOverviewStrip(state.data);
+		selectTab(state.tab);
 		poll.remove(pollSnapshot);
 		poll.add(pollSnapshot, 2);
 		return state.root;
