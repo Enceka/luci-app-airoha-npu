@@ -2020,20 +2020,216 @@ EOF
 	printf '[%s]' "$out"
 }
 
+OAF_CLI=/usr/sbin/airoha-npu-audit
+OAF_DIR=/etc/airoha-npu-audit
+OAF_DB=$OAF_DIR/oaf.db
+OAF_CFG=$OAF_DIR/custom_oaf.cfg
+
+audit_dhcp_json() (
+	local expiry mac ip host rest
+	[ -r /tmp/dhcp.leases ] || { printf '{}'; return; }
+	. /usr/share/libubox/jshn.sh
+	json_init
+	while read -r expiry mac ip host rest; do
+		[ -n "$host" ] && [ "$host" != '*' ] && audit_ipv4 "$ip" || continue
+		json_add_string "$ip" "$host"
+	done < /tmp/dhcp.leases
+	json_dump -n
+)
+
+oaf_size() {
+	local size
+	size=$(wc -c < "$1") || return 1
+	printf '%d' "$size"
+}
+
+audit_oaf_files_json() {
+	local db=false cfg=false db_size=0 cfg_size=0
+	if [ -f "$OAF_DB" ] && db_size=$(oaf_size "$OAF_DB" 2>/dev/null); then db=true; else db_size=0; fi
+	if [ -f "$OAF_CFG" ] && cfg_size=$(oaf_size "$OAF_CFG" 2>/dev/null); then cfg=true; else cfg_size=0; fi
+	printf '{"db_exists":%s,"db_size":%s,"cfg_exists":%s,"cfg_size":%s}' "$db" "$db_size" "$cfg" "$cfg_size"
+}
+
 get_audit_snapshot() {
-	local snap cfg rules available running
-	if [ ! -x /usr/sbin/airoha-npu-audit ]; then
-		echo '{"available":false,"running":false,"config":{},"uci_rules":[]}'
-		return
+	local snap cfg rules available running hosts files
+	if [ -x "$OAF_CLI" ]; then
+		snap=$($OAF_CLI snapshot --json --limit 200 2>/dev/null) || snap='{"available":true,"running":false}'
+	else
+		snap='{"available":false,"running":false}'
 	fi
-	snap=$(/usr/sbin/airoha-npu-audit snapshot --json --limit 200 2>/dev/null) || snap='{"available":true,"running":false}'
 	snap=$(printf '%s' "$snap" | jsonfilter -q -e '@' 2>/dev/null)
 	available=$(printf '%s' "$snap" | jsonfilter -q -e '@.available' 2>/dev/null)
 	running=$(printf '%s' "$snap" | jsonfilter -q -e '@.running' 2>/dev/null)
 	case "$available:$running" in true:true|true:false|false:false) ;; *) snap='{"available":true,"running":false}' ;; esac
 	cfg=$(audit_config_json); rules=$(audit_rules_json)
-	snap=${snap%\}}; printf '%s,"config":%s,"uci_rules":%s}\n' "$snap" "$cfg" "$rules"
+	hosts=$(audit_dhcp_json); files=$(audit_oaf_files_json)
+	snap=${snap%\}}
+	printf '%s,"config":%s,"uci_rules":%s,"dhcp_hosts":%s,"oaf_files":%s}\n' "$snap" "$cfg" "$rules" "${hosts:-\{\}}" "$files"
 }
+
+oaf_error() {
+	printf '{"ok":false,"error":"%s"}\n' "$1"
+}
+
+oaf_target() {
+	case "$1" in
+		db) file=$OAF_DB; max_size=393216 ;;
+		cfg) file=$OAF_CFG; max_size=262144 ;;
+		*) oaf_error 'invalid target'; return 1 ;;
+	esac
+}
+
+oaf_append_hex() {
+	printf '%s\n' "$1" | LC_ALL=C awk '
+		BEGIN { digits = "0123456789abcdef" }
+		{
+			line = tolower($0)
+			limit = length(line)
+			for (pos = 1; pos <= limit; pos += 2)
+				printf "%c", 16 * (index(digits, substr(line, pos, 1)) - 1) + index(digits, substr(line, pos + 1, 1)) - 1
+		}' >> "$2"
+}
+
+oaf_reload() {
+	local result
+	if [ -z "$1$2" ]; then
+		result=$($OAF_CLI oaf-clear 2>/dev/null) || return 1
+	else
+		result=$($OAF_CLI oaf-load --db "$1" --cfg "$2" 2>/dev/null) || return 1
+	fi
+	[ "$(printf '%s' "$result" | jsonfilter -q -e '@.ok')" = true ] || return 1
+	printf '%s' "$result"
+}
+
+oaf_install() {
+	local target="$1" candidate="$2" database="$OAF_DB" config="$OAF_CFG" result
+	case "$target" in
+		db) database=$candidate ;;
+		cfg) config=$candidate ;;
+	esac
+	result=$(oaf_reload "$database" "$config") || {
+		case "$target" in
+			db) oaf_error 'invalid oaf.db' ;;
+			cfg) oaf_error 'could not hot-reload OAF rules' ;;
+		esac
+		return 1
+	}
+	if ! mv -f "$candidate" "$file"; then
+		oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
+		oaf_error 'could not replace OAF file'
+		return 1
+	fi
+	oaf=$result
+}
+
+upload_oaf_file() (
+	local target mode hex kind file max_size chunk size tmp stage oaf
+	. /usr/share/libubox/jshn.sh
+	json_load "$1" 2>/dev/null || { oaf_error 'invalid request'; return; }
+	json_get_vars target mode hex
+	oaf_target "$target" || return
+	case "$mode" in start|append|commit) ;; *) oaf_error 'invalid mode'; return ;; esac
+	json_get_type kind hex
+	case "$kind:$hex" in string:*|:) ;; *) oaf_error 'invalid hex'; return ;; esac
+	case "$hex" in *[!0123456789abcdefABCDEF]*) oaf_error 'invalid hex'; return ;; esac
+	[ "${#hex}" -le 49152 ] && [ "$(( ${#hex} % 2 ))" -eq 0 ] || { oaf_error 'invalid hex'; return; }
+	chunk=$(( ${#hex} / 2 ))
+	tmp=/tmp/.airoha_oaf_upload_${target}.tmp
+	umask 077
+	if [ "$mode" = start ]; then
+		if ! { rm -f "$tmp" && (set -C; : > "$tmp"); }; then oaf_error 'could not stage OAF upload'; return; fi
+	fi
+	[ -f "$tmp" ] && [ ! -L "$tmp" ] || { oaf_error 'no upload in progress'; return; }
+	size=$(oaf_size "$tmp") || { rm -f "$tmp"; oaf_error 'could not stage OAF upload'; return; }
+	size=$(( size + chunk ))
+	if [ "$size" -gt "$max_size" ]; then
+		rm -f "$tmp"
+		oaf_error 'OAF file is too large'
+		return
+	fi
+	if [ "$chunk" -gt 0 ] && ! oaf_append_hex "$hex" "$tmp"; then
+		rm -f "$tmp"
+		oaf_error 'could not stage OAF upload'
+		return
+	fi
+	if [ "$mode" != commit ]; then
+		printf '{"ok":true,"target":"%s","size":%s}\n' "$target" "$size"
+		return
+	fi
+	trap 'rm -f "$tmp"; [ -z "$stage" ] || rm -rf "$stage"' EXIT
+	[ -x "$OAF_CLI" ] || { oaf_error 'auditor unavailable'; return; }
+	if ! { mkdir -p "$OAF_DIR" && stage=$(mktemp -d "$OAF_DIR/.oaf.XXXXXX") && cp "$tmp" "$stage/upload"; }; then
+		oaf_error 'could not stage OAF upload'
+		return
+	fi
+	if [ "$target" = db ]; then
+		[ "$(hexdump -n 4 -ve '1/1 "%02x"' "$stage/upload")" = 4f414644 ] || { oaf_error 'invalid oaf.db'; return; }
+	else
+		$OAF_CLI compile-db "$stage/upload" "$stage/check.db" >/dev/null 2>&1 || { oaf_error 'invalid custom_oaf.cfg'; return; }
+	fi
+	oaf_install "$target" "$stage/upload" || return
+	printf '{"ok":true,"target":"%s","size":%s,"oaf":%s}\n' "$target" "$size" "$oaf"
+)
+
+read_oaf_file() (
+	local target offset length file max_size size count hex eof=false
+	. /usr/share/libubox/jshn.sh
+	json_load "$1" 2>/dev/null || { oaf_error 'invalid request'; return; }
+	json_get_vars target offset length
+	oaf_target "$target" || return
+	audit_num "$offset" 0 2147483647 || { oaf_error 'invalid offset'; return; }
+	audit_num "${length#-}" 0 2147483647 || { oaf_error 'invalid length'; return; }
+	[ "$length" -ge 1 ] || length=1
+	[ "$length" -le 16384 ] || length=16384
+	[ -f "$file" ] || { echo '{"ok":true,"exists":false}'; return; }
+	exec 3< "$file" || { oaf_error 'could not read OAF file'; return; }
+	size=$(oaf_size /proc/self/fd/3) || { oaf_error 'could not read OAF file'; return; }
+	count=$(( size - offset ))
+	[ "$count" -ge 0 ] || count=0
+	[ "$count" -le "$length" ] || count=$length
+	hex=''
+	if [ "$count" -gt 0 ]; then
+		hex=$(dd bs=1 skip="$offset" count="$count" <&3 2>/dev/null | hexdump -ve '1/1 "%02x"')
+		[ "${#hex}" -eq "$(( count * 2 ))" ] || { oaf_error 'could not read OAF file'; return; }
+	fi
+	[ "$(( offset + count ))" -lt "$size" ] || eof=true
+	printf '{"ok":true,"exists":true,"size":%s,"offset":%s,"hex":"%s","eof":%s}\n' "$size" "$offset" "$hex" "$eof"
+)
+
+compile_oaf_db() (
+	local stage compile oaf file="$OAF_DB"
+	[ -f "$OAF_CFG" ] || { oaf_error 'custom_oaf.cfg is missing'; return; }
+	[ -x "$OAF_CLI" ] || { oaf_error 'auditor unavailable'; return; }
+	stage=$(mktemp -d "$OAF_DIR/.oaf.XXXXXX") || { oaf_error 'could not stage OAF upload'; return; }
+	trap 'rm -rf "$stage"' EXIT
+	compile=$($OAF_CLI compile-db "$OAF_CFG" "$stage/compiled.db" 2>/dev/null) || { oaf_error 'invalid custom_oaf.cfg'; return; }
+	oaf_install db "$stage/compiled.db" || return
+	printf '{"ok":true,"compile":%s,"oaf":%s}\n' "$compile" "$oaf"
+)
+
+clear_oaf_rules() (
+	local target database="$OAF_DB" config="$OAF_CFG" oaf
+	. /usr/share/libubox/jshn.sh
+	json_load "$1" 2>/dev/null || { oaf_error 'invalid request'; return; }
+	json_get_var target target
+	case "$target" in
+		db) database='' ;;
+		cfg) config='' ;;
+		all) database=''; config='' ;;
+		*) oaf_error 'invalid target'; return ;;
+	esac
+	[ -f "$OAF_DB" ] || database=''
+	[ -f "$OAF_CFG" ] || config=''
+	oaf=$(oaf_reload "$database" "$config") || { oaf_error 'could not hot-reload OAF rules'; return; }
+	if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
+		oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
+		oaf_error 'could not remove OAF file'
+		return
+	fi
+	[ "$target" = cfg ] || rm -f /tmp/.airoha_oaf_upload_db.tmp
+	[ "$target" = db ] || rm -f /tmp/.airoha_oaf_upload_cfg.tmp
+	printf '{"ok":true,"oaf":%s}\n' "$oaf"
+)
 
 set_audit_config() {
 	local input="$1" enabled dpi port fanout flood samples running key kind value cfg
@@ -2141,7 +2337,7 @@ set_audit_rules() (
 
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"},"getAuditSnapshot":{},"setAuditConfig":{"enabled":"int","dpi_mode":"int","port_scan_thresh":"int","fanout_thresh":"int","flow_flood_thresh":"int","max_sample_pkts":"int"},"setAuditRules":{"rules":"array"}}'
+		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"},"getAuditSnapshot":{},"setAuditConfig":{"enabled":"int","dpi_mode":"int","port_scan_thresh":"int","fanout_thresh":"int","flow_flood_thresh":"int","max_sample_pkts":"int"},"setAuditRules":{"rules":"array"},"readOafFile":{"target":"str","offset":"int","length":"int"},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"}}'
 		;;
 	call)
 		case "$2" in
@@ -2179,11 +2375,20 @@ case "$1" in
 			getAuditSnapshot)
 				get_audit_snapshot
 				;;
-			setAuditConfig|setAuditRules)
+			readOafFile)
+				read_oaf_file "$(cat)"
+				;;
+			setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules)
 				input=$(cat)
 				if mkdir /var/lock/luci-airoha-audit 2>/dev/null; then
 					trap 'rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
-					case "$2" in setAuditConfig) set_audit_config "$input" ;; setAuditRules) set_audit_rules "$input" ;; esac
+					case "$2" in
+						setAuditConfig) set_audit_config "$input" ;;
+						setAuditRules) set_audit_rules "$input" ;;
+						uploadOafFile) upload_oaf_file "$input" ;;
+						compileOafDb) compile_oaf_db ;;
+						clearOafRules) clear_oaf_rules "$input" ;;
+					esac
 				else
 					echo '{"ok":false,"error":"audit configuration busy"}'
 				fi

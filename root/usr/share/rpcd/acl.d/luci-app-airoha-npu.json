@@ -3,12 +3,12 @@
 		"description": "Grant access to Airoha SoC status (NPU + CPU + Overclock)",
 		"read": {
 			"ubus": {
-				"luci.airoha_npu": [ "getStatus", "getPpeEntries", "getFrameEngine", "getAuditSnapshot" ]
+				"luci.airoha_npu": [ "getStatus", "getPpeEntries", "getFrameEngine", "getAuditSnapshot", "readOafFile" ]
 			}
 		},
 		"write": {
 			"ubus": {
-				"luci.airoha_npu": [ "setGovernor", "setMinFreq", "setMaxFreq", "setOverclock", "resetCpuFreq", "setQdmaPool", "setAuditConfig", "setAuditRules" ]
+				"luci.airoha_npu": [ "setGovernor", "setMinFreq", "setMaxFreq", "setOverclock", "resetCpuFreq", "setQdmaPool", "setAuditConfig", "setAuditRules", "uploadOafFile", "compileOafDb", "clearOafRules" ]
 			}
 		}
 	}
