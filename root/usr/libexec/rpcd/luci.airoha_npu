@@ -1951,9 +1951,197 @@ set_qdma_pool() {
 	fi
 }
 
+audit_num() {
+	case "$1" in ''|*[!0-9]*) return 1 ;; esac
+	case "$1" in 0) ;; 0*) return 1 ;; esac
+	[ "$1" -ge "$2" ] 2>/dev/null && [ "$1" -le "$3" ] 2>/dev/null
+}
+
+audit_ipv4() {
+	local value="$1" part
+	case "$value" in *[!0-9.]*|.*|*.|*..*) return 1 ;; esac
+	for part in 1 2 3; do
+		case "$value" in *.*) ;; *) return 1 ;; esac
+		audit_num "${value%%.*}" 0 255 || return 1
+		value=${value#*.}
+	done
+	audit_num "$value" 0 255 || return 1
+	return 0
+}
+
+audit_ip_or_cidr() {
+	local value="$1" ip prefix
+	case "$value" in
+		*/*) ip=${value%%/*}; prefix=${value#*/}; audit_ipv4 "$ip" || return 1; audit_num "$prefix" 0 32 || return 1 ;;
+		*) audit_ipv4 "$value" || return 1 ;;
+	esac
+}
+
+audit_rule_value() {
+	local type="$1" value="$2" length
+	length=${#value}
+	[ "$length" -gt 0 ] && [ "$length" -le 80 ] || return 1
+	case "$value" in *[!A-Za-z0-9._:*/-]*) return 1 ;; esac
+	case "$type" in
+		port) audit_num "$value" 1 65535 ;;
+		ip) audit_ip_or_cidr "$value" ;;
+		suffix|exact)
+			case "$value" in *[!A-Za-z0-9._-]*|''|.|*..*|-*|*-|*.-*|*-.*) return 1 ;; esac
+			case "$value" in *[A-Za-z0-9]*) ;; *) return 1 ;; esac
+			;;
+		*) return 1 ;;
+	esac
+}
+
+audit_config_json() {
+	local enabled dpi port fanout flood samples
+	enabled=$(uci -q get airoha_npu_audit.global.enabled 2>/dev/null); dpi=$(uci -q get airoha_npu_audit.global.dpi_mode 2>/dev/null)
+	port=$(uci -q get airoha_npu_audit.global.port_scan_thresh 2>/dev/null); fanout=$(uci -q get airoha_npu_audit.global.fanout_thresh 2>/dev/null)
+	flood=$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null); samples=$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null)
+	[ "$enabled" = 1 ] || enabled=0; case "$dpi" in 0|1|2) ;; *) dpi=1 ;; esac
+	audit_num "$port" 5 255 || port=20; audit_num "$fanout" 5 255 || fanout=30
+	audit_num "$flood" 16 4096 || flood=128; audit_num "$samples" 1 64 || samples=8
+	printf '{"enabled":%s,"dpi_mode":%s,"port_scan_thresh":%s,"fanout_thresh":%s,"flow_flood_thresh":%s,"max_sample_pkts":%s}' "$enabled" "$dpi" "$port" "$fanout" "$flood" "$samples"
+}
+
+audit_rules_json() {
+	local section enabled type severity value out='' first=1
+	while read -r section; do
+		[ -n "$section" ] || continue
+		enabled=$(uci -q get "airoha_npu_audit.$section.enabled" 2>/dev/null); type=$(uci -q get "airoha_npu_audit.$section.type" 2>/dev/null)
+		severity=$(uci -q get "airoha_npu_audit.$section.severity" 2>/dev/null); value=$(uci -q get "airoha_npu_audit.$section.value" 2>/dev/null)
+		[ "$enabled" = 1 ] || enabled=0; case "$severity" in low|med|high) ;; *) severity=med ;; esac
+		value=$(json_escape "$value")
+		[ "$first" = 1 ] || out="$out,"; first=0
+		out="$out{\"enabled\":$enabled,\"type\":\"$(json_escape "$type")\",\"severity\":\"$severity\",\"value\":\"$value\"}"
+	done <<-EOF
+$(uci -q show airoha_npu_audit 2>/dev/null | sed -n 's/^airoha_npu_audit\.\([^.=]*\)=rule$/\1/p')
+EOF
+	printf '[%s]' "$out"
+}
+
+get_audit_snapshot() {
+	local snap cfg rules available running
+	if [ ! -x /usr/sbin/airoha-npu-audit ]; then
+		echo '{"available":false,"running":false,"config":{},"uci_rules":[]}'
+		return
+	fi
+	snap=$(/usr/sbin/airoha-npu-audit snapshot --json --limit 200 2>/dev/null) || snap='{"available":true,"running":false}'
+	snap=$(printf '%s' "$snap" | jsonfilter -q -e '@' 2>/dev/null)
+	available=$(printf '%s' "$snap" | jsonfilter -q -e '@.available' 2>/dev/null)
+	running=$(printf '%s' "$snap" | jsonfilter -q -e '@.running' 2>/dev/null)
+	case "$available:$running" in true:true|true:false|false:false) ;; *) snap='{"available":true,"running":false}' ;; esac
+	cfg=$(audit_config_json); rules=$(audit_rules_json)
+	snap=${snap%\}}; printf '%s,"config":%s,"uci_rules":%s}\n' "$snap" "$cfg" "$rules"
+}
+
+set_audit_config() {
+	local input="$1" enabled dpi port fanout flood samples running key kind value cfg
+	. /usr/share/libubox/jshn.sh
+	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
+	cfg=$(audit_config_json)
+	for key in enabled dpi_mode port_scan_thresh fanout_thresh flow_flood_thresh max_sample_pkts; do
+		json_get_type kind "$key"
+		if [ -n "$kind" ]; then
+			[ "$kind" = int ] || { echo '{"ok":false,"error":"settings must be integers"}'; return; }
+			json_get_var value "$key"
+		else
+			value=$(printf '%s' "$cfg" | jsonfilter -q -e "@.$key" 2>/dev/null)
+		fi
+		case "$key" in enabled) enabled=$value ;; dpi_mode) dpi=$value ;; port_scan_thresh) port=$value ;; fanout_thresh) fanout=$value ;; flow_flood_thresh) flood=$value ;; max_sample_pkts) samples=$value ;; esac
+	done
+	audit_num "$enabled" 0 1 || { echo '{"ok":false,"error":"enabled must be 0 or 1"}'; return; }
+	audit_num "$dpi" 0 2 || { echo '{"ok":false,"error":"invalid dpi_mode"}'; return; }
+	audit_num "$port" 5 255 || { echo '{"ok":false,"error":"invalid port_scan_thresh"}'; return; }
+	audit_num "$fanout" 5 255 || { echo '{"ok":false,"error":"invalid fanout_thresh"}'; return; }
+	audit_num "$flood" 16 4096 || { echo '{"ok":false,"error":"invalid flow_flood_thresh"}'; return; }
+	audit_num "$samples" 1 64 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
+	[ -x /usr/sbin/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor unavailable"}'; return; }
+	[ -x /etc/init.d/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor service unavailable"}'; return; }
+	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
+	uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
+	if ! { uci -q set airoha_npu_audit.global.enabled="$enabled" && uci -q set airoha_npu_audit.global.dpi_mode="$dpi" &&
+	uci -q set airoha_npu_audit.global.port_scan_thresh="$port" && uci -q set airoha_npu_audit.global.fanout_thresh="$fanout" && \
+	uci -q set airoha_npu_audit.global.flow_flood_thresh="$flood" && uci -q set airoha_npu_audit.global.max_sample_pkts="$samples" &&
+	uci -q commit airoha_npu_audit; }; then
+		echo '{"ok":false,"error":"config write failed"}'; return
+	fi
+	if [ "$enabled" = 1 ]; then
+		/etc/init.d/airoha-npu-audit enable >/dev/null 2>&1 || { echo '{"ok":false,"error":"enable failed"}'; return; }
+		/etc/init.d/airoha-npu-audit restart >/dev/null 2>&1 || { echo '{"ok":false,"error":"restart failed"}'; return; }
+	else
+		/etc/init.d/airoha-npu-audit stop >/dev/null 2>&1 || { echo '{"ok":false,"error":"stop failed"}'; return; }
+		/etc/init.d/airoha-npu-audit disable >/dev/null 2>&1 || { echo '{"ok":false,"error":"disable failed"}'; return; }
+	fi
+	running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null); [ "$running" = true ] || running=false
+	if { [ "$enabled" = 1 ] && [ "$running" != true ]; } || { [ "$enabled" = 0 ] && [ "$running" != false ]; }; then
+		echo '{"ok":false,"error":"auditor state did not match requested setting"}'; return
+	fi
+	printf '{"ok":true,"running":%s}\n' "$running"
+}
+
+set_audit_rules() (
+	local input="$1" index keys kind key enabled type severity value count=0 tmp rules_tmp section running hot=false
+	. /usr/share/libubox/jshn.sh
+	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
+	json_get_type kind rules
+	[ "$kind" = array ] || { echo '{"ok":false,"error":"rules must be an array"}'; return; }
+	json_select rules; json_get_keys keys
+	for index in $keys; do
+		count=$((count + 1))
+		[ "$count" -le 64 ] || { echo '{"ok":false,"error":"maximum 64 rules"}'; return; }
+		json_get_type kind "$index"
+		[ "$kind" = object ] || { echo '{"ok":false,"error":"invalid rule object"}'; return; }
+		json_select "$index"
+		for key in enabled type severity value; do
+			json_get_type kind "$key"
+			case "$key:$kind" in enabled:int|type:string|severity:string|value:string) ;; *) echo '{"ok":false,"error":"invalid rule field"}'; return ;; esac
+		done
+		json_get_vars enabled type severity value
+		case "$enabled" in 0|1) ;; *) echo '{"ok":false,"error":"invalid rule enabled"}'; return ;; esac
+		case "$type" in suffix|exact|ip|port) ;; *) echo '{"ok":false,"error":"invalid rule type"}'; return ;; esac
+		case "$severity" in low|med|high) ;; *) echo '{"ok":false,"error":"invalid rule severity"}'; return ;; esac
+		audit_rule_value "$type" "$value" || { echo '{"ok":false,"error":"invalid rule value"}'; return; }
+		json_select ..
+	done
+	umask 077
+	tmp=$(mktemp -d /etc/config/.airoha-audit.XXXXXX) || { echo '{"ok":false,"error":"temporary config failed"}'; return; }
+	trap 'rm -rf "$tmp"; [ -z "$rules_tmp" ] || rm -f "$rules_tmp"; rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
+	mkdir "$tmp/delta" || { echo '{"ok":false,"error":"temporary delta failed"}'; return; }
+	{
+		printf "config audit 'global'\n"
+		printf "\toption enabled '%s'\n" "$(uci -q get airoha_npu_audit.global.enabled 2>/dev/null || echo 0)"
+		printf "\toption dpi_mode '%s'\n" "$(uci -q get airoha_npu_audit.global.dpi_mode 2>/dev/null || echo 1)"
+		printf "\toption port_scan_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.port_scan_thresh 2>/dev/null || echo 20)"
+		printf "\toption fanout_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.fanout_thresh 2>/dev/null || echo 30)"
+		printf "\toption flow_flood_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null || echo 128)"
+		printf "\toption max_sample_pkts '%s'\n" "$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null || echo 8)"
+	} > "$tmp/airoha_npu_audit" || { echo '{"ok":false,"error":"config write failed"}'; return; }
+	rules_tmp=$(mktemp /var/run/airoha-npu-audit.rules.XXXXXX) || { echo '{"ok":false,"error":"rules file failed"}'; return; }
+	for index in $keys; do
+		json_select "$index"; json_get_vars enabled type severity value; json_select ..
+		printf "\nconfig rule\n\toption enabled '%s'\n\toption type '%s'\n\toption severity '%s'\n\toption value '%s'\n" "$enabled" "$type" "$severity" "$value" >> "$tmp/airoha_npu_audit" ||
+			{ echo '{"ok":false,"error":"rule write failed"}'; return; }
+		if [ "$enabled" = 1 ]; then
+			printf '%s %s %s\n' "$type" "$severity" "$value" >> "$rules_tmp" || { echo '{"ok":false,"error":"rules file write failed"}'; return; }
+		fi
+	done
+	uci -c "$tmp" -P "$tmp/delta" -q commit airoha_npu_audit >/dev/null 2>&1 || true
+	if ! mv -f "$tmp/airoha_npu_audit" /etc/config/airoha_npu_audit; then
+		echo '{"ok":false,"error":"config commit failed"}'; return
+	fi
+	mv -f "$rules_tmp" /var/run/airoha-npu-audit.rules || { echo '{"ok":false,"error":"rules file replace failed"}'; return; }
+	running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
+	if [ "$running" = true ]; then
+		/usr/sbin/airoha-npu-audit rules-load /var/run/airoha-npu-audit.rules >/dev/null 2>&1 || { echo '{"ok":false,"error":"rules saved but hot reload failed"}'; return; }
+		hot=true
+	fi
+	printf '{"ok":true,"count":%s,"hot_reloaded":%s}\n' "$count" "$hot"
+)
+
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"}}'
+		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"},"getAuditSnapshot":{},"setAuditConfig":{"enabled":"int","dpi_mode":"int","port_scan_thresh":"int","fanout_thresh":"int","flow_flood_thresh":"int","max_sample_pkts":"int"},"setAuditRules":{"rules":"array"}}'
 		;;
 	call)
 		case "$2" in
@@ -1987,6 +2175,18 @@ case "$1" in
 			setQdmaPool)
 				read input
 				set_qdma_pool "$input"
+				;;
+			getAuditSnapshot)
+				get_audit_snapshot
+				;;
+			setAuditConfig|setAuditRules)
+				input=$(cat)
+				if mkdir /var/lock/luci-airoha-audit 2>/dev/null; then
+					trap 'rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
+					case "$2" in setAuditConfig) set_audit_config "$input" ;; setAuditRules) set_audit_rules "$input" ;; esac
+				else
+					echo '{"ok":false,"error":"audit configuration busy"}'
+				fi
 				;;
 			getFrameEngine)
 				get_frame_engine

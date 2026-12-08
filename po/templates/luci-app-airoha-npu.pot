@@ -1,11 +1,19 @@
+# #-#-#-#-#  base.pot (luci-app-airoha-npu 1.3.0)  #-#-#-#-#
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the luci-app-airoha-npu package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
+# #-#-#-#-#  audit.pot (PACKAGE VERSION)  #-#-#-#-#
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
 #, fuzzy
 msgid ""
 msgstr ""
+"#-#-#-#-#  base.pot (luci-app-airoha-npu 1.3.0)  #-#-#-#-#\n"
 "Project-Id-Version: luci-app-airoha-npu 1.3.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-29 18:55+0800\n"
@@ -14,7 +22,18 @@ msgstr ""
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"#-#-#-#-#  audit.pot (PACKAGE VERSION)  #-#-#-#-#\n"
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 09:05+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:63
@@ -79,6 +98,7 @@ msgid "Active"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:158
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:572
 msgid "Off"
 msgstr ""
 
@@ -218,7 +238,9 @@ msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:387
 #, javascript-format
-msgid "Direct PLL write, %d-%d MHz. Tested up to %d MHz; not re-applied after reboot."
+msgid ""
+"Direct PLL write, %d-%d MHz. Tested up to %d MHz; not re-applied after "
+"reboot."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:428
@@ -246,7 +268,9 @@ msgid "Max Frequency"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:446
-msgid "Governor and frequency limits are saved to /etc/config/cpufreq and re-applied at boot."
+msgid ""
+"Governor and frequency limits are saved to /etc/config/cpufreq and re-"
+"applied at boot."
 msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:437
@@ -319,6 +343,8 @@ msgid "State"
 msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:339
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:707
 msgid "Type"
 msgstr ""
 
@@ -369,13 +395,11 @@ msgstr ""
 msgid "QDMA Forwarding Pool"
 msgstr ""
 
-msgid "Apply"
-msgstr ""
-
 msgid "Saved %s, reboot to apply"
 msgstr ""
 
-msgid "CMA pool uses unallocated RAM dynamically. NPU reserved memory is unchanged."
+msgid ""
+"CMA pool uses unallocated RAM dynamically. NPU reserved memory is unchanged."
 msgstr ""
 
 msgid "Saved. Reboot to apply the new QDMA pool."
@@ -386,4 +410,290 @@ msgstr ""
 
 #, javascript-format
 msgid "%s (Default)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:91
+msgid "RUNNING"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:93
+msgid "STOPPED"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:94
+msgid "STARTING"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:99
+msgid "No entries"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:184
+#, javascript-format
+msgid ""
+"Heartbeat %s · scans %s · FOE %s (v4 %s / v6 %s) · clients %s · alerts %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:198
+#, javascript-format
+msgid ""
+"RX16 %s (drops %s) · QDMA0 DMA/CPU %s/%s · DPI cleared %s · FOE marked %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:210
+#, javascript-format
+msgid "Rules %s · generation %s · hits %s · loops %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:249
+msgid "QUIC SNI · decrypted"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:255
+msgid "CLEARED"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:255
+msgid "PENDING"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:263
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:338
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:360
+msgid "Seq"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:264
+msgid "Client"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:265
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:364
+msgid "Destination"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:266
+msgid "Protocol"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:267
+msgid "Domain / Host"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:268
+msgid "DPI Cleared"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:305
+#, javascript-format
+msgid "Scan %s · Fanout %s · Flood %s · Watchlist %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:317
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:340
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:362
+msgid "Client IP"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:318
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:343
+msgid "Active Flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:319
+msgid "5s New Flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:320
+msgid "Unique Ports"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:321
+msgid "Unique IPs"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:322
+msgid "Risk Score"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:323
+msgid "Hits"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:341
+msgid "Metric / Threshold"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:342
+msgid "Sample Target"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:361
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:708
+msgid "Severity"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:363
+msgid "Matched Host"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:365
+msgid "Rule #"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:448
+msgid "Delete"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:488
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:539
+msgid "Live · 3s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:490
+#, javascript-format
+msgid "Snapshot failed: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:499
+msgid "Save failed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:501
+msgid "Auditor settings applied"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:509
+msgid "Rules rejected"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:511
+msgid "Rules saved and hot-reloaded"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:511
+msgid "Rules saved"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:528
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:538
+msgid "NPU Traffic Audit"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:530
+msgid ""
+"This view requires the AN7581 AMP idle-core kernel and the airoha-npu-audit "
+"package."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:542
+msgid "Enable Auditor"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:551
+msgid "DPI Mode"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:562
+msgid "L7 Ports: 53/80/443/8080/8443"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:567
+msgid "All Bound Flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:577
+msgid "Port Scan"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:578
+msgid "Fanout"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:579
+msgid "Flow Flood"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:580
+msgid "Max Sample Pkts"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:588
+msgid "Save & Apply"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:593
+msgid "3-Core Hardware Telemetry"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:595
+msgid "Core 4 · L3/L4 Engine"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:596
+msgid "Core 5 · L7 DPI Engine"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:597
+msgid "Core 6 · Rule & Risk Engine"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:603
+msgid "Live L7 Domain Stream"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:606
+msgid "Search IP or domain"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:631
+msgid "All"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:643
+msgid "Client Behavior & Core 6 Risk Profiles"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:648
+msgid "Alerts & Watchlist Hits"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:651
+msgid "Core 6 Watchlist Rule Hits"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:655
+msgid "Core 4 Anomaly Alerts"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:662
+msgid "Interactive Watchlist Rules"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:670
+msgid "Maximum 64 rules"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:686
+msgid "Add Row"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:695
+msgid "Save & Hot-Reload Rules"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:706
+msgid "Enabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:709
+msgid "Value"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:710
+msgid "Matches"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:711
+msgid "Action"
 msgstr ""

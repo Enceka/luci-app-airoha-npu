@@ -74,6 +74,7 @@ msgid "Active"
 msgstr "Activo"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:158
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:572
 msgid "Off"
 msgstr "Apagado"
 
@@ -146,6 +147,11 @@ msgid "Could not set the governor: %s"
 msgstr "No se pudo establecer el regulador: %s"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:317
+#, fuzzy, javascript-format
+msgid "Could not set the minimum frequency: %s"
+msgstr "No se pudo establecer la frecuencia máxima: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:329
 #, javascript-format
 msgid "Could not set the maximum frequency: %s"
 msgstr "No se pudo establecer la frecuencia máxima: %s"
@@ -210,8 +216,10 @@ msgid "The frequency must be between %d and %d MHz"
 msgstr "La frecuencia debe estar entre %d y %d MHz"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:387
-#, javascript-format
-msgid "Direct PLL write, %d-%d MHz. Tested up to %d MHz."
+#, fuzzy, javascript-format
+msgid ""
+"Direct PLL write, %d-%d MHz. Tested up to %d MHz; not re-applied after "
+"reboot."
 msgstr "Escritura directa en PLL, %d-%d MHz. Probado hasta %d MHz."
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:428
@@ -231,8 +239,19 @@ msgid "Governor"
 msgstr "Regulador"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:436
+#, fuzzy
+msgid "Min Frequency"
+msgstr "Máx. frecuencia"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:437
 msgid "Max Frequency"
 msgstr "Máx. frecuencia"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:446
+msgid ""
+"Governor and frequency limits are saved to /etc/config/cpufreq and re-"
+"applied at boot."
+msgstr ""
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:437
 msgid "Overclock"
@@ -304,6 +323,8 @@ msgid "State"
 msgstr "Estado"
 
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:339
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:707
 msgid "Type"
 msgstr "Tipo"
 
@@ -318,6 +339,617 @@ msgstr "Nuevo flujo"
 #: htdocs/luci-static/resources/view/airoha_npu/status.js:469
 msgid "Ethernet"
 msgstr "Ethernet"
+
+msgid "Filter PPE flows by MAC (IPv4 & IPv6)"
+msgstr "Filtrar flujos PPE por MAC (IPv4 e IPv6)"
+
+msgid "Hardware Interfaces"
+msgstr "Interfaces de hardware"
+
+msgid "Hardware Ports"
+msgstr "Puertos de hardware"
+
+msgid "LAN Switching"
+msgstr "Conmutación LAN"
+
+msgid "Click any client to highlight its forwarding lane across PPE or CPU."
+msgstr ""
+"Haga clic en cualquier cliente para resaltar su ruta de reenvío entre PPE o "
+"CPU."
+
+#, javascript-format
+msgid "%d active"
+msgstr "%d activos"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Resetting..."
+msgstr "Restableciendo..."
+
+msgid "Restore stock governor, frequency limits, and exit overclock"
+msgstr ""
+"Restaurar el gobernador y límites predeterminados y salir del overclock"
+
+#, javascript-format
+msgid "CPU restored to defaults (%s, %s–%s)"
+msgstr "CPU restablecida a valores predeterminados (%s, %s–%s)"
+
+msgid "QDMA Forwarding Pool"
+msgstr "Búfer de reenvío QDMA"
+
+msgid "Saved %s, reboot to apply"
+msgstr "Guardado %s, reinicie para aplicar"
+
+msgid ""
+"CMA pool uses unallocated RAM dynamically. NPU reserved memory is unchanged."
+msgstr ""
+"La reserva CMA usa dinámicamente la RAM libre. La memoria reservada del NPU "
+"no cambia."
+
+msgid "Saved. Reboot to apply the new QDMA pool."
+msgstr "Guardado. Reinicie para aplicar el nuevo búfer QDMA."
+
+msgid "QDMA pool applied."
+msgstr "Búfer QDMA aplicado."
+
+#, javascript-format
+msgid "%s (Default)"
+msgstr "%s (predeterminado)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:91
+msgid "RUNNING"
+msgstr "EN EJECUCIÓN"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:93
+msgid "STOPPED"
+msgstr "DETENIDO"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:94
+msgid "STARTING"
+msgstr "INICIANDO"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:99
+#, fuzzy
+msgid "No entries"
+msgstr "No hay entradas PPE coincidentes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:184
+#, javascript-format
+msgid ""
+"Heartbeat %s · scans %s · FOE %s (v4 %s / v6 %s) · clients %s · alerts %s"
+msgstr "Latido %s · escaneos %s · FOE %s (v4 %s / v6 %s) · clientes %s · alertas %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:198
+#, javascript-format
+msgid ""
+"RX16 %s (drops %s) · QDMA0 DMA/CPU %s/%s · DPI cleared %s · FOE marked %s"
+msgstr "RX16 %s (descartes %s) · QDMA0 DMA/CPU %s/%s · DPI limpiado %s · FOE marcado %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:210
+#, javascript-format
+msgid "Rules %s · generation %s · hits %s · loops %s"
+msgstr "Reglas %s · generación %s · coincidencias %s · bucles %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:249
+msgid "QUIC SNI · decrypted"
+msgstr "QUIC SNI · descifrado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:255
+msgid "CLEARED"
+msgstr "LIMPIO"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:255
+msgid "PENDING"
+msgstr "PENDIENTE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:263
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:338
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:360
+msgid "Seq"
+msgstr "Sec."
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:264
+#, fuzzy
+msgid "Client"
+msgstr "Sin clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:265
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:364
+msgid "Destination"
+msgstr "Destino"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:266
+msgid "Protocol"
+msgstr "Protocolo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:267
+msgid "Domain / Host"
+msgstr "Dominio / Host"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:268
+msgid "DPI Cleared"
+msgstr "DPI limpiado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:305
+#, javascript-format
+msgid "Scan %s · Fanout %s · Flood %s · Watchlist %s"
+msgstr "Escaneo %s · dispersión %s · inundación %s · lista %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:317
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:340
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:362
+#, fuzzy
+msgid "Client IP"
+msgstr "Cliente / IP · MAC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:318
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:343
+#, fuzzy
+msgid "Active Flows"
+msgstr "Activo (%s)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:319
+#, fuzzy
+msgid "5s New Flows"
+msgstr "Nuevo flujo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:320
+msgid "Unique Ports"
+msgstr "Puertos únicos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:321
+msgid "Unique IPs"
+msgstr "IPs únicas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:322
+msgid "Risk Score"
+msgstr "Puntuación de riesgo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:323
+msgid "Hits"
+msgstr "Coincidencias"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:341
+msgid "Metric / Threshold"
+msgstr "Métrica / umbral"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:342
+msgid "Sample Target"
+msgstr "Destino de muestra"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:361
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:708
+msgid "Severity"
+msgstr "Severidad"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:363
+msgid "Matched Host"
+msgstr "Host coincidente"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:365
+msgid "Rule #"
+msgstr "Regla n.º"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:448
+msgid "Delete"
+msgstr "Eliminar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:488
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:539
+msgid "Live · 3s"
+msgstr "En vivo · 3 s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:490
+#, fuzzy, javascript-format
+msgid "Snapshot failed: %s"
+msgstr "Instalados: %d"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:499
+#, fuzzy
+msgid "Save failed"
+msgstr "Overclock fallido:"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:501
+msgid "Auditor settings applied"
+msgstr "Configuración del auditor aplicada"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:509
+msgid "Rules rejected"
+msgstr "Reglas rechazadas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:511
+msgid "Rules saved and hot-reloaded"
+msgstr "Reglas guardadas y recargadas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:511
+msgid "Rules saved"
+msgstr "Reglas guardadas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:528
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:538
+msgid "NPU Traffic Audit"
+msgstr "Auditoría de tráfico NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:530
+msgid ""
+"This view requires the AN7581 AMP idle-core kernel and the airoha-npu-audit "
+"package."
+msgstr "Esta vista requiere el kernel AMP de núcleos inactivos AN7581 y el paquete airoha-npu-audit."
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:542
+msgid "Enable Auditor"
+msgstr "Activar auditor"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:551
+msgid "DPI Mode"
+msgstr "Modo DPI"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:562
+msgid "L7 Ports: 53/80/443/8080/8443"
+msgstr "Puertos L7: 53/80/443/8080/8443"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:567
+msgid "All Bound Flows"
+msgstr "Todos los flujos enlazados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:577
+msgid "Port Scan"
+msgstr "Escaneo de puertos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:578
+msgid "Fanout"
+msgstr "Dispersión"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:579
+msgid "Flow Flood"
+msgstr "Inundación de flujos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:580
+msgid "Max Sample Pkts"
+msgstr "Máximo de paquetes de muestra"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:588
+msgid "Save & Apply"
+msgstr "Guardar y aplicar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:593
+msgid "3-Core Hardware Telemetry"
+msgstr "Telemetría de hardware de 3 núcleos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:595
+msgid "Core 4 · L3/L4 Engine"
+msgstr "Núcleo 4 · Motor L3/L4"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:596
+msgid "Core 5 · L7 DPI Engine"
+msgstr "Núcleo 5 · Motor DPI L7"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:597
+msgid "Core 6 · Rule & Risk Engine"
+msgstr "Núcleo 6 · Motor de reglas y riesgo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:603
+msgid "Live L7 Domain Stream"
+msgstr "Flujo de dominios L7 en vivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:606
+msgid "Search IP or domain"
+msgstr "Buscar IP o dominio"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:631
+msgid "All"
+msgstr "Todos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:643
+msgid "Client Behavior & Core 6 Risk Profiles"
+msgstr "Comportamiento de clientes y perfiles de riesgo del núcleo 6"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:648
+msgid "Alerts & Watchlist Hits"
+msgstr "Alertas y coincidencias de lista de seguimiento"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:651
+msgid "Core 6 Watchlist Rule Hits"
+msgstr "Coincidencias de reglas del núcleo 6"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:655
+msgid "Core 4 Anomaly Alerts"
+msgstr "Alertas de anomalías del núcleo 4"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:662
+msgid "Interactive Watchlist Rules"
+msgstr "Reglas interactivas de lista de seguimiento"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:670
+msgid "Maximum 64 rules"
+msgstr "Máximo de 64 reglas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:686
+msgid "Add Row"
+msgstr "Añadir fila"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:695
+msgid "Save & Hot-Reload Rules"
+msgstr "Guardar y recargar reglas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:706
+msgid "Enabled"
+msgstr "Activado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:709
+msgid "Value"
+msgstr "Valor"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:710
+msgid "Matches"
+msgstr "Coincidencias"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js:711
+#, fuzzy
+msgid "Action"
+msgstr "Activo"
+
+#, fuzzy
+#~ msgid "Fair"
+#~ msgstr ""
+#~ "#-#-#-#-#  airoha-npu.po  #-#-#-#-#\n"
+#~ "Tolerable\n"
+#~ "#-#-#-#-#  airoha-npu.po  #-#-#-#-#\n"
+#~ "Regular"
+
+#~ msgid "Good"
+#~ msgstr "Bueno"
+
+#~ msgid "Idle"
+#~ msgstr "Inactivo"
+
+#~ msgid "Poor"
+#~ msgstr "Malo"
+
+#~ msgid "Bound only (BND)"
+#~ msgstr "Solo enlazados (BND)"
+
+#~ msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
+#~ msgstr ""
+#~ "Solo canal CDM; el desvío directo PPE/WED por hardware no se contabiliza "
+#~ "aquí"
+
+#, javascript-format
+#~ msgid "Errors: %d"
+#~ msgstr "Errores: %d"
+
+#~ msgid "Filter IP / port / MAC / type..."
+#~ msgstr "Filtrar IP / puerto / MAC / tipo..."
+
+#, javascript-format
+#~ msgid "Frame Engine register view is not enabled on this SoC (%s)"
+#~ msgstr ""
+#~ "La vista de registros del motor de tramas no está habilitada en este SoC "
+#~ "(%s)"
+
+#~ msgid "Frame Engine status unavailable"
+#~ msgstr "Estado del motor de tramas no disponible"
+
+#, javascript-format
+#~ msgid "Free: %d / %d"
+#~ msgstr "Libre: %d / %d"
+
+#, javascript-format
+#~ msgid "HW Offload: %s%% (live) · total %s%%"
+#~ msgstr "Descarga HW: %s%% (en vivo) · total %s%%"
+
+#~ msgid "Intra-BSS Wi-Fi Offload"
+#~ msgstr "Descarga Wi-Fi intra-BSS"
+
+#, javascript-format
+#~ msgid "Min Free: %d"
+#~ msgstr "Mín. libre: %d"
+
+#~ msgid "Packets / Bytes"
+#~ msgstr "Paquetes / Bytes"
+
+#~ msgid "STALL"
+#~ msgstr "BLOQUEO"
+
+#, javascript-format
+#~ msgid "Showing %d / %d (Bound %d, Total %d)"
+#~ msgstr "Mostrando %d / %d (Enlazados %d, Total %d)"
+
+#~ msgid "Unbound IPv6 candidate slot"
+#~ msgstr "Ranura candidata IPv6 sin enlazar"
+
+#~ msgid "orig"
+#~ msgstr "orig"
+
+#~ msgid "preserve original source MAC"
+#~ msgstr "conservar MAC de origen original"
+
+#~ msgid "OK"
+#~ msgstr "Normal"
+
+#~ msgid "Wi-Fi TDMA / NPU Ring"
+#~ msgstr "Anillo Wi-Fi TDMA / NPU"
+
+#~ msgid "resolved via IPv6 neighbor table"
+#~ msgstr "resuelto mediante la tabla de vecinos IPv6"
+
+#~ msgid "WRED On"
+#~ msgstr "WRED activo"
+
+#~ msgid "WRED Off"
+#~ msgstr "WRED inactivo"
+
+#, javascript-format
+#~ msgid "%d clients"
+#~ msgstr "%d clientes"
+
+#, javascript-format
+#~ msgid "%d cores"
+#~ msgstr "%d núcleos"
+
+#, javascript-format
+#~ msgid "%d online clients"
+#~ msgstr "%d clientes en línea"
+
+#~ msgid "Access"
+#~ msgstr "Acceso"
+
+#~ msgid "All Healthy"
+#~ msgstr "Todo normal"
+
+#~ msgid "Buffer %"
+#~ msgstr "Búfer (%)"
+
+#~ msgid "CPU Path"
+#~ msgstr "Ruta CPU"
+
+#~ msgid "CPU Slow Lane"
+#~ msgstr "Ruta lenta CPU"
+
+#~ msgid "CPU SoftIRQ"
+#~ msgstr "SoftIRQ CPU"
+
+#~ msgid ""
+#~ "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/"
+#~ "NPU, or CPU."
+#~ msgstr ""
+#~ "Haga clic en un cliente para resaltar su ruta de reenvío por PPE, Wi-Fi "
+#~ "WED/NPU o CPU."
+
+#~ msgid "Client Flow View"
+#~ msgstr "Flujo de clientes"
+
+#~ msgid "Client Live Traffic"
+#~ msgstr "Tráfico en vivo de clientes"
+
+#~ msgid "Client Traffic Path"
+#~ msgstr "Ruta de tráfico de clientes"
+
+#~ msgid "Congestion / Drops"
+#~ msgstr "Congestión / Descartes"
+
+#, javascript-format
+#~ msgid "Drops: %s"
+#~ msgstr "Descartes: %s"
+
+#~ msgid "First packet / fallback"
+#~ msgstr "Primer paquete / respaldo"
+
+#~ msgid "Flows / Bytes"
+#~ msgstr "Flujos / Bytes"
+
+#~ msgid "Free"
+#~ msgstr "Libre"
+
+#~ msgid "HW"
+#~ msgstr "HW"
+
+#~ msgid "HW Forward"
+#~ msgstr "Reenvío HW"
+
+#~ msgid "Hardware Offload"
+#~ msgstr "Descarga HW"
+
+#~ msgid ""
+#~ "Hardware counters read directly from AN7581 Frame Engine registers and "
+#~ "sysfs 64-bit MIBs."
+#~ msgstr ""
+#~ "Contadores leídos directamente de los registros del motor de tramas "
+#~ "AN7581 y MIBs de 64 bits."
+
+#~ msgid "Intra-BSS"
+#~ msgstr "Intra-BSS"
+
+#~ msgid "Intra-BSS Offload"
+#~ msgstr "Descarga Intra-BSS"
+
+#, javascript-format
+#~ msgid "Intra-BSS: %d"
+#~ msgstr "Intra-BSS: %d"
+
+#~ msgid "LAN"
+#~ msgstr "LAN"
+
+#~ msgid "LAN / Intra-BSS"
+#~ msgstr "LAN / Intra-BSS"
+
+#~ msgid "Live"
+#~ msgstr "En vivo"
+
+#~ msgid "Live Down / Up"
+#~ msgstr "Bajada / Subida"
+
+#~ msgid "Live Forwarding Path"
+#~ msgstr "Ruta de reenvío en vivo"
+
+#~ msgid "Live Rate"
+#~ msgstr "Tasa en vivo"
+
+#~ msgid "Local direct switching"
+#~ msgstr "Conmutación local directa"
+
+#~ msgid "NPU Device"
+#~ msgstr "Dispositivo NPU"
+
+#~ msgid "No active LAN clients detected"
+#~ msgstr "No se detectaron clientes LAN activos"
+
+#~ msgid "No matching online clients"
+#~ msgstr "Sin clientes en línea coincidentes"
+
+#~ msgid "Offload Path"
+#~ msgstr "Ruta de descarga"
+
+#~ msgid "PPE Fast Lane"
+#~ msgstr "Vía rápida PPE"
+
+#~ msgid "PPE Hardware"
+#~ msgstr "PPE Hardware"
+
+#~ msgid "Packet Rate"
+#~ msgstr "Tasa de paquetes"
+
+#~ msgid "Pause"
+#~ msgstr "Pausar"
+
+#~ msgid "Paused"
+#~ msgstr "Pausado"
+
+#, javascript-format
+#~ msgid "Peak: %s %s"
+#~ msgstr "Pico: %s %s"
+
+#~ msgid "Real-Time Forwarding Trend"
+#~ msgstr "Tendencia de reenvío en tiempo real"
+
+#~ msgid "Resume"
+#~ msgstr "Reanudar"
+
+#~ msgid "SoC Port View"
+#~ msgstr "Vista de puertos SoC"
+
+#~ msgid "SoftIRQ"
+#~ msgstr "SoftIRQ"
+
+#~ msgid ""
+#~ "Switch between end-to-end client traffic flow and hardware GDM/CDM "
+#~ "architecture."
+#~ msgstr ""
+#~ "Cambie entre el flujo de clientes de extremo a extremo y la arquitectura "
+#~ "de puertos GDM/CDM."
+
+#~ msgid "Throughput"
+#~ msgstr "Rendimiento"
+
+#~ msgid "Throughput / Offload"
+#~ msgstr "Rendimiento / Descarga"
+
+#~ msgid "WAN / Upstream"
+#~ msgstr "WAN / Salida"
+
+#~ msgid "Wired"
+#~ msgstr "Cableado"
 
 #~ msgid "%d sta"
 #~ msgstr "%d estaciones"
@@ -337,29 +969,14 @@ msgstr "Ethernet"
 #~ msgid "Failed:"
 #~ msgstr "Fallido:"
 
-#~ msgid "Fair"
-#~ msgstr "Tolerable"
-
-#~ msgid "Good"
-#~ msgstr "Bueno"
-
 #~ msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
 #~ msgstr "Otorgar acceso al estado del SoC Airoha (NPU + CPU + Overclock)"
-
-#~ msgid "Idle"
-#~ msgstr "Inactivo"
 
 #~ msgid "Must be 500-1600 MHz"
 #~ msgstr "Debe ser de 500 a 1600 MHz"
 
-#~ msgid "No clients"
-#~ msgstr "Sin clientes"
-
 #~ msgid "P7 WiFi DMA"
 #~ msgstr "P7 WiFi DMA"
-
-#~ msgid "Poor"
-#~ msgstr "Malo"
 
 #~ msgid "SoC Status"
 #~ msgstr "Procesadores"
@@ -404,9 +1021,6 @@ msgstr "Ethernet"
 #~ msgid "Offload Statistics"
 #~ msgstr "Estadísticas de descarga"
 
-#~ msgid "Overclock failed:"
-#~ msgstr "Overclock fallido:"
-
 #~ msgid "Packets"
 #~ msgstr "Packets"
 
@@ -415,310 +1029,3 @@ msgstr "Ethernet"
 
 #~ msgid "Unbound:"
 #~ msgstr "Desatado:"
-
-msgid "Bound only (BND)"
-msgstr "Solo enlazados (BND)"
-
-msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
-msgstr "Solo canal CDM; el desvío directo PPE/WED por hardware no se contabiliza aquí"
-
-#, javascript-format
-msgid "Errors: %d"
-msgstr "Errores: %d"
-
-msgid "Filter IP / port / MAC / type..."
-msgstr "Filtrar IP / puerto / MAC / tipo..."
-
-#, javascript-format
-msgid "Frame Engine register view is not enabled on this SoC (%s)"
-msgstr "La vista de registros del motor de tramas no está habilitada en este SoC (%s)"
-
-msgid "Frame Engine status unavailable"
-msgstr "Estado del motor de tramas no disponible"
-
-#, javascript-format
-msgid "Free: %d / %d"
-msgstr "Libre: %d / %d"
-
-#, javascript-format
-msgid "HW Offload: %s%% (live) · total %s%%"
-msgstr "Descarga HW: %s%% (en vivo) · total %s%%"
-
-#, javascript-format
-msgid "Installed: %d"
-msgstr "Instalados: %d"
-
-msgid "Intra-BSS Wi-Fi Offload"
-msgstr "Descarga Wi-Fi intra-BSS"
-
-#, javascript-format
-msgid "Min Free: %d"
-msgstr "Mín. libre: %d"
-
-msgid "No matching PPE entries"
-msgstr "No hay entradas PPE coincidentes"
-
-msgid "Packets / Bytes"
-msgstr "Paquetes / Bytes"
-
-msgid "STALL"
-msgstr "BLOQUEO"
-
-#, javascript-format
-msgid "Showing %d / %d (Bound %d, Total %d)"
-msgstr "Mostrando %d / %d (Enlazados %d, Total %d)"
-
-msgid "Unbound IPv6 candidate slot"
-msgstr "Ranura candidata IPv6 sin enlazar"
-
-msgid "orig"
-msgstr "orig"
-
-msgid "preserve original source MAC"
-msgstr "conservar MAC de origen original"
-
-msgid "OK"
-msgstr "Normal"
-
-msgid "Wi-Fi TDMA / NPU Ring"
-msgstr "Anillo Wi-Fi TDMA / NPU"
-
-msgid "resolved via IPv6 neighbor table"
-msgstr "resuelto mediante la tabla de vecinos IPv6"
-
-msgid "WRED On"
-msgstr "WRED activo"
-
-msgid "WRED Off"
-msgstr "WRED inactivo"
-
-#, javascript-format
-msgid "%d clients"
-msgstr "%d clientes"
-
-#, javascript-format
-msgid "%d cores"
-msgstr "%d núcleos"
-
-#, javascript-format
-msgid "%d online clients"
-msgstr "%d clientes en línea"
-
-msgid "Access"
-msgstr "Acceso"
-
-msgid "All"
-msgstr "Todos"
-
-msgid "All Healthy"
-msgstr "Todo normal"
-
-msgid "Buffer %"
-msgstr "Búfer (%)"
-
-msgid "CPU Path"
-msgstr "Ruta CPU"
-
-msgid "CPU Slow Lane"
-msgstr "Ruta lenta CPU"
-
-msgid "CPU SoftIRQ"
-msgstr "SoftIRQ CPU"
-
-msgid "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/NPU, or CPU."
-msgstr "Haga clic en un cliente para resaltar su ruta de reenvío por PPE, Wi-Fi WED/NPU o CPU."
-
-msgid "Client / IP · MAC"
-msgstr "Cliente / IP · MAC"
-
-msgid "Client Flow View"
-msgstr "Flujo de clientes"
-
-msgid "Client Live Traffic"
-msgstr "Tráfico en vivo de clientes"
-
-msgid "Client Traffic Path"
-msgstr "Ruta de tráfico de clientes"
-
-msgid "Congestion / Drops"
-msgstr "Congestión / Descartes"
-
-#, javascript-format
-msgid "Drops: %s"
-msgstr "Descartes: %s"
-
-msgid "Fair"
-msgstr "Regular"
-
-msgid "First packet / fallback"
-msgstr "Primer paquete / respaldo"
-
-msgid "Flows / Bytes"
-msgstr "Flujos / Bytes"
-
-msgid "Free"
-msgstr "Libre"
-
-msgid "Good"
-msgstr "Bueno"
-
-msgid "HW"
-msgstr "HW"
-
-msgid "HW Forward"
-msgstr "Reenvío HW"
-
-msgid "Hardware Offload"
-msgstr "Descarga HW"
-
-msgid "Hardware counters read directly from AN7581 Frame Engine registers and sysfs 64-bit MIBs."
-msgstr "Contadores leídos directamente de los registros del motor de tramas AN7581 y MIBs de 64 bits."
-
-msgid "Idle"
-msgstr "Inactivo"
-
-msgid "Intra-BSS"
-msgstr "Intra-BSS"
-
-msgid "Intra-BSS Offload"
-msgstr "Descarga Intra-BSS"
-
-#, javascript-format
-msgid "Intra-BSS: %d"
-msgstr "Intra-BSS: %d"
-
-msgid "LAN"
-msgstr "LAN"
-
-msgid "LAN / Intra-BSS"
-msgstr "LAN / Intra-BSS"
-
-msgid "Live"
-msgstr "En vivo"
-
-msgid "Live Down / Up"
-msgstr "Bajada / Subida"
-
-msgid "Live Forwarding Path"
-msgstr "Ruta de reenvío en vivo"
-
-msgid "Live Rate"
-msgstr "Tasa en vivo"
-
-msgid "Local direct switching"
-msgstr "Conmutación local directa"
-
-msgid "NPU Device"
-msgstr "Dispositivo NPU"
-
-msgid "No active LAN clients detected"
-msgstr "No se detectaron clientes LAN activos"
-
-msgid "No clients"
-msgstr "Sin clientes"
-
-msgid "No matching online clients"
-msgstr "Sin clientes en línea coincidentes"
-
-msgid "Offload Path"
-msgstr "Ruta de descarga"
-
-msgid "PPE Fast Lane"
-msgstr "Vía rápida PPE"
-
-msgid "PPE Hardware"
-msgstr "PPE Hardware"
-
-msgid "Packet Rate"
-msgstr "Tasa de paquetes"
-
-msgid "Pause"
-msgstr "Pausar"
-
-msgid "Paused"
-msgstr "Pausado"
-
-#, javascript-format
-msgid "Peak: %s %s"
-msgstr "Pico: %s %s"
-
-msgid "Poor"
-msgstr "Malo"
-
-msgid "Real-Time Forwarding Trend"
-msgstr "Tendencia de reenvío en tiempo real"
-
-msgid "Resume"
-msgstr "Reanudar"
-
-msgid "SoC Port View"
-msgstr "Vista de puertos SoC"
-
-msgid "SoftIRQ"
-msgstr "SoftIRQ"
-
-msgid "Switch between end-to-end client traffic flow and hardware GDM/CDM architecture."
-msgstr "Cambie entre el flujo de clientes de extremo a extremo y la arquitectura de puertos GDM/CDM."
-
-msgid "Throughput"
-msgstr "Rendimiento"
-
-msgid "Throughput / Offload"
-msgstr "Rendimiento / Descarga"
-
-msgid "WAN / Upstream"
-msgstr "WAN / Salida"
-
-msgid "Wired"
-msgstr "Cableado"
-
-msgid "Filter PPE flows by MAC (IPv4 & IPv6)"
-msgstr "Filtrar flujos PPE por MAC (IPv4 e IPv6)"
-
-msgid "Hardware Interfaces"
-msgstr "Interfaces de hardware"
-
-msgid "Hardware Ports"
-msgstr "Puertos de hardware"
-
-msgid "LAN Switching"
-msgstr "Conmutación LAN"
-
-msgid "Click any client to highlight its forwarding lane across PPE or CPU."
-msgstr "Haga clic en cualquier cliente para resaltar su ruta de reenvío entre PPE o CPU."
-
-#, javascript-format
-msgid "%d active"
-msgstr "%d activos"
-
-msgid "Reset"
-msgstr "Restablecer"
-
-msgid "Resetting..."
-msgstr "Restableciendo..."
-
-msgid "Restore stock governor, frequency limits, and exit overclock"
-msgstr "Restaurar el gobernador y límites predeterminados y salir del overclock"
-
-#, javascript-format
-msgid "CPU restored to defaults (%s, %s–%s)"
-msgstr "CPU restablecida a valores predeterminados (%s, %s–%s)"
-
-msgid "QDMA Forwarding Pool"
-msgstr "Búfer de reenvío QDMA"
-
-msgid "Saved %s, reboot to apply"
-msgstr "Guardado %s, reinicie para aplicar"
-
-msgid "CMA pool uses unallocated RAM dynamically. NPU reserved memory is unchanged."
-msgstr "La reserva CMA usa dinámicamente la RAM libre. La memoria reservada del NPU no cambia."
-
-msgid "Saved. Reboot to apply the new QDMA pool."
-msgstr "Guardado. Reinicie para aplicar el nuevo búfer QDMA."
-
-msgid "QDMA pool applied."
-msgstr "Búfer QDMA aplicado."
-
-#, javascript-format
-msgid "%s (Default)"
-msgstr "%s (predeterminado)"
