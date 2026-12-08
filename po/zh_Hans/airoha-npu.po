@@ -2241,3 +2241,295 @@ msgstr "（debugfs /sys/kernel/debug/ppe/npu_sqm_qos 不可用）"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically."
 msgstr "NPU 审计引擎当前未运行。勾选下方“启用 NPU 硬件 SQM”并点击“保存并应用”，将自动启动 NPU 核心 4/5/6 并启用硬件 SQM。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "%d clients"
+msgstr "%d 个客户端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "%d cores"
+msgstr "%d 核"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "%d online clients"
+msgstr "%d 台在线终端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Access"
+msgstr "接入方式"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "All"
+msgstr "全部"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "All Healthy"
+msgstr "全部正常"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Bound only (BND)"
+msgstr "仅显示已绑定 (BND)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Buffer %"
+msgstr "缓冲水位 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "CPU Path"
+msgstr "CPU 慢路径"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "CPU Slow Lane"
+msgstr "CPU 慢车道"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "CPU SoftIRQ"
+msgstr "CPU 软中断"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/NPU, or CPU."
+msgstr "点击任意终端可单独高亮其经由 PPE、Wi-Fi WED/NPU 或 CPU 的完整转发路径。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client / IP · MAC"
+msgstr "客户端 / IP · MAC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client Flow View"
+msgstr "终端流量走向"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client Live Traffic"
+msgstr "终端实时流量"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client Traffic Path"
+msgstr "终端流量走向"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Congestion / Drops"
+msgstr "拥塞 / 丢包"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Drops: %s"
+msgstr "丢包：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Fair"
+msgstr "一般"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Filter IP / port / MAC / type..."
+msgstr "筛选 IP / 端口 / MAC / 类型..."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "First packet / fallback"
+msgstr "首包建链 / 未卸载回落"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Flows / Bytes"
+msgstr "流数 / 累计流量"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Frame Engine register view is not enabled on this SoC (%s)"
+msgstr "当前芯片平台（%s）未启用帧转发引擎寄存器视图"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Free"
+msgstr "空闲"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Good"
+msgstr "良好"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "HW"
+msgstr "硬件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "HW Forward"
+msgstr "硬件转发"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Hardware Offload"
+msgstr "硬件卸载"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Hardware counters read directly from AN7581 Frame Engine registers and sysfs 64-bit MIBs."
+msgstr "硬件计数直接来自 AN7581 帧转发引擎寄存器与 sysfs 64 位 MIB。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Idle"
+msgstr "待机"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Installed: %d"
+msgstr "已安装：%d"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS"
+msgstr "同 BSS"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS Offload"
+msgstr "同 BSS 直通"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS Wi-Fi Offload"
+msgstr "同 BSS 无线直通卸载"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS: %d"
+msgstr "同 BSS 直通：%d"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "LAN"
+msgstr "局域网"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "LAN / Intra-BSS"
+msgstr "内网 / 同 BSS 直通"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live"
+msgstr "实时"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live Down / Up"
+msgstr "实时下行 / 上行"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live Forwarding Path"
+msgstr "实时转发通路"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live Rate"
+msgstr "实时速率"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Local direct switching"
+msgstr "芯片内直通 · 不经外网"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "NPU Device"
+msgstr "NPU 设备"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "No clients"
+msgstr "无终端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "No matching PPE entries"
+msgstr "无匹配的 PPE 表项"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "No matching online clients"
+msgstr "无匹配的在线终端"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "OK"
+msgstr "正常"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Offload Path"
+msgstr "卸载通路"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "PPE Fast Lane"
+msgstr "PPE 硬件快车道"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "PPE Hardware"
+msgstr "PPE 硬件直通"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Packet Rate"
+msgstr "包速率 (Kpps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Packets / Bytes"
+msgstr "包数 / 流量"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Pause"
+msgstr "暂停"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Paused"
+msgstr "已暂停"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Peak: %s %s"
+msgstr "峰值：%s %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Poor"
+msgstr "较差"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Real-Time Forwarding Trend"
+msgstr "实时转发趋势"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Resume"
+msgstr "继续"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "STALL"
+msgstr "停滞"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Showing %d / %d (Bound %d, Total %d)"
+msgstr "显示 %d / %d（已绑定 %d，总计 %d）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "SoC Port View"
+msgstr "芯片端口视图"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "SoftIRQ"
+msgstr "软中断"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Switch between end-to-end client traffic flow and hardware GDM/CDM architecture."
+msgstr "支持在端到端终端流量走向与硬件 GDM/CDM 端口架构视图之间一键切换。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Throughput"
+msgstr "吞吐 (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Throughput / Offload"
+msgstr "总吞吐 / 卸载率"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Unbound IPv6 candidate slot"
+msgstr "未绑定的 IPv6 候选槽位"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "WAN / Upstream"
+msgstr "外网 / 上游"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "WRED Off"
+msgstr "WRED 已关闭"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "WRED On"
+msgstr "WRED 已启用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Wired"
+msgstr "有线"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "orig"
+msgstr "原MAC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "preserve original source MAC"
+msgstr "保持原始源 MAC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "resolved via IPv6 neighbor table"
+msgstr "通过 IPv6 邻居表解析"

@@ -2342,3 +2342,295 @@ msgstr "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos no disponible)"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically."
 msgstr "El motor de auditoría NPU está detenido. Active SQM NPU abajo y haga clic en Guardar y aplicar para iniciar automáticamente los núcleos NPU 4/5/6."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "%d clients"
+msgstr "%d clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "%d cores"
+msgstr "%d núcleos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "%d online clients"
+msgstr "%d clientes en línea"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Access"
+msgstr "Acceso"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "All"
+msgstr "Todos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "All Healthy"
+msgstr "Todo normal"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Bound only (BND)"
+msgstr "Solo enlazados (BND)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Buffer %"
+msgstr "Búfer (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "CPU Path"
+msgstr "Ruta CPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "CPU Slow Lane"
+msgstr "Ruta lenta CPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "CPU SoftIRQ"
+msgstr "SoftIRQ CPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/NPU, or CPU."
+msgstr "Haga clic en un cliente para resaltar su ruta de reenvío por PPE, Wi-Fi WED/NPU o CPU."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client / IP · MAC"
+msgstr "Cliente / IP · MAC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client Flow View"
+msgstr "Flujo de clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client Live Traffic"
+msgstr "Tráfico en vivo de clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Client Traffic Path"
+msgstr "Ruta de tráfico de clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Congestion / Drops"
+msgstr "Congestión / Descartes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Drops: %s"
+msgstr "Descartes: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Fair"
+msgstr "#-#-#-#-#  airoha-npu.po  #-#-#-#-#\nTolerable\n#-#-#-#-#  airoha-npu.po  #-#-#-#-#\nRegular"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Filter IP / port / MAC / type..."
+msgstr "Filtrar IP / puerto / MAC / tipo..."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "First packet / fallback"
+msgstr "Primer paquete / respaldo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Flows / Bytes"
+msgstr "Flujos / Bytes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Frame Engine register view is not enabled on this SoC (%s)"
+msgstr "La vista de registros del motor de tramas no está habilitada en este SoC (%s)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Free"
+msgstr "Libre"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Good"
+msgstr "Bueno"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "HW"
+msgstr "HW"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "HW Forward"
+msgstr "Reenvío HW"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Hardware Offload"
+msgstr "Descarga HW"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Hardware counters read directly from AN7581 Frame Engine registers and sysfs 64-bit MIBs."
+msgstr "Contadores leídos directamente de los registros del motor de tramas AN7581 y MIBs de 64 bits."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Idle"
+msgstr "Inactivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Installed: %d"
+msgstr "Instalados: %d"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS"
+msgstr "Intra-BSS"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS Offload"
+msgstr "Descarga Intra-BSS"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS Wi-Fi Offload"
+msgstr "Descarga Wi-Fi intra-BSS"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Intra-BSS: %d"
+msgstr "Intra-BSS: %d"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "LAN"
+msgstr "LAN"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "LAN / Intra-BSS"
+msgstr "LAN / Intra-BSS"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live"
+msgstr "En vivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live Down / Up"
+msgstr "Bajada / Subida"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live Forwarding Path"
+msgstr "Ruta de reenvío en vivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Live Rate"
+msgstr "Tasa en vivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Local direct switching"
+msgstr "Conmutación local directa"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "NPU Device"
+msgstr "Dispositivo NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "No clients"
+msgstr "Sin clientes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "No matching PPE entries"
+msgstr "Sin entradas PPE coincidentes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "No matching online clients"
+msgstr "Sin clientes en línea coincidentes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "OK"
+msgstr "Normal"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Offload Path"
+msgstr "Ruta de descarga"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "PPE Fast Lane"
+msgstr "Vía rápida PPE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "PPE Hardware"
+msgstr "PPE Hardware"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Packet Rate"
+msgstr "Tasa de paquetes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Packets / Bytes"
+msgstr "Paquetes / Bytes"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Pause"
+msgstr "Pausar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Paused"
+msgstr "Pausado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Peak: %s %s"
+msgstr "Pico: %s %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Poor"
+msgstr "Malo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Real-Time Forwarding Trend"
+msgstr "Tendencia de reenvío en tiempo real"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Resume"
+msgstr "Reanudar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "STALL"
+msgstr "BLOQUEO"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Showing %d / %d (Bound %d, Total %d)"
+msgstr "Mostrando %d / %d (Enlazados %d, Total %d)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "SoC Port View"
+msgstr "Vista de puertos SoC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "SoftIRQ"
+msgstr "SoftIRQ"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Switch between end-to-end client traffic flow and hardware GDM/CDM architecture."
+msgstr "Cambie entre el flujo de clientes de extremo a extremo y la arquitectura de puertos GDM/CDM."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Throughput"
+msgstr "Rendimiento"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Throughput / Offload"
+msgstr "Rendimiento / Descarga"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Unbound IPv6 candidate slot"
+msgstr "Ranura candidata IPv6 sin enlazar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "WAN / Upstream"
+msgstr "WAN / Salida"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "WRED Off"
+msgstr "WRED inactivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "WRED On"
+msgstr "WRED activo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "Wired"
+msgstr "Cableado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "orig"
+msgstr "orig"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "preserve original source MAC"
+msgstr "conservar MAC de origen original"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "resolved via IPv6 neighbor table"
+msgstr "resuelto mediante la tabla de vecinos IPv6"
