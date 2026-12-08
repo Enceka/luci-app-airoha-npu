@@ -20,5 +20,16 @@
 		"depends": {
 			"acl": [ "luci-app-airoha-npu" ]
 		}
+	},
+	"admin/status/npu_sqm": {
+		"title": "NPU Hardware SQM",
+		"order": 17,
+		"action": {
+			"type": "view",
+			"path": "airoha_npu/sqm"
+		},
+		"depends": {
+			"acl": [ "luci-app-airoha-npu" ]
+		}
 	}
 }

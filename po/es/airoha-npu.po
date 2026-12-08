@@ -2082,3 +2082,259 @@ msgstr "Actividad reciente"
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:2952
 msgid "View all logs"
 msgstr "Ver todo el registro"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Hardware SQM"
+msgstr "SQM por hardware NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Initialized"
+msgstr "Inicializado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Protection"
+msgstr "Protección de juegos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Link Congestion"
+msgstr "Congestión de enlace"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Spike"
+msgstr "Pico de RTT"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Idle Recovery"
+msgstr "Recuperación en reposo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Collecting NPU telemetry..."
+msgstr "Recopilando telemetría NPU..."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Hardware SQM settings applied."
+msgstr "Ajustes de SQM por hardware NPU aplicados."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Failed to apply SQM settings: %s"
+msgstr "Error al aplicar ajustes SQM: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RPC error: %s"
+msgstr "Error RPC: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Protection Active"
+msgstr "Protección de juegos activa"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Congestion Control"
+msgstr "Control de congestión"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Idle Full Speed"
+msgstr "Velocidad máxima en reposo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Zero ARM64 Data Plane · Core 4/5/6"
+msgstr "Plano de datos ARM64 cero · Núcleos 4/5/6"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running."
+msgstr "SQM por hardware NPU ABI v4 no está disponible en esta placa. Asegúrese de que el firmware airoha-npu-audit ABI v4 esté instalado y en ejecución."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bypassed"
+msgstr "Desactivado (bypass)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Priority"
+msgstr "Prioridad de juegos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Shaping Active"
+msgstr "Moldeado activo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Suppress"
+msgstr "Supresión"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable SQM to activate QDMA hardware shaping and 8-queue QoS."
+msgstr "Active SQM para habilitar el moldeado por hardware QDMA y QoS de 8 colas."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Engine State"
+msgstr "Estado del motor"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Dynamic Bulk / BT Meters"
+msgstr "Medidores dinámicos Bulk / BT"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Writes"
+msgstr "Escrituras"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Hardware FOE Rewrites"
+msgstr "Reescrituras FOE por hardware"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Rev-Sync"
+msgstr "Sinc. inversa"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Auto-Demote"
+msgstr "Degradación auto."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WED Safe"
+msgstr "Protección WED"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN Load & Game Flows"
+msgstr "Carga WAN y flujos de juego"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Active Game Flows"
+msgstr "Flujos de juego activos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Reason"
+msgstr "Motivo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Advanced Tuning (Dynamic Suppression, WRED, Auto-Demotion & RTT)"
+msgstr "Ajustes avanzados (Supresión dinámica, WRED, Degradación y RTT)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk Idle (%)"
+msgstr "Bulk en reposo (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk Game (%)"
+msgstr "Bulk en juego (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT Idle (%)"
+msgstr "BT en reposo (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT Game (%)"
+msgstr "BT en juego (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Load Threshold (%)"
+msgstr "Umbral de carga (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Hold (ms)"
+msgstr "Retención de juego (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Demote Age (ms)"
+msgstr "Edad de degradación (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Token Bucket (KiB)"
+msgstr "Cubo de tokens (KiB)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Base (ms)"
+msgstr "RTT base (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Threshold (ms)"
+msgstr "Umbral RTT (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bandwidth & Hardware QoS Policy"
+msgstr "Ancho de banda y política QoS por hardware"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "All queue classification, bidirectional FOE rewrites and QDMA token buckets execute exclusively on NPU Cores 4/5/6."
+msgstr "Toda la clasificación de colas, reescrituras FOE bidireccionales y cubos de tokens QDMA se ejecutan exclusivamente en los núcleos NPU 4/5/6."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable NPU SQM"
+msgstr "Habilitar SQM NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Upload Limit (Mbps)"
+msgstr "Límite subida (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Download Limit (Mbps)"
+msgstr "Límite bajada (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN PSE Port"
+msgstr "Puerto PSE WAN"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Queue Scheduler"
+msgstr "Planificador de colas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Hardware WRED"
+msgstr "WRED por hardware"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Zero-Rule Auto-Demote"
+msgstr "Degradación sin reglas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "8-Queue Hardware Distribution"
+msgstr "Distribución de 8 colas por hardware"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "active flows"
+msgstr "flujos activos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "flows"
+msgstr "flujos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "hits"
+msgstr "aciertos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Live Throughput & Suppression Trend (60s)"
+msgstr "Tendencia de rendimiento y supresión (60s)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN RX (Mbps)"
+msgstr "WAN RX (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN TX (Mbps)"
+msgstr "WAN TX (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk DL Meter (Mbps)"
+msgstr "Medidor Bulk DL (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Suppress Level (%)"
+msgstr "Nivel de supresión (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "QDMA Hardware QoS Registers"
+msgstr "Registros QoS por hardware QDMA"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "FOE Fail"
+msgstr "Fallos FOE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "FOE Restored"
+msgstr "FOE restaurados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Meter Fail"
+msgstr "Fallos medidor"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)"
+msgstr "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos no disponible)"

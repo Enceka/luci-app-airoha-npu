@@ -2365,6 +2365,13 @@ set_audit_rules() (
 		printf "\toption fanout_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.fanout_thresh 2>/dev/null || echo 30)"
 		printf "\toption flow_flood_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null || echo 128)"
 		printf "\toption max_sample_pkts '%s'\n" "$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null || echo 8)"
+		if uci -q get airoha_npu_audit.sqm >/dev/null 2>&1; then
+			printf "\nconfig sqm 'sqm'\n"
+			for skey in enabled ul_kbps dl_kbps wan_port sched_mode wred bucket_kib bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game load_thresh_pct game_hold_ms auto_demote demote_age_ms rtt_base_ms rtt_thresh_ms; do
+				sval=$(uci -q get "airoha_npu_audit.sqm.$skey" 2>/dev/null)
+				[ -n "$sval" ] && printf "\toption %s '%s'\n" "$skey" "$sval"
+			done
+		fi
 	} > "$tmp/airoha_npu_audit" || { echo '{"ok":false,"error":"config write failed"}'; return; }
 	rules_tmp=$(mktemp /var/run/airoha-npu-audit.rules.XXXXXX) || { echo '{"ok":false,"error":"rules file failed"}'; return; }
 	for index in $keys; do
@@ -2388,9 +2395,158 @@ set_audit_rules() (
 	printf '{"ok":true,"count":%s,"hot_reloaded":%s}\n' "$count" "$hot"
 )
 
+sqm_config_json() {
+	local enabled ul dl wan_port sched wred bucket bulk_idle bulk_game bt_idle bt_game load_thresh game_hold auto_demote demote_age rtt_base rtt_thresh
+	enabled=$(uci -q get airoha_npu_audit.sqm.enabled 2>/dev/null); audit_num "$enabled" 0 1 || enabled=0
+	ul=$(uci -q get airoha_npu_audit.sqm.ul_kbps 2>/dev/null); audit_num "$ul" 0 10000000 || ul=0
+	dl=$(uci -q get airoha_npu_audit.sqm.dl_kbps 2>/dev/null); audit_num "$dl" 0 10000000 || dl=0
+	wan_port=$(uci -q get airoha_npu_audit.sqm.wan_port 2>/dev/null)
+	case "$wan_port" in 1|2|3|9) ;; *) wan_port=2 ;; esac
+	sched=$(uci -q get airoha_npu_audit.sqm.sched_mode 2>/dev/null)
+	case "$sched" in sp|wrr|sp2wrr6) ;; *) sched=sp2wrr6 ;; esac
+	wred=$(uci -q get airoha_npu_audit.sqm.wred 2>/dev/null); audit_num "$wred" 0 1 || wred=1
+	bucket=$(uci -q get airoha_npu_audit.sqm.bucket_kib 2>/dev/null); audit_num "$bucket" 16 1024 || bucket=128
+	bulk_idle=$(uci -q get airoha_npu_audit.sqm.bulk_pct_idle 2>/dev/null); audit_num "$bulk_idle" 10 100 || bulk_idle=95
+	bulk_game=$(uci -q get airoha_npu_audit.sqm.bulk_pct_game 2>/dev/null); audit_num "$bulk_game" 10 100 || bulk_game=55
+	bt_idle=$(uci -q get airoha_npu_audit.sqm.bt_pct_idle 2>/dev/null); audit_num "$bt_idle" 5 100 || bt_idle=70
+	bt_game=$(uci -q get airoha_npu_audit.sqm.bt_pct_game 2>/dev/null); audit_num "$bt_game" 5 100 || bt_game=25
+	load_thresh=$(uci -q get airoha_npu_audit.sqm.load_thresh_pct 2>/dev/null); audit_num "$load_thresh" 10 100 || load_thresh=75
+	game_hold=$(uci -q get airoha_npu_audit.sqm.game_hold_ms 2>/dev/null); audit_num "$game_hold" 500 60000 || game_hold=3000
+	auto_demote=$(uci -q get airoha_npu_audit.sqm.auto_demote 2>/dev/null); audit_num "$auto_demote" 0 1 || auto_demote=1
+	demote_age=$(uci -q get airoha_npu_audit.sqm.demote_age_ms 2>/dev/null); audit_num "$demote_age" 500 30000 || demote_age=2000
+	rtt_base=$(uci -q get airoha_npu_audit.sqm.rtt_base_ms 2>/dev/null); audit_num "$rtt_base" 1 500 || rtt_base=10
+	rtt_thresh=$(uci -q get airoha_npu_audit.sqm.rtt_thresh_ms 2>/dev/null); audit_num "$rtt_thresh" 1 500 || rtt_thresh=20
+	printf '{"enabled":%s,"ul_kbps":%s,"dl_kbps":%s,"wan_port":%s,"sched_mode":"%s","wred":%s,"bucket_kib":%s,"bulk_pct_idle":%s,"bulk_pct_game":%s,"bt_pct_idle":%s,"bt_pct_game":%s,"load_thresh_pct":%s,"game_hold_ms":%s,"auto_demote":%s,"demote_age_ms":%s,"rtt_base_ms":%s,"rtt_thresh_ms":%s}' \
+		"$enabled" "$ul" "$dl" "$wan_port" "$sched" "$wred" "$bucket" \
+		"$bulk_idle" "$bulk_game" "$bt_idle" "$bt_game" "$load_thresh" \
+		"$game_hold" "$auto_demote" "$demote_age" "$rtt_base" "$rtt_thresh"
+}
+
+get_sqm_status() {
+	local sqm_json status_json running="false" avail="false" qos_raw="" qos_esc="" cfg_json
+	cfg_json=$(sqm_config_json)
+	if [ -x /usr/sbin/airoha-npu-audit ]; then
+		sqm_json=$(/usr/sbin/airoha-npu-audit sqm-status --json 2>/dev/null)
+		status_json=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null)
+		if [ -n "$sqm_json" ]; then
+			avail=$(printf '%s' "$sqm_json" | jsonfilter -q -e '@.available' 2>/dev/null)
+			[ "$avail" = true ] || avail=false
+		fi
+		if [ -n "$status_json" ]; then
+			running=$(printf '%s' "$status_json" | jsonfilter -q -e '@.running' 2>/dev/null)
+			[ "$running" = true ] || running=false
+		fi
+	fi
+	[ -n "$sqm_json" ] || sqm_json='{"available":false}'
+	if [ -r /sys/kernel/debug/ppe/npu_sqm_qos ]; then
+		qos_raw=$(cat /sys/kernel/debug/ppe/npu_sqm_qos 2>/dev/null | tr '\n' '|')
+		qos_esc=$(json_escape "$qos_raw")
+	fi
+	printf '{"available":%s,"running":%s,"sqm":%s,"config":%s,"qos_regs":"%s"}\n' \
+		"$avail" "$running" "$sqm_json" "$cfg_json" "$qos_esc"
+}
+
+set_sqm_config() {
+	local input="$1" cfg key kind value
+	local enabled ul dl wan_port sched wred bucket bulk_idle bulk_game bt_idle bt_game load_thresh game_hold auto_demote demote_age rtt_base rtt_thresh
+	local running
+	. /usr/share/libubox/jshn.sh
+	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
+	cfg=$(sqm_config_json)
+	for key in enabled ul_kbps dl_kbps wan_port wred bucket_kib bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game load_thresh_pct game_hold_ms auto_demote demote_age_ms rtt_base_ms rtt_thresh_ms; do
+		json_get_type kind "$key"
+		if [ -n "$kind" ]; then
+			[ "$kind" = int ] || { echo '{"ok":false,"error":"numeric SQM settings must be integers"}'; return; }
+			json_get_var value "$key"
+		else
+			value=$(printf '%s' "$cfg" | jsonfilter -q -e "@.$key" 2>/dev/null)
+		fi
+		case "$key" in
+			enabled) enabled=$value ;; ul_kbps) ul=$value ;; dl_kbps) dl=$value ;;
+			wan_port) wan_port=$value ;; wred) wred=$value ;; bucket_kib) bucket=$value ;;
+			bulk_pct_idle) bulk_idle=$value ;; bulk_pct_game) bulk_game=$value ;;
+			bt_pct_idle) bt_idle=$value ;; bt_pct_game) bt_game=$value ;;
+			load_thresh_pct) load_thresh=$value ;; game_hold_ms) game_hold=$value ;;
+			auto_demote) auto_demote=$value ;; demote_age_ms) demote_age=$value ;;
+			rtt_base_ms) rtt_base=$value ;; rtt_thresh_ms) rtt_thresh=$value ;;
+		esac
+	done
+	json_get_type kind sched_mode
+	if [ -n "$kind" ]; then
+		[ "$kind" = string ] || { echo '{"ok":false,"error":"sched_mode must be a string"}'; return; }
+		json_get_var sched sched_mode
+	else
+		sched=$(printf '%s' "$cfg" | jsonfilter -q -e '@.sched_mode' 2>/dev/null)
+	fi
+	audit_num "$enabled" 0 1 || { echo '{"ok":false,"error":"enabled must be 0 or 1"}'; return; }
+	audit_num "$ul" 0 10000000 || { echo '{"ok":false,"error":"invalid ul_kbps"}'; return; }
+	audit_num "$dl" 0 10000000 || { echo '{"ok":false,"error":"invalid dl_kbps"}'; return; }
+	case "$wan_port" in 1|2|3|9) ;; *) echo '{"ok":false,"error":"invalid wan_port"}'; return ;; esac
+	case "$sched" in sp|wrr|sp2wrr6) ;; *) echo '{"ok":false,"error":"invalid sched_mode"}'; return ;; esac
+	audit_num "$wred" 0 1 || { echo '{"ok":false,"error":"invalid wred"}'; return; }
+	audit_num "$bucket" 16 1024 || { echo '{"ok":false,"error":"invalid bucket_kib"}'; return; }
+	audit_num "$bulk_idle" 10 100 || { echo '{"ok":false,"error":"invalid bulk_pct_idle"}'; return; }
+	audit_num "$bulk_game" 10 100 || { echo '{"ok":false,"error":"invalid bulk_pct_game"}'; return; }
+	audit_num "$bt_idle" 5 100 || { echo '{"ok":false,"error":"invalid bt_pct_idle"}'; return; }
+	audit_num "$bt_game" 5 100 || { echo '{"ok":false,"error":"invalid bt_pct_game"}'; return; }
+	audit_num "$load_thresh" 10 100 || { echo '{"ok":false,"error":"invalid load_thresh_pct"}'; return; }
+	audit_num "$game_hold" 500 60000 || { echo '{"ok":false,"error":"invalid game_hold_ms"}'; return; }
+	audit_num "$auto_demote" 0 1 || { echo '{"ok":false,"error":"invalid auto_demote"}'; return; }
+	audit_num "$demote_age" 500 30000 || { echo '{"ok":false,"error":"invalid demote_age_ms"}'; return; }
+	audit_num "$rtt_base" 1 500 || { echo '{"ok":false,"error":"invalid rtt_base_ms"}'; return; }
+	audit_num "$rtt_thresh" 1 500 || { echo '{"ok":false,"error":"invalid rtt_thresh_ms"}'; return; }
+	[ -x /usr/sbin/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor CLI unavailable"}'; return; }
+	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
+	uci -q get airoha_npu_audit.sqm >/dev/null 2>&1 || uci -q set airoha_npu_audit.sqm=sqm
+	if ! { uci -q set airoha_npu_audit.sqm.enabled="$enabled" &&
+		uci -q set airoha_npu_audit.sqm.ul_kbps="$ul" &&
+		uci -q set airoha_npu_audit.sqm.dl_kbps="$dl" &&
+		uci -q set airoha_npu_audit.sqm.wan_port="$wan_port" &&
+		uci -q set airoha_npu_audit.sqm.sched_mode="$sched" &&
+		uci -q set airoha_npu_audit.sqm.wred="$wred" &&
+		uci -q set airoha_npu_audit.sqm.bucket_kib="$bucket" &&
+		uci -q set airoha_npu_audit.sqm.bulk_pct_idle="$bulk_idle" &&
+		uci -q set airoha_npu_audit.sqm.bulk_pct_game="$bulk_game" &&
+		uci -q set airoha_npu_audit.sqm.bt_pct_idle="$bt_idle" &&
+		uci -q set airoha_npu_audit.sqm.bt_pct_game="$bt_game" &&
+		uci -q set airoha_npu_audit.sqm.load_thresh_pct="$load_thresh" &&
+		uci -q set airoha_npu_audit.sqm.game_hold_ms="$game_hold" &&
+		uci -q set airoha_npu_audit.sqm.auto_demote="$auto_demote" &&
+		uci -q set airoha_npu_audit.sqm.demote_age_ms="$demote_age" &&
+		uci -q set airoha_npu_audit.sqm.rtt_base_ms="$rtt_base" &&
+		uci -q set airoha_npu_audit.sqm.rtt_thresh_ms="$rtt_thresh" &&
+		uci -q commit airoha_npu_audit; }; then
+		echo '{"ok":false,"error":"config write failed"}'; return
+	fi
+	if [ "$enabled" = 1 ]; then
+		running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
+		if [ "$running" != true ]; then
+			uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
+			uci -q set airoha_npu_audit.global.enabled=1 && uci -q commit airoha_npu_audit
+			[ -x /etc/init.d/airoha-npu-audit ] && /etc/init.d/airoha-npu-audit enable >/dev/null 2>&1
+			[ -x /etc/init.d/airoha-npu-audit ] && /etc/init.d/airoha-npu-audit start >/dev/null 2>&1 || \
+				{ echo '{"ok":false,"error":"failed to start NPU audit engine"}'; return; }
+		fi
+		/usr/sbin/airoha-npu-audit sqm-apply \
+			--ul-kbps "$ul" --dl-kbps "$dl" \
+			--wan-port "$wan_port" --sched-mode "$sched" \
+			--wred "$wred" --bucket-kib "$bucket" \
+			--bulk-idle "$bulk_idle" --bulk-game "$bulk_game" \
+			--bt-idle "$bt_idle" --bt-game "$bt_game" \
+			--load-thresh "$load_thresh" --game-hold-ms "$game_hold" \
+			--auto-demote "$auto_demote" --demote-age-ms "$demote_age" \
+			--rtt-base-ms "$rtt_base" --rtt-thresh-ms "$rtt_thresh" >/dev/null 2>&1 || \
+			{ echo '{"ok":false,"error":"sqm-apply failed"}'; return; }
+	else
+		/usr/sbin/airoha-npu-audit sqm-stop >/dev/null 2>&1 || \
+			{ echo '{"ok":false,"error":"sqm-stop failed"}'; return; }
+	fi
+	printf '{"ok":true,"enabled":%s}\n' "$enabled"
+}
+
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"},"getAuditSnapshot":{},"setAuditConfig":{"enabled":"int","dpi_mode":"int","port_scan_thresh":"int","fanout_thresh":"int","flow_flood_thresh":"int","max_sample_pkts":"int"},"setAuditRules":{"rules":"array"},"readOafFile":{"target":"str","offset":"int","length":"int"},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"}}'
+		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"},"getAuditSnapshot":{},"setAuditConfig":{"enabled":"int","dpi_mode":"int","port_scan_thresh":"int","fanout_thresh":"int","flow_flood_thresh":"int","max_sample_pkts":"int"},"setAuditRules":{"rules":"array"},"readOafFile":{"target":"str","offset":"int","length":"int"},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":"int","ul_kbps":"int","dl_kbps":"int","wan_port":"int","sched_mode":"str","wred":"int","bucket_kib":"int","bulk_pct_idle":"int","bulk_pct_game":"int","bt_pct_idle":"int","bt_pct_game":"int","load_thresh_pct":"int","game_hold_ms":"int","auto_demote":"int","demote_age_ms":"int","rtt_base_ms":"int","rtt_thresh_ms":"int"}}'
 		;;
 	call)
 		case "$2" in
@@ -2428,10 +2584,13 @@ case "$1" in
 			getAuditSnapshot)
 				get_audit_snapshot
 				;;
+			getSqmStatus)
+				get_sqm_status
+				;;
 			readOafFile)
 				read_oaf_file "$(cat)"
 				;;
-			setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules)
+			setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules|setSqmConfig)
 				input=$(cat)
 				if mkdir /var/lock/luci-airoha-audit 2>/dev/null; then
 					trap 'rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
@@ -2441,6 +2600,7 @@ case "$1" in
 						uploadOafFile) upload_oaf_file "$input" ;;
 						compileOafDb) compile_oaf_db ;;
 						clearOafRules) clear_oaf_rules "$input" ;;
+						setSqmConfig) set_sqm_config "$input" ;;
 					esac
 				else
 					echo '{"ok":false,"error":"audit configuration busy"}'

@@ -1620,3 +1620,259 @@ msgstr ""
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:2952
 msgid "View all logs"
 msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Hardware SQM"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Initialized"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Protection"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Link Congestion"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Spike"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Idle Recovery"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Collecting NPU telemetry..."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Hardware SQM settings applied."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Failed to apply SQM settings: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RPC error: %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Protection Active"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Congestion Control"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Idle Full Speed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Zero ARM64 Data Plane · Core 4/5/6"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bypassed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Priority"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Shaping Active"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Suppress"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable SQM to activate QDMA hardware shaping and 8-queue QoS."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Engine State"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Dynamic Bulk / BT Meters"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Writes"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Hardware FOE Rewrites"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Rev-Sync"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Auto-Demote"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WED Safe"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN Load & Game Flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Active Game Flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Reason"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Advanced Tuning (Dynamic Suppression, WRED, Auto-Demotion & RTT)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk Idle (%)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk Game (%)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT Idle (%)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT Game (%)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Load Threshold (%)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Hold (ms)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Demote Age (ms)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Token Bucket (KiB)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Base (ms)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Threshold (ms)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bandwidth & Hardware QoS Policy"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "All queue classification, bidirectional FOE rewrites and QDMA token buckets execute exclusively on NPU Cores 4/5/6."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable NPU SQM"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Upload Limit (Mbps)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Download Limit (Mbps)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN PSE Port"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Queue Scheduler"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Hardware WRED"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Zero-Rule Auto-Demote"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "8-Queue Hardware Distribution"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "active flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "flows"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "hits"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Live Throughput & Suppression Trend (60s)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN RX (Mbps)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN TX (Mbps)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk DL Meter (Mbps)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Suppress Level (%)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "QDMA Hardware QoS Registers"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "FOE Fail"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "FOE Restored"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Meter Fail"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)"
+msgstr ""

@@ -1981,3 +1981,259 @@ msgstr "最新行为动态"
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:2952
 msgid "View all logs"
 msgstr "查看全部日志"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Hardware SQM"
+msgstr "NPU 硬件 SQM"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Initialized"
+msgstr "已初始化"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Protection"
+msgstr "游戏保护"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Link Congestion"
+msgstr "链路拥塞"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Spike"
+msgstr "RTT 抖动"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Idle Recovery"
+msgstr "闲时恢复"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Collecting NPU telemetry..."
+msgstr "正在采集 NPU 遥测数据..."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Hardware SQM settings applied."
+msgstr "NPU 硬件 SQM 设置已应用。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Failed to apply SQM settings: %s"
+msgstr "应用 SQM 设置失败：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RPC error: %s"
+msgstr "RPC 错误：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Protection Active"
+msgstr "游戏保护压制中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Congestion Control"
+msgstr "拥塞整形中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Idle Full Speed"
+msgstr "闲时满速"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Zero ARM64 Data Plane · Core 4/5/6"
+msgstr "零 ARM64 数据面 · 核心 4/5/6"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running."
+msgstr "当前设备未启用 ABI v4 NPU 硬件 SQM。请确认已安装并运行 airoha-npu-audit ABI v4 固件。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bypassed"
+msgstr "直通（未启用）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Priority"
+msgstr "游戏优先压制"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Shaping Active"
+msgstr "硬件整形中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Suppress"
+msgstr "压制"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable SQM to activate QDMA hardware shaping and 8-queue QoS."
+msgstr "开启 SQM 以启用 QDMA 硬件整形与 8 队列 QoS。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Engine State"
+msgstr "引擎状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Dynamic Bulk / BT Meters"
+msgstr "动态大流 / P2P 硬件限速桶"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Writes"
+msgstr "写入"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Hardware FOE Rewrites"
+msgstr "硬件 FOE 流表改写"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Rev-Sync"
+msgstr "反向同步"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Auto-Demote"
+msgstr "自动降级"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WED Safe"
+msgstr "WED 保护"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN Load & Game Flows"
+msgstr "WAN 负载与游戏流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Active Game Flows"
+msgstr "活跃游戏流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Reason"
+msgstr "调速原因"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Advanced Tuning (Dynamic Suppression, WRED, Auto-Demotion & RTT)"
+msgstr "高级调优（动态压制、WRED、自动降级与 RTT）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk Idle (%)"
+msgstr "大流闲时上限 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk Game (%)"
+msgstr "大流游戏压制 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT Idle (%)"
+msgstr "P2P 闲时上限 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT Game (%)"
+msgstr "P2P 游戏压制 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Load Threshold (%)"
+msgstr "拥塞触发阈值 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Game Hold (ms)"
+msgstr "游戏保护保持 (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Demote Age (ms)"
+msgstr "大流降级时长 (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Token Bucket (KiB)"
+msgstr "令牌桶突发 (KiB)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Base (ms)"
+msgstr "基线 RTT (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "RTT Threshold (ms)"
+msgstr "RTT 增量阈值 (ms)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bandwidth & Hardware QoS Policy"
+msgstr "宽带带宽与硬件 QoS 策略"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "All queue classification, bidirectional FOE rewrites and QDMA token buckets execute exclusively on NPU Cores 4/5/6."
+msgstr "所有应用分类、双向 FOE 流表改写与 QDMA 硬件令牌桶均由 NPU 核心 4/5/6 独立执行。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable NPU SQM"
+msgstr "启用 NPU 硬件 SQM"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Upload Limit (Mbps)"
+msgstr "上行限速 (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Download Limit (Mbps)"
+msgstr "下行限速 (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN PSE Port"
+msgstr "WAN PSE 端口"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Queue Scheduler"
+msgstr "硬件队列调度模式"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Hardware WRED"
+msgstr "硬件 WRED 防膨胀"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Zero-Rule Auto-Demote"
+msgstr "无规则大流自动降级"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "8-Queue Hardware Distribution"
+msgstr "8 队列硬件流分布"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "active flows"
+msgstr "条活跃流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "flows"
+msgstr "流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "hits"
+msgstr "命中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Live Throughput & Suppression Trend (60s)"
+msgstr "实时吞吐与动态压制趋势（60 秒）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN RX (Mbps)"
+msgstr "WAN 下行 (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WAN TX (Mbps)"
+msgstr "WAN 上行 (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk DL Meter (Mbps)"
+msgstr "大流下行限速桶 (Mbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Suppress Level (%)"
+msgstr "压制强度 (%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "QDMA Hardware QoS Registers"
+msgstr "QDMA 硬件 QoS 寄存器状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "FOE Fail"
+msgstr "FOE 失败"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "FOE Restored"
+msgstr "FOE 已还原"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Meter Fail"
+msgstr "限速桶失败"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)"
+msgstr "（debugfs /sys/kernel/debug/ppe/npu_sqm_qos 不可用）"
