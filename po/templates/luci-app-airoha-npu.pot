@@ -1876,3 +1876,7 @@ msgstr ""
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)"
 msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically."
+msgstr ""

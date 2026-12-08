@@ -2428,13 +2428,15 @@ get_sqm_status() {
 	if [ -x /usr/sbin/airoha-npu-audit ]; then
 		sqm_json=$(/usr/sbin/airoha-npu-audit sqm-status --json 2>/dev/null)
 		status_json=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null)
-		if [ -n "$sqm_json" ]; then
-			avail=$(printf '%s' "$sqm_json" | jsonfilter -q -e '@.available' 2>/dev/null)
-			[ "$avail" = true ] || avail=false
-		fi
 		if [ -n "$status_json" ]; then
 			running=$(printf '%s' "$status_json" | jsonfilter -q -e '@.running' 2>/dev/null)
 			[ "$running" = true ] || running=false
+		fi
+		if [ -e /sys/kernel/debug/airoha_npu_aux/shm ] && [ -e /sys/kernel/debug/ppe/npu_sqm_qos ]; then
+			avail=true
+		elif [ -n "$sqm_json" ]; then
+			avail=$(printf '%s' "$sqm_json" | jsonfilter -q -e '@.available' 2>/dev/null)
+			[ "$avail" = true ] || avail=false
 		fi
 	fi
 	[ -n "$sqm_json" ] || sqm_json='{"available":false}'

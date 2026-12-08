@@ -2338,3 +2338,7 @@ msgstr "Fallos medidor"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)"
 msgstr "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos no disponible)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically."
+msgstr "El motor de auditoría NPU está detenido. Active SQM NPU abajo y haga clic en Guardar y aplicar para iniciar automáticamente los núcleos NPU 4/5/6."

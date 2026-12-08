@@ -320,8 +320,9 @@ function render() {
 	if (!state.root) return;
 	var d = state.data || {};
 	var sqm = d.sqm || {};
-	var available = !!d.available && !!sqm.available;
-	var active = !!sqm.active && !!sqm.enabled;
+	var available = !!d.available;
+	var running = !!d.running;
+	var active = running && !!sqm.available && !!sqm.active && !!sqm.enabled;
 
 	var pillClass = 'ns-pill';
 	var pillText = _('Stopped');
@@ -371,6 +372,11 @@ function render() {
 			_('ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running.')));
 		dom.content(state.root, nodes);
 		return;
+	}
+
+	if (!running) {
+		nodes.push(el('div', { class: 'ns-notice' },
+			_('NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically.')));
 	}
 
 	// Top 4 KPI Cards

@@ -2237,3 +2237,7 @@ msgstr "限速桶失败"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)"
 msgstr "（debugfs /sys/kernel/debug/ppe/npu_sqm_qos 不可用）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically."
+msgstr "NPU 审计引擎当前未运行。勾选下方“启用 NPU 硬件 SQM”并点击“保存并应用”，将自动启动 NPU 核心 4/5/6 并启用硬件 SQM。"
