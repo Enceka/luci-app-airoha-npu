@@ -2401,6 +2401,62 @@ msgstr "conservar MAC de origen original"
 msgid "resolved via IPv6 neighbor table"
 msgstr "resuelto mediante la tabla de vecinos IPv6"
 
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "IQ In · OQ Out"
+msgstr "IQ entrada · OQ salida"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Gaming"
+msgstr "Juegos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Balanced"
+msgstr "Equilibrado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Max Speed"
+msgstr "Velocidad máxima"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk DL Meter (Q1)"
+msgstr "Medidor Bulk DL (Q1)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT DL Meter (Q0)"
+msgstr "Medidor BT DL (Q0)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Enable or stop NPU Cores 4/5/6 DPI pipeline and configure anomaly thresholds"
+msgstr "Active o detenga el pipeline DPI en los núcleos NPU 4/5/6 y configure los umbrales de anomalías"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Disabled"
+msgstr "Deshabilitado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "External OAF rule files"
+msgstr "Archivos de reglas OAF externas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Upload %s"
+msgstr "Subir %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Import .cfg"
+msgstr "Importar .cfg"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Save and compile"
+msgstr "Guardar y compilar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Edit custom_oaf.cfg"
+msgstr "Editar custom_oaf.cfg"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom audit alert rules (UCI hot reload)"
+msgstr "Reglas de alerta de auditoría (recarga de UCI)"
+
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "Install the airoha-npu-audit package built for this firmware."
 msgstr "Instale el paquete airoha-npu-audit correspondiente a este firmware."

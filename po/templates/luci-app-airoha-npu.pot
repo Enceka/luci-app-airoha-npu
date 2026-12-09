@@ -2173,6 +2173,62 @@ msgstr ""
 msgid "resolved via IPv6 neighbor table"
 msgstr ""
 
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "IQ In · OQ Out"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Gaming"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Balanced"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Max Speed"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk DL Meter (Q1)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT DL Meter (Q0)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Enable or stop NPU Cores 4/5/6 DPI pipeline and configure anomaly thresholds"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Disabled"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "External OAF rule files"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Upload %s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Import .cfg"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Save and compile"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Edit custom_oaf.cfg"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom audit alert rules (UCI hot reload)"
+msgstr ""
+
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "Install the airoha-npu-audit package built for this firmware."
 msgstr ""

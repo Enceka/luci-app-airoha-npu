@@ -2313,6 +2313,62 @@ msgstr "保持原始源 MAC"
 msgid "resolved via IPv6 neighbor table"
 msgstr "通过 IPv6 邻居表解析"
 
+#: htdocs/luci-static/resources/view/airoha_npu/status.js
+msgid "IQ In · OQ Out"
+msgstr "IQ 入队 · OQ 出队"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Gaming"
+msgstr "电竞低延迟"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Balanced"
+msgstr "均衡家用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Max Speed"
+msgstr "极速下载"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Bulk DL Meter (Q1)"
+msgstr "Bulk 下载动态上限 (Q1)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "BT DL Meter (Q0)"
+msgstr "BT/P2P 下载动态上限 (Q0)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Enable or stop NPU Cores 4/5/6 DPI pipeline and configure anomaly thresholds"
+msgstr "直接启停 NPU Cores 4/5/6 审计管线、切换 DPI 识别模式与异常行为告警阈值"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Disabled"
+msgstr "已停用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "External OAF rule files"
+msgstr "外部 OAF 特征库文件"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Upload %s"
+msgstr "上传 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Import .cfg"
+msgstr "导入 .cfg"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Save and compile"
+msgstr "保存并编译"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Edit custom_oaf.cfg"
+msgstr "custom_oaf.cfg 在线编辑"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Custom audit alert rules (UCI hot reload)"
+msgstr "自定义审计告警规则（UCI 热重载）"
+
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "Install the airoha-npu-audit package built for this firmware."
 msgstr "请安装与当前固件配套的 airoha-npu-audit 软件包。"
