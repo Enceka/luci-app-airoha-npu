@@ -2467,7 +2467,7 @@ sqm_config_json() {
 	ul=$(uci -q get airoha_npu_audit.sqm.ul_kbps 2>/dev/null); audit_num "$ul" 0 10000000 || ul=0
 	dl=$(uci -q get airoha_npu_audit.sqm.dl_kbps 2>/dev/null); audit_num "$dl" 0 10000000 || dl=0
 	wan_port=$(uci -q get airoha_npu_audit.sqm.wan_port 2>/dev/null)
-	case "$wan_port" in 1|2|3|9) ;; *) wan_port=2 ;; esac
+	case "$wan_port" in 1|2|3|9) ;; *) wan_port=1 ;; esac
 	sched=$(uci -q get airoha_npu_audit.sqm.sched_mode 2>/dev/null)
 	case "$sched" in sp|wrr|sp2wrr6) ;; *) sched=sp2wrr6 ;; esac
 	wred=$(uci -q get airoha_npu_audit.sqm.wred 2>/dev/null); audit_num "$wred" 0 1 || wred=1

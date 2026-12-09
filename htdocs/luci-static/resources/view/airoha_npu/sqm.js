@@ -36,56 +36,76 @@ var callSqmConfig = rpc.declare({
 });
 
 var CSS = [
-	'.ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#fff));--ns-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--ns-fg:var(--text-color-highest,#172033);--ns-muted:var(--text-color-medium,#64748b);--ns-border:var(--border-color,#d8dee9);--ns-primary:var(--primary-color-high,#2563eb);display:flex;flex-direction:column;gap:12px;color:var(--ns-fg);container-type:inline-size;width:100%;max-width:100%}',
+	'.ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#fff));--ns-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--ns-track:var(--surface-contrast,var(--surface-active,var(--background-color-medium,#e2e8f0)));--ns-fg:var(--text-color-highest,#172033);--ns-muted:var(--text-color-medium,#64748b);--ns-border:var(--border-color,#cbd5e1);--ns-border-low:var(--border-muted,var(--border-color-low,#e2e8f0));--ns-primary:var(--primary-color-high,#2563eb);--ns-ok:#16a34a;--ns-warn:#d97706;--ns-err:#dc2626;--ns-purple:#7c3aed;--ns-ctrl-h:34px;--ns-ctrl-h-sm:30px;display:flex;flex-direction:column;gap:12px;color:var(--ns-fg);container-type:inline-size;width:100%;max-width:100%}',
 	'.ns-root *{box-sizing:border-box}',
-	'.ns-card{background:var(--ns-bg);border:1px solid var(--ns-border);border-radius:10px;padding:14px 16px;min-width:0;box-shadow:0 4px 16px rgba(15,23,42,.04)}',
+	'.ns-card{background:var(--ns-bg);border:1px solid var(--ns-border);border-radius:10px;padding:14px 16px;min-width:0;box-shadow:0 4px 16px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:10px}',
 	'.ns-header,.ns-toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}',
-	'.ns-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
-	'.ns-title{font-size:15px;font-weight:700;margin:0;padding:0;border:0;background:none;color:inherit;line-height:1.3}',
+	'.ns-card-hdr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid var(--ns-border-low)}',
+	'.ns-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}',
+	'.ns-title{font-size:14.5px;font-weight:700;margin:0!important;padding:0!important;border:0!important;background:none!important;color:inherit;line-height:1.3;box-shadow:none!important}',
 	'.ns-header .ns-title{font-size:17px}',
-	'.ns-muted{font-size:11.5px;color:var(--ns-muted)}',
-	'.ns-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#64748b;color:#fff;font-variant-numeric:tabular-nums}',
-	'.ns-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}',
+	'.ns-muted{font-size:11.5px;color:var(--ns-muted);line-height:1.4}',
+	'.ns-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}',
+	'.ns-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;background:#64748b;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}',
+	'.ns-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}',
 	'.ns-pill.ok{background:#15803d}.ns-pill.game{background:#7c3aed}.ns-pill.warn{background:#b45309}.ns-pill.err{background:#b91c1c}',
-	'.ns-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--ns-border);border-radius:999px;background:var(--ns-sub);font-size:11px;color:var(--ns-muted);font-variant-numeric:tabular-nums}',
-	'.ns-btn{height:32px;padding:0 12px;border:1px solid var(--ns-border);border-radius:6px;background:var(--ns-bg);color:var(--ns-fg);cursor:pointer;font-size:12px;white-space:nowrap}',
-	'.ns-btn:hover{border-color:var(--ns-primary)}',
-	'.ns-btn-primary{background:var(--ns-primary);border-color:var(--ns-primary);color:#fff}',
+	'.ns-pill.live:before{animation:nsPulse 1.6s ease-in-out infinite}',
+	'@keyframes nsPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}',
+	'.ns-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border:1px solid var(--ns-border);border-radius:999px;background:var(--ns-sub);font-size:11px;color:var(--ns-muted);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1}',
+	'.ns-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--ns-ctrl-h-sm)!important;min-height:var(--ns-ctrl-h-sm)!important;padding:0 11px!important;margin:0!important;border:1px solid var(--ns-border)!important;border-radius:7px!important;background:var(--ns-bg)!important;color:var(--ns-fg)!important;cursor:pointer;font-size:12px!important;font-weight:600;line-height:1!important;white-space:nowrap;box-shadow:none!important}',
+	'.ns-btn:hover{border-color:var(--ns-primary)!important;color:var(--ns-primary)!important}',
+	'.ns-btn-primary{background:var(--ns-primary)!important;border-color:var(--ns-primary)!important;color:#fff!important}',
+	'.ns-btn-primary:hover{filter:brightness(1.08);color:#fff!important}',
 	'.ns-btn:disabled{opacity:.55;cursor:wait}',
 	'.ns-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}',
-	'.ns-kpi{padding:11px 13px;border-top:3px solid var(--ns-accent,var(--ns-primary))}',
-	'.ns-kpi h3{margin:0;font-size:11px;font-weight:600;color:var(--ns-muted);border:0;padding:0;background:none}',
-	'.ns-kpi strong{display:block;font-size:18px;margin:3px 0;font-variant-numeric:tabular-nums}',
+	'.ns-kpi{padding:12px 14px;border-top:3px solid var(--ns-accent,var(--ns-primary));gap:4px}',
+	'.ns-kpi h3{margin:0!important;font-size:11.5px;font-weight:600;color:var(--ns-muted);border:0!important;padding:0!important;background:none!important;box-shadow:none!important}',
+	'.ns-kpi strong{display:block;font-size:19px;margin:2px 0;font-variant-numeric:tabular-nums;line-height:1.2}',
 	'.ns-kpi small{display:block;font-size:11px;color:var(--ns-muted);line-height:1.4;font-variant-numeric:tabular-nums}',
-	'.ns-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;align-items:end;margin-top:10px}',
-	'.ns-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:var(--ns-muted);min-width:0}',
-	'.ns-field input,.ns-field select{height:32px;width:100%;max-width:100%;min-width:0;margin:0;padding:0 8px;background:var(--ns-bg);color:var(--ns-fg);border:1px solid var(--ns-border);border-radius:6px;font-size:12px}',
-	'.ns-check{display:flex;align-items:center;gap:6px;height:32px;font-size:12px;color:var(--ns-fg);cursor:pointer}',
-	'.ns-check input{width:16px;height:16px;margin:0}',
-	'.ns-details{margin-top:12px;border-top:1px solid var(--ns-border);padding-top:10px}',
-	'.ns-details summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--ns-primary);user-select:none}',
-	'.ns-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.25fr);gap:12px;align-items:stretch}',
-	'.ns-qlist{display:flex;flex-direction:column;gap:7px;margin-top:10px}',
-	'.ns-qrow{display:grid;grid-template-columns:126px minmax(80px,1fr) 128px;gap:8px;align-items:center;padding:5px 7px;border-radius:6px;background:var(--ns-sub);font-size:11.5px}',
-	'.ns-qname{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+	'.ns-form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}',
+	'.ns-form-grid-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;align-items:end;margin-top:10px}',
+	'.ns-field{display:flex;flex-direction:column;gap:5px;min-width:0}',
+	'.ns-field-lbl{font-size:11.5px;font-weight:600;line-height:16px;height:16px;color:var(--ns-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+	'.ns-field input[type=number],.ns-field select{height:var(--ns-ctrl-h)!important;min-height:var(--ns-ctrl-h)!important;width:100%!important;max-width:100%;min-width:0!important;margin:0!important;padding:0 10px!important;background:var(--ns-bg)!important;color:var(--ns-fg)!important;border:1px solid var(--ns-border)!important;border-radius:7px!important;font-size:12.5px!important;line-height:1.2!important;box-shadow:none!important}',
+	'.ns-field input:focus,.ns-field select:focus{outline:none;border-color:var(--ns-primary)!important;box-shadow:0 0 0 2px rgba(37,99,235,.16)!important}',
+	'.ns-switch-box{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--ns-ctrl-h);padding:0 10px;border-radius:7px;border:1px solid var(--ns-border);background:var(--ns-sub);font-size:12px;font-weight:600;color:var(--ns-fg);cursor:pointer;user-select:none}',
+	'.ns-switch-box:hover{border-color:var(--ns-primary)}',
+	'.ns-root .ns-switch-box{position:relative}',
+	'.ns-root .ns-switch{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden;clip-path:inset(50%);opacity:0}',
+	'.ns-switch-track{position:relative;width:34px;height:19px;flex:0 0 34px;background:var(--ns-track);border:1px solid var(--ns-border);border-radius:999px;pointer-events:none}',
+	'.ns-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}',
+	'.ns-switch:checked + .ns-switch-track{background:var(--ns-ok);border-color:var(--ns-ok)}',
+	'.ns-switch:checked + .ns-switch-track::after{transform:translateX(15px)}',
+	'.ns-switch:focus-visible + .ns-switch-track{outline:2px solid var(--ns-primary);outline-offset:2px}',
+	'.ns-details{border-top:1px solid var(--ns-border-low);padding-top:10px}',
+	'.ns-details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ns-primary);user-select:none}',
+	'.ns-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:stretch}',
+	'.ns-qlist{display:flex;flex-direction:column;gap:6px}',
+	'.ns-qrow{display:grid;grid-template-columns:124px 44px minmax(60px,1fr) 114px;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;background:var(--ns-sub);border:1px solid var(--ns-border-low);font-size:11.5px}',
+	'.ns-qname{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+	'.ns-qrole{font-size:10px;font-weight:700;text-align:center;padding:2px 4px;border-radius:5px;background:var(--ns-bg);border:1px solid var(--ns-border);color:var(--ns-muted)}',
 	'.ns-qdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
-	'.ns-qtrack{height:8px;border-radius:999px;background:var(--ns-border);overflow:hidden}',
+	'.ns-qtrack{height:7px;border-radius:999px;background:var(--ns-track);overflow:hidden}',
 	'.ns-qfill{height:100%;border-radius:999px;transition:width .25s ease}',
 	'.ns-qmeta{text-align:right;font-size:11px;color:var(--ns-muted);font-variant-numeric:tabular-nums;white-space:nowrap}',
-	'.ns-chart-wrap{margin-top:8px;width:100%}',
-	'.ns-chart-wrap svg{display:block;width:100%;height:190px}',
+	'.ns-meter-box{background:var(--ns-sub);border:1px solid var(--ns-border-low);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}',
+	'.ns-meter-head{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px}',
+	'.ns-chart-wrap{position:relative;width:100%;height:230px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
+	'.ns-chart-wrap svg{position:absolute;top:6px;left:6px;width:calc(100% - 12px);height:calc(100% - 12px);display:block}',
+	'.ns-tooltip{position:absolute;pointer-events:none;z-index:10;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.5;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;min-width:136px}',
 	'.ns-chart-grid{stroke:var(--ns-border);stroke-dasharray:3 4;stroke-width:1}',
 	'.ns-chart-text{font-size:10px;fill:var(--ns-muted);font-variant-numeric:tabular-nums}',
-	'.ns-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:11px;color:var(--ns-muted)}',
+	'.ns-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--ns-muted)}',
 	'.ns-legend span{display:inline-flex;align-items:center;gap:5px}',
 	'.ns-swatch{width:10px;height:3px;border-radius:2px;display:inline-block}',
-	'.ns-regs{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--ns-sub);border:1px solid var(--ns-border);border-radius:6px;padding:8px 10px;margin-top:8px;overflow-x:auto;white-space:pre;line-height:1.5}',
-	'.ns-dirty{color:#b45309;font-size:11.5px;font-weight:600}',
-	'.ns-notice{padding:14px 16px;border-left:4px solid var(--ns-primary);background:var(--ns-sub);border-radius:8px;font-size:12.5px}',
-	'@container (max-width:760px){.ns-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-grid{grid-template-columns:1fr}}',
-	'@container (max-width:480px){.ns-qrow{grid-template-columns:105px minmax(40px,1fr) 98px}}',
-	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545)}}',
-	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545)}',
+	'.ns-regs{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--ns-sub);border:1px solid var(--ns-border-low);border-radius:7px;padding:9px 11px;overflow-x:auto;white-space:pre;line-height:1.55}',
+	'.ns-dirty{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:rgba(217,119,6,.15);color:#d97706;font-size:11px;font-weight:700}',
+	'.ns-notice{padding:12px 15px;border-left:4px solid var(--ns-primary);background:var(--ns-sub);border-radius:8px;font-size:12.5px}',
+	'@container (max-width:860px){.ns-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-grid{grid-template-columns:1fr}.ns-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
+	'@container (max-width:560px){.ns-root{--ns-ctrl-h:38px;--ns-ctrl-h-sm:34px}.ns-card{padding:12px}.ns-qrow{grid-template-columns:104px minmax(40px,1fr) 92px;gap:6px}.ns-qrole{display:none}.ns-chart-wrap{height:190px}.ns-kpi strong{font-size:17px}}',
+	'@container (max-width:390px){.ns-form-grid{grid-template-columns:1fr}}',
+	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-track:var(--surface-contrast,var(--background-color-medium,#3c3c3c));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545);--ns-border-low:var(--border-muted,#333)}}',
+	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-track:var(--surface-contrast,var(--background-color-medium,#3c3c3c));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545);--ns-border-low:var(--border-muted,#333)}',
 ].join('');
 
 var QUEUES = [
@@ -105,6 +125,7 @@ var state = {
 	dirty: false,
 	saving: false,
 	paused: false,
+	pollRate: 2,
 	history: [],
 	form: null,
 	advOpen: false,
@@ -148,7 +169,7 @@ function syncFormFromConfig(cfg) {
 		enabled: Number(cfg.enabled || 0) ? 1 : 0,
 		ul_mbps: Number(cfg.ul_kbps || 0) / 1000,
 		dl_mbps: Number(cfg.dl_kbps || 0) / 1000,
-		wan_port: Number(cfg.wan_port || 2),
+		wan_port: Number(cfg.wan_port || 1),
 		sched_mode: String(cfg.sched_mode || 'sp2wrr6'),
 		wred: Number(cfg.wred != null ? cfg.wred : 1) ? 1 : 0,
 		bucket_kib: Number(cfg.bucket_kib || 128),
@@ -167,11 +188,15 @@ function syncFormFromConfig(cfg) {
 
 function pushHistory(sqm) {
 	if (!sqm || !sqm.available) return;
+	var now = new Date();
+	var ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
+		.map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':');
 	var stamp = Date.now();
 	while (state.history.length && stamp - state.history[0].stamp > 60000)
 		state.history.shift();
 	state.history.push({
 		stamp: stamp,
+		ts: ts,
 		tx: Number(sqm.wan_tx_kbps || 0) / 1000,
 		rx: Number(sqm.wan_rx_kbps || 0) / 1000,
 		bulkUl: Number(sqm.bulk_rate_ul_kbps || 0) / 1000,
@@ -182,8 +207,8 @@ function pushHistory(sqm) {
 	});
 }
 
-function buildTrendSvg() {
-	var W = 560, H = 190, padL = 42, padR = 36, padT = 14, padB = 22;
+function buildTrendChart() {
+	var W = 560, H = 216, padL = 42, padR = 36, padT = 14, padB = 22;
 	var plotW = W - padL - padR, plotH = H - padT - padB;
 	var hist = state.history;
 	var maxMbps = 10;
@@ -213,11 +238,14 @@ function buildTrendSvg() {
 		svg.appendChild(svgEl('text', { x: W - padR + 5, y: gy + 3, 'text-anchor': 'start', class: 'ns-chart-text' }, pct + '%'));
 	}
 
+	var tip = el('div', { class: 'ns-tooltip ns-mono' });
+	var wrap = el('div', { class: 'ns-chart-wrap' }, [ svg, tip ]);
+
 	if (hist.length < 2) {
 		svg.appendChild(svgEl('text', {
 			x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ns-chart-text'
 		}, _('Collecting NPU telemetry...')));
-		return svg;
+		return wrap;
 	}
 
 	var endTime = hist[hist.length - 1].stamp;
@@ -233,7 +261,7 @@ function buildTrendSvg() {
 			svg.appendChild(svgEl('rect', {
 				x: Math.max(padL, bx), y: padT,
 				width: Math.max(1, right - bx), height: plotH,
-				fill: 'rgba(124,58,237,0.12)',
+				fill: 'rgba(124,58,237,0.14)',
 			}));
 		}
 	});
@@ -246,14 +274,57 @@ function buildTrendSvg() {
 		}).join(' ');
 	}
 
-	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.rx; }, maxMbps), fill: 'none', stroke: '#2563eb', 'stroke-width': '1.8' }));
+	var rxPath = pathFor(function (p) { return p.rx; }, maxMbps);
+	var lastX = sampleX(hist.length - 1).toFixed(1);
+	svg.appendChild(svgEl('path', {
+		d: rxPath + ' L' + lastX + ',' + (padT + plotH) + ' L' + sampleX(0).toFixed(1) + ',' + (padT + plotH) + ' Z',
+		fill: 'rgba(37,99,235,0.10)',
+	}));
+	svg.appendChild(svgEl('path', { d: rxPath, fill: 'none', stroke: '#2563eb', 'stroke-width': '2' }));
 	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.tx; }, maxMbps), fill: 'none', stroke: '#0d9488', 'stroke-width': '1.8' }));
 	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.bulkDl; }, maxMbps), fill: 'none', stroke: '#d97706', 'stroke-width': '1.6', 'stroke-dasharray': '4 3' }));
-	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.suppress; }, 100), fill: 'none', stroke: '#7c3aed', 'stroke-width': '1.6' }));
+	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.suppress; }, 100), fill: 'none', stroke: '#7c3aed', 'stroke-width': '1.8' }));
+
+	var crosshair = svgEl('line', {
+		x1: padL, y1: padT, x2: padL, y2: padT + plotH,
+		stroke: '#94a3b8', 'stroke-width': '1', 'stroke-dasharray': '2 3', visibility: 'hidden'
+	});
+	svg.appendChild(crosshair);
 
 	svg.appendChild(svgEl('text', { x: padL, y: H - 5, class: 'ns-chart-text' }, '-60s'));
 	svg.appendChild(svgEl('text', { x: W - padR, y: H - 5, 'text-anchor': 'end', class: 'ns-chart-text' }, _('Now')));
-	return svg;
+
+	function onPointer(ev) {
+		var r = wrap.getBoundingClientRect();
+		var cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+		var relX = ((cx - r.left) / Math.max(1, r.width)) * W;
+		var idx = 0;
+		while (idx + 1 < hist.length && relX >= (sampleX(idx) + sampleX(idx + 1)) / 2)
+			idx++;
+		var pt = hist[idx];
+		if (!pt) return;
+		var hx = sampleX(idx).toFixed(1);
+		crosshair.setAttribute('x1', hx);
+		crosshair.setAttribute('x2', hx);
+		crosshair.setAttribute('visibility', 'visible');
+		dom.content(tip, [
+			el('div', { style: 'color:#94a3b8' }, pt.ts + (pt.game ? (' · ' + _('Game Protection')) : '')),
+			el('div', {}, 'RX: ' + pt.rx.toFixed(1) + 'M · TX: ' + pt.tx.toFixed(1) + 'M'),
+			el('div', {}, 'Bulk: ' + pt.bulkDl.toFixed(1) + 'M · ' + _('Suppress') + ': ' + pt.suppress + '%'),
+		]);
+		tip.style.display = 'block';
+		tip.style.left = Math.min(Math.max(8, cx - r.left + 12), Math.max(8, r.width - 175)) + 'px';
+		tip.style.top = '10px';
+	}
+	function onLeave() {
+		crosshair.setAttribute('visibility', 'hidden');
+		tip.style.display = 'none';
+	}
+	wrap.addEventListener('mousemove', onPointer);
+	wrap.addEventListener('touchstart', onPointer, { passive: true });
+	wrap.addEventListener('mouseleave', onLeave);
+
+	return wrap;
 }
 
 function applyConfig() {
@@ -273,7 +344,7 @@ function applyConfig() {
 		f.enabled ? 1 : 0,
 		Math.max(0, Math.round(Number(f.ul_mbps || 0) * 1000)),
 		Math.max(0, Math.round(Number(f.dl_mbps || 0) * 1000)),
-		Number(f.wan_port || 2),
+		Number(f.wan_port || 1),
 		String(f.sched_mode || 'sp2wrr6'),
 		f.wred ? 1 : 0,
 		Number(f.bucket_kib || 128),
@@ -309,7 +380,7 @@ function applyConfig() {
 
 function fieldNum(label, key, min, max) {
 	return el('label', { class: 'ns-field' }, [
-		label,
+		el('span', { class: 'ns-field-lbl' }, label),
 		el('input', {
 			type: 'number',
 			required: true,
@@ -331,10 +402,57 @@ function fieldNum(label, key, min, max) {
 	]);
 }
 
+function fieldSwitch(label, key, onText, offText) {
+	var checked = !!state.form[key];
+	return el('div', { class: 'ns-field' }, [
+		el('span', { class: 'ns-field-lbl' }, label),
+		el('label', { class: 'ns-switch-box' }, [
+			el('span', { class: 'ns-sw-lbl-' + key }, checked ? onText : offText),
+			el('input', {
+				type: 'checkbox',
+				class: 'ns-switch',
+				checked: checked,
+				role: 'switch',
+				'aria-label': label,
+				change: function (ev) {
+					state.form[key] = ev.target.checked ? 1 : 0;
+					state.dirty = true;
+					var lbl = state.root && state.root.querySelector('.ns-sw-lbl-' + key);
+					if (lbl) lbl.textContent = ev.target.checked ? onText : offText;
+					renderDirty();
+				},
+			}),
+			el('span', { class: 'ns-switch-track', 'aria-hidden': 'true' }),
+		]),
+	]);
+}
+
+function applyPreset(name) {
+	var f = state.form;
+	if (!f) return;
+	if (name === 'game') {
+		f.bulk_pct_idle = 90; f.bulk_pct_game = 45;
+		f.bt_pct_idle = 60; f.bt_pct_game = 15;
+		f.sched_mode = 'sp2wrr6'; f.wred = 1; f.auto_demote = 1;
+	} else if (name === 'balanced') {
+		f.bulk_pct_idle = 95; f.bulk_pct_game = 55;
+		f.bt_pct_idle = 70; f.bt_pct_game = 25;
+		f.sched_mode = 'sp2wrr6'; f.wred = 1; f.auto_demote = 1;
+	} else if (name === 'speed') {
+		f.bulk_pct_idle = 100; f.bulk_pct_game = 80;
+		f.bt_pct_idle = 95; f.bt_pct_game = 60;
+	}
+	state.dirty = true;
+	render();
+}
+
 function renderDirty() {
 	if (!state.root) return;
 	var elDirty = state.root.querySelector('.ns-dirty-slot');
-	if (elDirty) elDirty.textContent = state.dirty ? _('Unsaved changes') : '';
+	if (elDirty) {
+		elDirty.textContent = state.dirty ? _('Unsaved changes') : '';
+		elDirty.style.display = state.dirty ? 'inline-flex' : 'none';
+	}
 }
 
 function render() {
@@ -351,6 +469,7 @@ function render() {
 		pillClass += ' err';
 		pillText = _('Unavailable');
 	} else if (active) {
+		pillClass += ' live';
 		if (sqm.game_active) {
 			pillClass += ' game';
 			pillText = _('Game Protection Active');
@@ -365,26 +484,33 @@ function render() {
 
 	var nodes = [];
 
-	// Header Card
-	nodes.push(el('div', { class: 'ns-card' }, [
-		el('div', { class: 'ns-header' }, [
-			el('div', { class: 'ns-group' }, [
-				el('h2', { class: 'ns-title' }, _('NPU Hardware SQM')),
-				el('span', { class: pillClass }, pillText),
-				el('span', { class: 'ns-chip' }, _('Zero ARM64 Data Plane · Core 4/5/6')),
-			]),
-			el('div', { class: 'ns-group' }, [
-				el('button', {
-					class: 'ns-btn',
-					type: 'button',
-					click: function () { state.paused = !state.paused; render(); },
-				}, state.paused ? _('Resume') : _('Pause')),
-				el('button', {
-					class: 'ns-btn',
-					type: 'button',
-					click: function () { refresh(true); },
-				}, _('Refresh')),
-			]),
+	// Header
+	nodes.push(el('div', { class: 'ns-header' }, [
+		el('div', { class: 'ns-group' }, [
+			el('h2', { class: 'ns-title' }, _('NPU Hardware SQM')),
+			el('span', { class: pillClass }, pillText),
+			el('span', { class: 'ns-chip' }, _('Zero ARM64 Data Plane · Core 4/5/6')),
+		]),
+		el('div', { class: 'ns-group' }, [
+			el('div', { class: 'ns-group ns-rate-group' },
+				[1, 2, 5].map(function (rate) {
+					return el('button', {
+						class: 'ns-btn' + (state.pollRate === rate ? ' ns-btn-primary' : ''),
+						type: 'button',
+						'aria-pressed': String(state.pollRate === rate),
+						click: function () { setPollRate(rate); },
+					}, rate + 's');
+				})),
+			el('button', {
+				class: 'ns-btn',
+				type: 'button',
+				click: function () { state.paused = !state.paused; render(); },
+			}, state.paused ? _('Resume') : _('Pause')),
+			el('button', {
+				class: 'ns-btn',
+				type: 'button',
+				click: function () { refresh(true); },
+			}, _('Refresh')),
 		]),
 	]));
 
@@ -400,40 +526,7 @@ function render() {
 			_('NPU Audit engine is currently stopped. Enable NPU SQM below and click Save & Apply to start NPU Cores 4/5/6 automatically.')));
 	}
 
-	// Top 4 KPI Cards
-	var stateSummary = !active ? _('Bypassed') : (sqm.game_active ? _('Game Priority') : (sqm.congested ? _('Shaping Active') : _('Idle Full Speed')));
-	var stateSub = active
-		? (schedLabel(sqm.sched_mode) + ' · WRED ' + (sqm.wred_en ? _('ON') : _('OFF')) + ' · ' + _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%')
-		: _('Enable SQM to activate QDMA hardware shaping and 8-queue QoS.');
-
-	nodes.push(el('div', { class: 'ns-strip' }, [
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:' + (sqm.game_active ? '#7c3aed' : (active ? '#15803d' : '#64748b')) }, [
-			el('h3', {}, _('Engine State')),
-			el('strong', {}, stateSummary),
-			el('small', {}, stateSub),
-		]),
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#d97706' }, [
-			el('h3', {}, _('Dynamic Bulk / BT Meters')),
-			el('strong', {}, active ? (fmtMbps(sqm.bulk_rate_ul_kbps) + ' / ' + fmtMbps(sqm.bulk_rate_dl_kbps)) : '—'),
-			el('small', {}, _('BT') + ': ' + (active ? (fmtMbps(sqm.bt_rate_ul_kbps) + ' / ' + fmtMbps(sqm.bt_rate_dl_kbps)) : '—') +
-				' · ' + _('Writes') + ': ' + (sqm.meter_writes_ok || 0)),
-		]),
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#2563eb' }, [
-			el('h3', {}, _('Hardware FOE Rewrites')),
-			el('strong', {}, String(sqm.foe_rewrites_ok || 0)),
-			el('small', {}, _('Rev-Sync') + ': ' + (sqm.foe_rev_synced || 0) +
-				' · ' + _('Auto-Demote') + ': ' + (sqm.auto_demoted_flows || 0) +
-				(d.wed_active === false ? '' : ' · ' + _('WED Safe') + ': ' + (sqm.wed_qid_skipped || 0))),
-		]),
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#0d9488' }, [
-			el('h3', {}, _('WAN Load & Game Flows')),
-			el('strong', {}, fmtMbps(sqm.wan_tx_kbps) + ' ↑ / ' + fmtMbps(sqm.wan_rx_kbps) + ' ↓'),
-			el('small', {}, _('Active Game Flows') + ': ' + (sqm.game_flows || 0) +
-				' · ' + _('Reason') + ': ' + reasonLabel(sqm.last_adjust_reason)),
-		]),
-	]));
-
-	// Config Card (only rebuild controls when not focused inside an input or rebuild cleanly from state.form)
+	// TOP PRIORITY: Bandwidth & Hardware QoS Policy Control Card
 	if (!state.form) syncFormFromConfig(d.config);
 	var f = state.form;
 
@@ -443,7 +536,7 @@ function render() {
 		toggle: function (ev) { state.advOpen = !!ev.target.open; },
 	}, [
 		el('summary', {}, _('Advanced Tuning (Dynamic Suppression, WRED, Auto-Demotion & RTT)')),
-		el('div', { class: 'ns-form-grid' }, [
+		el('div', { class: 'ns-form-grid-adv' }, [
 			fieldNum(_('Bulk Idle (%)'), 'bulk_pct_idle', 10, 100),
 			fieldNum(_('Bulk Game (%)'), 'bulk_pct_game', 10, 100),
 			fieldNum(_('BT Idle (%)'), 'bt_pct_idle', 5, 100),
@@ -451,20 +544,25 @@ function render() {
 			fieldNum(_('Load Threshold (%)'), 'load_thresh_pct', 10, 100),
 			fieldNum(_('Game Hold (ms)'), 'game_hold_ms', 500, 30000),
 			fieldNum(_('Demote Age (ms)'), 'demote_age_ms', 500, 30000),
-			fieldNum(_('Token Bucket (KiB)'), 'bucket_kib', 16, 1024),
 			fieldNum(_('RTT Base (ms)'), 'rtt_base_ms', 1, 500),
 			fieldNum(_('RTT Threshold (ms)'), 'rtt_thresh_ms', 1, 500),
 		]),
 	]);
 
 	nodes.push(el('div', { class: 'ns-card' }, [
-		el('div', { class: 'ns-toolbar' }, [
+		el('div', { class: 'ns-card-hdr' }, [
 			el('div', {}, [
 				el('h3', { class: 'ns-title' }, _('Bandwidth & Hardware QoS Policy')),
 				el('div', { class: 'ns-muted' }, _('All queue classification, bidirectional FOE rewrites and QDMA token buckets execute exclusively on NPU Cores 4/5/6.')),
 			]),
 			el('div', { class: 'ns-group' }, [
-				el('span', { class: 'ns-dirty ns-dirty-slot' }, state.dirty ? _('Unsaved changes') : ''),
+				el('span', {
+					class: 'ns-dirty ns-dirty-slot',
+					style: state.dirty ? 'display:inline-flex' : 'display:none',
+				}, state.dirty ? _('Unsaved changes') : ''),
+				el('button', { class: 'ns-btn', type: 'button', click: function () { applyPreset('game'); } }, _('Gaming')),
+				el('button', { class: 'ns-btn', type: 'button', click: function () { applyPreset('balanced'); } }, _('Balanced')),
+				el('button', { class: 'ns-btn', type: 'button', click: function () { applyPreset('speed'); } }, _('Max Speed')),
 				el('button', {
 					class: 'ns-btn ns-btn-primary',
 					type: 'button',
@@ -474,18 +572,11 @@ function render() {
 			]),
 		]),
 		el('div', { class: 'ns-form-grid' }, [
-			el('label', { class: 'ns-check' }, [
-				el('input', {
-					type: 'checkbox',
-					checked: !!f.enabled,
-					change: function (ev) { f.enabled = ev.target.checked ? 1 : 0; state.dirty = true; renderDirty(); },
-				}),
-				_('Enable NPU SQM'),
-			]),
+			fieldSwitch(_('Enable NPU SQM'), 'enabled', _('Enabled'), _('Bypassed')),
 			fieldNum(_('Upload Limit (Mbps)'), 'ul_mbps', 0, 10000),
 			fieldNum(_('Download Limit (Mbps)'), 'dl_mbps', 0, 10000),
 			el('label', { class: 'ns-field' }, [
-				_('WAN PSE Port'),
+				el('span', { class: 'ns-field-lbl' }, _('WAN PSE Port')),
 				el('select', {
 					change: function (ev) { f.wan_port = Number(ev.target.value); state.dirty = true; renderDirty(); },
 				}, [
@@ -496,7 +587,7 @@ function render() {
 				]),
 			]),
 			el('label', { class: 'ns-field' }, [
-				_('Queue Scheduler'),
+				el('span', { class: 'ns-field-lbl' }, _('Queue Scheduler')),
 				el('select', {
 					change: function (ev) { f.sched_mode = ev.target.value; state.dirty = true; renderDirty(); },
 				}, [
@@ -505,24 +596,44 @@ function render() {
 					el('option', { value: 'wrr', selected: f.sched_mode === 'wrr' }, 'WRR (Weighted RR)'),
 				]),
 			]),
-			el('label', { class: 'ns-check' }, [
-				el('input', {
-					type: 'checkbox',
-					checked: !!f.wred,
-					change: function (ev) { f.wred = ev.target.checked ? 1 : 0; state.dirty = true; renderDirty(); },
-				}),
-				_('Hardware WRED'),
-			]),
-			el('label', { class: 'ns-check' }, [
-				el('input', {
-					type: 'checkbox',
-					checked: !!f.auto_demote,
-					change: function (ev) { f.auto_demote = ev.target.checked ? 1 : 0; state.dirty = true; renderDirty(); },
-				}),
-				_('Zero-Rule Auto-Demote'),
-			]),
+			fieldNum(_('Token Bucket (KiB)'), 'bucket_kib', 16, 1024),
+			fieldSwitch(_('Hardware WRED'), 'wred', _('ON'), _('OFF')),
+			fieldSwitch(_('Zero-Rule Auto-Demote'), 'auto_demote', _('ON'), _('OFF')),
 		]),
 		advEl,
+	]));
+
+	// 4 KPI Cards
+	var stateSummary = !active ? _('Bypassed') : (sqm.game_active ? _('Game Priority') : (sqm.congested ? _('Shaping Active') : _('Idle Full Speed')));
+	var stateSub = active
+		? (schedLabel(sqm.sched_mode) + ' · WRED ' + (sqm.wred_en ? _('ON') : _('OFF')) + ' · ' + _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%')
+		: _('Enable SQM to activate QDMA hardware shaping and 8-queue QoS.');
+
+	nodes.push(el('div', { class: 'ns-strip' }, [
+		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:' + (sqm.game_active ? '#7c3aed' : (active ? '#16a34a' : '#64748b')) }, [
+			el('h3', {}, _('Engine State')),
+			el('strong', {}, stateSummary),
+			el('small', {}, stateSub),
+		]),
+		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#d97706' }, [
+			el('h3', {}, _('Dynamic Bulk / BT Meters')),
+			el('strong', { class: 'ns-mono' }, active ? (fmtMbps(sqm.bulk_rate_ul_kbps) + ' / ' + fmtMbps(sqm.bulk_rate_dl_kbps)) : '—'),
+			el('small', { class: 'ns-mono' }, _('BT') + ': ' + (active ? (fmtMbps(sqm.bt_rate_ul_kbps) + ' / ' + fmtMbps(sqm.bt_rate_dl_kbps)) : '—') +
+				' · ' + _('Writes') + ': ' + (sqm.meter_writes_ok || 0)),
+		]),
+		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#2563eb' }, [
+			el('h3', {}, _('Hardware FOE Rewrites')),
+			el('strong', { class: 'ns-mono' }, String(sqm.foe_rewrites_ok || 0)),
+			el('small', { class: 'ns-mono' }, _('Rev-Sync') + ': ' + (sqm.foe_rev_synced || 0) +
+				' · ' + _('Auto-Demote') + ': ' + (sqm.auto_demoted_flows || 0) +
+				(d.wed_active === false ? '' : ' · ' + _('WED Safe') + ': ' + (sqm.wed_qid_skipped || 0))),
+		]),
+		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#0d9488' }, [
+			el('h3', {}, _('WAN Load & Game Flows')),
+			el('strong', { class: 'ns-mono' }, fmtMbps(sqm.wan_tx_kbps) + ' ↑ / ' + fmtMbps(sqm.wan_rx_kbps) + ' ↓'),
+			el('small', { class: 'ns-mono' }, _('Active Game Flows') + ': ' + (sqm.game_flows || 0) +
+				' · ' + _('Reason') + ': ' + reasonLabel(sqm.last_adjust_reason)),
+		]),
 	]));
 
 	// 2-Column Live Telemetry Grid
@@ -539,27 +650,54 @@ function render() {
 				el('span', { class: 'ns-qdot', style: 'background:' + q.color }),
 				q.tag,
 			]),
+			el('span', { class: 'ns-qrole' }, q.role),
 			el('div', { class: 'ns-qtrack' }, [
-				el('div', { class: 'ns-qfill', style: 'width:' + pct + '%;background:' + q.color }),
+				el('div', { class: 'ns-qfill', style: 'width:' + (cnt > 0 ? Math.max(4, pct) : 0) + '%;background:' + q.color }),
 			]),
-			el('span', { class: 'ns-qmeta' }, cnt + ' ' + _('flows') + ' · ' + h + ' ' + _('hits')),
+			el('span', { class: 'ns-qmeta ns-mono' }, cnt + ' ' + _('flows') + ' · ' + h + ' ' + _('hits')),
 		]);
 	});
 
+	var dlCapKbps = Math.max(1000, Number((d.config && d.config.dl_kbps) || (f.dl_mbps * 1000) || 1000000));
+	var bulkDlKbps = Number(sqm.bulk_rate_dl_kbps || 0);
+	var btDlKbps = Number(sqm.bt_rate_dl_kbps || 0);
+	var bulkPct = active ? Math.min(100, Math.round((bulkDlKbps * 100) / dlCapKbps)) : 0;
+	var btPct = active ? Math.min(100, Math.round((btDlKbps * 100) / dlCapKbps)) : 0;
+
 	nodes.push(el('div', { class: 'ns-grid' }, [
 		el('div', { class: 'ns-card' }, [
-			el('div', { class: 'ns-toolbar' }, [
+			el('div', { class: 'ns-card-hdr' }, [
 				el('h3', { class: 'ns-title' }, _('8-Queue Hardware Distribution')),
-				el('span', { class: 'ns-chip' }, totalFlows + ' ' + _('active flows')),
+				el('span', { class: 'ns-chip ns-mono' }, totalFlows + ' ' + _('active flows')),
 			]),
 			el('div', { class: 'ns-qlist' }, qRows),
+			el('div', { class: 'ns-meter-box' }, [
+				el('div', {}, [
+					el('div', { class: 'ns-meter-head' }, [
+						el('strong', {}, _('Bulk DL Meter (Q1)')),
+						el('span', { class: 'ns-mono', style: 'color:#d97706' }, active ? (fmtMbps(bulkDlKbps) + ' (' + bulkPct + '%)') : '—'),
+					]),
+					el('div', { class: 'ns-qtrack' }, [
+						el('div', { class: 'ns-qfill', style: 'width:' + bulkPct + '%;background:#d97706' }),
+					]),
+				]),
+				el('div', {}, [
+					el('div', { class: 'ns-meter-head' }, [
+						el('strong', {}, _('BT DL Meter (Q0)')),
+						el('span', { class: 'ns-mono', style: 'color:#dc2626' }, active ? (fmtMbps(btDlKbps) + ' (' + btPct + '%)') : '—'),
+					]),
+					el('div', { class: 'ns-qtrack' }, [
+						el('div', { class: 'ns-qfill', style: 'width:' + btPct + '%;background:#dc2626' }),
+					]),
+				]),
+			]),
 		]),
 		el('div', { class: 'ns-card' }, [
-			el('div', { class: 'ns-toolbar' }, [
+			el('div', { class: 'ns-card-hdr' }, [
 				el('h3', { class: 'ns-title' }, _('Live Throughput & Suppression Trend (60s)')),
-				el('span', { class: 'ns-chip' }, _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%'),
+				el('span', { class: 'ns-chip ns-mono' }, _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%'),
 			]),
-			el('div', { class: 'ns-chart-wrap' }, [ buildTrendSvg() ]),
+			buildTrendChart(),
 			el('div', { class: 'ns-legend' }, [
 				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#2563eb' }), _('WAN RX (Mbps)') ]),
 				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#0d9488' }), _('WAN TX (Mbps)') ]),
@@ -572,9 +710,9 @@ function render() {
 	// Hardware QDMA Registers & Diagnostics Card
 	var regsText = (d.qos_regs || '').split('|').filter(Boolean).join('\n');
 	nodes.push(el('div', { class: 'ns-card' }, [
-		el('div', { class: 'ns-toolbar' }, [
+		el('div', { class: 'ns-card-hdr' }, [
 			el('h3', { class: 'ns-title' }, _('QDMA Hardware QoS Registers')),
-			el('span', { class: 'ns-muted' },
+			el('span', { class: 'ns-muted ns-mono' },
 				_('FOE Fail') + ': ' + (sqm.foe_rewrites_fail || 0) +
 				' · ' + _('FOE Restored') + ': ' + (sqm.foe_restored || 0) +
 				' · ' + _('Meter Fail') + ': ' + (sqm.meter_writes_fail || 0)),
@@ -604,6 +742,18 @@ function refresh(force) {
 	});
 }
 
+function pollRefresh() {
+	return refresh(false);
+}
+
+function setPollRate(rate) {
+	state.pollRate = rate;
+	poll.remove(pollRefresh);
+	poll.add(pollRefresh, state.pollRate);
+	render();
+	refresh(true);
+}
+
 return view.extend({
 	load: function () {
 		return callSqmStatus().catch(function (err) { return { issue: 'transport', detail: err && err.message }; });
@@ -620,7 +770,7 @@ return view.extend({
 		state.root = E('div', { class: 'ns-root cbi-map' });
 		render();
 
-		poll.add(function () { return refresh(false); }, 2);
+		poll.add(pollRefresh, state.pollRate);
 		return E('div', {}, [ style, state.connectionNotice, state.root ]);
 	},
 	handleSave: null,
