@@ -2053,7 +2053,7 @@ audit_config_json() {
 	flood=$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null); samples=$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null)
 	[ "$enabled" = 1 ] || enabled=0; case "$dpi" in 0|1|2) ;; *) dpi=1 ;; esac
 	audit_num "$port" 5 255 || port=20; audit_num "$fanout" 5 255 || fanout=30
-	audit_num "$flood" 16 4096 || flood=128; audit_num "$samples" 1 64 || samples=8
+	audit_num "$flood" 16 4096 || flood=128; audit_num "$samples" 1 63 || samples=8
 	printf '{"enabled":%s,"dpi_mode":%s,"port_scan_thresh":%s,"fanout_thresh":%s,"flow_flood_thresh":%s,"max_sample_pkts":%s}' "$enabled" "$dpi" "$port" "$fanout" "$flood" "$samples"
 }
 
@@ -2324,7 +2324,7 @@ set_audit_config() {
 	audit_num "$port" 5 255 || { echo '{"ok":false,"error":"invalid port_scan_thresh"}'; return; }
 	audit_num "$fanout" 5 255 || { echo '{"ok":false,"error":"invalid fanout_thresh"}'; return; }
 	audit_num "$flood" 16 4096 || { echo '{"ok":false,"error":"invalid flow_flood_thresh"}'; return; }
-	audit_num "$samples" 1 64 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
+	audit_num "$samples" 1 63 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
 	[ -x /usr/sbin/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor unavailable"}'; return; }
 	[ -x /etc/init.d/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor service unavailable"}'; return; }
 	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
@@ -2431,7 +2431,7 @@ sqm_config_json() {
 	bt_idle=$(uci -q get airoha_npu_audit.sqm.bt_pct_idle 2>/dev/null); audit_num "$bt_idle" 5 100 || bt_idle=70
 	bt_game=$(uci -q get airoha_npu_audit.sqm.bt_pct_game 2>/dev/null); audit_num "$bt_game" 5 100 || bt_game=25
 	load_thresh=$(uci -q get airoha_npu_audit.sqm.load_thresh_pct 2>/dev/null); audit_num "$load_thresh" 10 100 || load_thresh=75
-	game_hold=$(uci -q get airoha_npu_audit.sqm.game_hold_ms 2>/dev/null); audit_num "$game_hold" 500 60000 || game_hold=3000
+	game_hold=$(uci -q get airoha_npu_audit.sqm.game_hold_ms 2>/dev/null); audit_num "$game_hold" 500 30000 || game_hold=3000
 	auto_demote=$(uci -q get airoha_npu_audit.sqm.auto_demote 2>/dev/null); audit_num "$auto_demote" 0 1 || auto_demote=1
 	demote_age=$(uci -q get airoha_npu_audit.sqm.demote_age_ms 2>/dev/null); audit_num "$demote_age" 500 30000 || demote_age=2000
 	rtt_base=$(uci -q get airoha_npu_audit.sqm.rtt_base_ms 2>/dev/null); audit_num "$rtt_base" 1 500 || rtt_base=10
@@ -2512,7 +2512,7 @@ set_sqm_config() {
 	audit_num "$bt_idle" 5 100 || { echo '{"ok":false,"error":"invalid bt_pct_idle"}'; return; }
 	audit_num "$bt_game" 5 100 || { echo '{"ok":false,"error":"invalid bt_pct_game"}'; return; }
 	audit_num "$load_thresh" 10 100 || { echo '{"ok":false,"error":"invalid load_thresh_pct"}'; return; }
-	audit_num "$game_hold" 500 60000 || { echo '{"ok":false,"error":"invalid game_hold_ms"}'; return; }
+	audit_num "$game_hold" 500 30000 || { echo '{"ok":false,"error":"invalid game_hold_ms"}'; return; }
 	audit_num "$auto_demote" 0 1 || { echo '{"ok":false,"error":"invalid auto_demote"}'; return; }
 	audit_num "$demote_age" 500 30000 || { echo '{"ok":false,"error":"invalid demote_age_ms"}'; return; }
 	audit_num "$rtt_base" 1 500 || { echo '{"ok":false,"error":"invalid rtt_base_ms"}'; return; }

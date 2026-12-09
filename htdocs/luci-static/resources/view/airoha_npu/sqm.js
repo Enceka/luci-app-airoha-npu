@@ -145,8 +145,8 @@ function syncFormFromConfig(cfg) {
 	if (!cfg) return;
 	state.form = {
 		enabled: Number(cfg.enabled || 0) ? 1 : 0,
-		ul_mbps: Math.round(Number(cfg.ul_kbps || 0) / 1000),
-		dl_mbps: Math.round(Number(cfg.dl_kbps || 0) / 1000),
+		ul_mbps: Number(cfg.ul_kbps || 0) / 1000,
+		dl_mbps: Number(cfg.dl_kbps || 0) / 1000,
 		wan_port: Number(cfg.wan_port || 2),
 		sched_mode: String(cfg.sched_mode || 'sp2wrr6'),
 		wred: Number(cfg.wred != null ? cfg.wred : 1) ? 1 : 0,
@@ -251,6 +251,13 @@ function buildTrendSvg() {
 function applyConfig() {
 	var f = state.form;
 	if (!f || state.saving) return;
+	var invalid = state.root.querySelector('input:invalid');
+	if (invalid) {
+		var details = invalid.closest('details');
+		if (details) details.open = true;
+		invalid.reportValidity();
+		return;
+	}
 	state.saving = true;
 	render();
 	callSqmConfig(
@@ -293,16 +300,18 @@ function fieldNum(label, key, min, max) {
 		label,
 		el('input', {
 			type: 'number',
+			required: true,
+			step: key === 'ul_mbps' || key === 'dl_mbps' ? '0.001' : '1',
 			min: String(min),
 			max: String(max),
 			value: String(state.form[key]),
 			change: function (ev) {
-				state.form[key] = Number(ev.target.value);
+				state.form[key] = ev.target.value;
 				state.dirty = true;
 				renderDirty();
 			},
 			input: function (ev) {
-				state.form[key] = Number(ev.target.value);
+				state.form[key] = ev.target.value;
 				state.dirty = true;
 				renderDirty();
 			},
@@ -428,7 +437,7 @@ function render() {
 			fieldNum(_('BT Idle (%)'), 'bt_pct_idle', 5, 100),
 			fieldNum(_('BT Game (%)'), 'bt_pct_game', 5, 100),
 			fieldNum(_('Load Threshold (%)'), 'load_thresh_pct', 10, 100),
-			fieldNum(_('Game Hold (ms)'), 'game_hold_ms', 500, 60000),
+			fieldNum(_('Game Hold (ms)'), 'game_hold_ms', 500, 30000),
 			fieldNum(_('Demote Age (ms)'), 'demote_age_ms', 500, 30000),
 			fieldNum(_('Token Bucket (KiB)'), 'bucket_kib', 16, 1024),
 			fieldNum(_('RTT Base (ms)'), 'rtt_base_ms', 1, 500),

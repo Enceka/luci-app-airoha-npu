@@ -2841,7 +2841,7 @@ function dashboard(data) {
 						'na-samples',
 						_('Maximum sample packets'),
 						cfg.max_sample_pkts,
-						[1, 64],
+						[1, 63],
 					),
 					el(
 						'button',
