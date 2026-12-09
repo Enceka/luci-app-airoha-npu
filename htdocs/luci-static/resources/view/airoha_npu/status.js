@@ -39,7 +39,9 @@ var viewCSS = '\
   --anpu-warn:#d97706;\
   --anpu-err:#dc2626;\
   --anpu-wifi:#9333ea;\
-  display:flex;flex-direction:column;gap:14px;min-width:0;box-sizing:border-box;color:var(--anpu-fg-2)\
+  --anpu-ctrl-h:32px;\
+  --anpu-ctrl-h-sm:30px;\
+  display:flex;flex-direction:column;gap:14px;min-width:0;width:100%;max-width:100%;container-type:inline-size;box-sizing:border-box;color:var(--anpu-fg-2)\
 }\
 @media (prefers-color-scheme: dark){\
   :root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .anpu-root{\
@@ -84,12 +86,13 @@ var viewCSS = '\
 .anpu-hdr-title{font-size:17px;font-weight:700;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;width:auto!important;display:inline-block!important;line-height:1.3!important;color:var(--anpu-fg)}\
 .anpu-hdr-sub{font-size:12px;color:var(--anpu-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\
 .anpu-hdr-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}\
-.anpu-pill-grp{display:inline-flex;align-items:center;padding:2px;border-radius:7px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);gap:2px}\
-.anpu-pill{border:0!important;background:transparent!important;color:var(--anpu-muted)!important;padding:4px 9px!important;height:26px!important;min-height:26px!important;line-height:1!important;font-size:12px!important;font-weight:600;border-radius:5px!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
+.anpu-pill-grp{display:inline-flex;align-items:center;height:var(--anpu-ctrl-h-sm);padding:2px;border-radius:7px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);gap:2px}\
+.anpu-pill{display:inline-flex;align-items:center;justify-content:center;border:0!important;background:transparent!important;color:var(--anpu-muted)!important;padding:0 9px!important;height:100%!important;min-height:0!important;line-height:1!important;font-size:12px!important;font-weight:600;border-radius:5px!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
 .anpu-pill-on{background:var(--anpu-pri)!important;color:var(--anpu-on-pri)!important}\
-.anpu-btn{display:inline-flex;align-items:center;gap:5px;padding:0 11px!important;height:30px!important;min-height:30px!important;line-height:1!important;font-size:12px!important;font-weight:500;border-radius:6px!important;border:1px solid var(--anpu-bd)!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
-.anpu-btn:hover{border-color:var(--anpu-pri)!important}\
+.anpu-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 11px!important;height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;line-height:1!important;font-size:12px!important;font-weight:600;border-radius:7px!important;border:1px solid var(--anpu-bd)!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;cursor:pointer;margin:0!important;white-space:nowrap;box-shadow:none!important;outline:none!important}\
+.anpu-btn:hover{border-color:var(--anpu-pri)!important;color:var(--anpu-pri-txt)!important}\
 .anpu-btn-on{background:var(--anpu-pri)!important;border-color:var(--anpu-pri)!important;color:var(--anpu-on-pri)!important}\
+.anpu-btn-on:hover{color:var(--anpu-on-pri)!important}\
 .anpu-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;line-height:1.3}\
 .anpu-badge-ok{background:#16a34a;color:#fff}\
 .anpu-badge-warn{background:#d97706;color:#fff}\
@@ -117,11 +120,16 @@ var viewCSS = '\
 .anpu-dl{margin:0;padding:0;list-style:none}\
 .anpu-dl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid var(--anpu-bd-low);font-size:12px;color:var(--anpu-fg-2)}\
 .anpu-dl-row:last-child{border-bottom:0;padding-bottom:0}\
+.anpu-qdma-controls{display:flex;align-items:center;gap:8px;margin-inline-start:auto;max-width:100%;min-width:0}\
+.anpu-qdma-controls select{width:11rem!important;min-width:0!important;max-width:100%;height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;margin:0!important}\
+.anpu-qdma-controls .anpu-btn{flex-shrink:0}\
 .anpu-ctrl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\
-.anpu-ctrl-lbl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--anpu-muted)}\
-.anpu-ctrl-lbl select{width:100%!important;min-width:0!important;height:32px!important;min-height:32px!important;padding:0 24px 0 8px!important;font-size:12px!important;margin:0!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
+.anpu-ctrl-lbl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--anpu-muted);min-width:0}\
+.anpu-ctrl-lbl select{width:100%!important;min-width:0!important;height:var(--anpu-ctrl-h)!important;min-height:var(--anpu-ctrl-h)!important;padding:0 24px 0 8px!important;font-size:12px!important;margin:0!important;border-radius:7px!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
 .anpu-oc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid var(--anpu-bd-low);font-size:12px}\
-.anpu-oc-inp{width:86px!important;min-width:74px!important;height:30px!important;min-height:30px!important;padding:0 8px!important;font-size:12px!important;margin:0!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
+.anpu-oc-inp{width:88px!important;min-width:74px!important;height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;padding:0 8px!important;font-size:12px!important;margin:0!important;border-radius:7px!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
+.anpu-kpi-card{border-top:3px solid var(--anpu-accent,var(--anpu-pri))}\
+.anpu-spark{width:100%;height:24px;display:block;margin-top:2px}\
 .anpu-topo-stage{position:relative;width:100%;min-width:700px;height:372px;border-radius:10px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);overflow:hidden}\
 .anpu-topo-stage-compact{height:296px}\
 .anpu-topo-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\
@@ -140,15 +148,16 @@ var viewCSS = '\
 .anpu-insp{border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--anpu-fg-2)}\
 .anpu-topo-desk{display:block;overflow-x:auto}\
 .anpu-topo-mob{display:none;border-radius:10px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);padding:10px;gap:8px;flex-direction:column}\
-.anpu-trend-box{position:relative;width:100%;height:205px;border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);padding:6px}\
-.anpu-trend-canvas{width:100%;height:100%;display:block}\
+.anpu-trend-box{position:relative;width:100%;flex:1;min-height:220px;border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);overflow:hidden}\
+.anpu-trend-canvas{position:absolute;top:6px;left:6px;width:calc(100% - 12px);height:calc(100% - 12px);display:block}\
+.anpu-tooltip{position:absolute;pointer-events:none;z-index:10;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.5;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;min-width:132px}\
 .anpu-band-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}\
 .anpu-band-card{border-radius:8px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);color:var(--anpu-fg-2);padding:8px 10px;display:flex;flex-direction:column;gap:4px}\
 .anpu-band-card strong{color:var(--anpu-fg)}\
 .anpu-pse-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}\
 .anpu-pse-cell{border-radius:7px;border:1px solid var(--anpu-bd);background:var(--anpu-bg-sub);color:var(--anpu-fg-2);padding:6px 8px;font-size:11.5px;min-width:0}\
 .anpu-pse-hot{border-color:var(--anpu-err)!important;background:rgba(220,38,38,.14)}\
-.anpu-search{height:30px!important;min-height:30px!important;padding:0 10px!important;font-size:12px!important;width:200px!important;min-width:150px!important;border-radius:6px!important;border:1px solid var(--anpu-bd)!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;margin:0!important}\
+.anpu-search{height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;padding:0 10px!important;font-size:12px!important;width:200px!important;min-width:140px!important;border-radius:7px!important;border:1px solid var(--anpu-bd)!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;margin:0!important}\
 .anpu-tbl-wrap{overflow-x:auto;border:1px solid var(--anpu-bd);border-radius:8px;background:var(--anpu-bg)}\
 .anpu-tbl{width:100%!important;min-width:680px;margin:0!important;border:0!important;border-collapse:collapse!important;box-shadow:none!important;background:var(--anpu-bg)!important;color:var(--anpu-fg-2)!important}\
 .anpu-tbl th,.anpu-tbl td{text-align:left!important;padding:8px 10px!important;font-size:12px;vertical-align:middle!important;border-left:0!important;border-right:0!important;color:var(--anpu-fg-2)!important}\
@@ -165,6 +174,20 @@ var viewCSS = '\
 .anpu-cli-link:hover{color:var(--anpu-pri-txt);text-decoration:underline}\
 .anpu-nowrap{white-space:nowrap}\
 .anpu-break{word-break:break-word;overflow-wrap:anywhere}\
+@container (max-width: 900px){\
+  .anpu-grid-2,.anpu-grid-3-2{grid-template-columns:1fr}\
+  .anpu-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}\
+}\
+@container (max-width: 660px){\
+  .anpu-root{--anpu-ctrl-h:36px;--anpu-ctrl-h-sm:34px}\
+  .anpu-topo-desk,.anpu-tbl-wrap{display:none!important}\
+  .anpu-topo-mob,.anpu-mob-list{display:flex!important}\
+  .anpu-ctrl-grid{grid-template-columns:1fr}\
+  .anpu-search{width:100%!important}\
+  .anpu-kpi-val{font-size:18px}\
+  .anpu-trend-box{min-height:190px;height:190px}\
+  .anpu-pse-grid{grid-template-columns:repeat(2,minmax(0,1fr))}\
+}\
 @media (max-width: 960px){\
   .anpu-grid-2,.anpu-grid-3-2{grid-template-columns:1fr}\
   .anpu-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}\
@@ -196,7 +219,8 @@ var _st = {
 	prevFlowBytes: {},
 	prevStaBytes: {},
 	prevBandStats: {},
-	history: { hw: [], cpu: [], ppsHw: [], ppsCpu: [], pse: [], qdma: [] },
+	history: { hw: [], cpu: [], ppsHw: [], ppsCpu: [], pse: [], qdma: [], bound: [], sirq: [], ts: [] },
+	hoverIdx: null,
 	latest: { st: {}, ppe: {}, fe: {}, metrics: null, clients: [], flowRates: {} },
 	pollFn: null
 };
@@ -1010,12 +1034,18 @@ function processSnapshot(st, ppe, fe) {
 
 	// 8. Push rolling history
 	var ppsRatio = totalMbps > 0.01 ? (hwMbps / totalMbps) : (cdmLivePct / 100);
+	var dNow = new Date();
+	var tsStr = [dNow.getHours(), dNow.getMinutes(), dNow.getSeconds()]
+		.map(function(x) { return (x < 10 ? '0' : '') + x; }).join(':');
 	pushHist(_st.history.hw, hwMbps);
 	pushHist(_st.history.cpu, cpuMbps);
 	pushHist(_st.history.ppsHw, totalPpsK * ppsRatio);
 	pushHist(_st.history.ppsCpu, totalPpsK * (1 - ppsRatio));
 	pushHist(_st.history.pse, psePct);
 	pushHist(_st.history.qdma, q0Pct);
+	pushHist(_st.history.bound, (st && st.offload_bound) || 0);
+	pushHist(_st.history.sirq, sirqPct || 0);
+	pushHist(_st.history.ts, tsStr);
 
 	_st.lastTs = now;
 	_st.prevFe = fe;
@@ -1574,17 +1604,54 @@ function renderTopologySection() {
 	}
 }
 
-/* ── 60-Point Live Trend Canvas (redraws ONLY on poll arrival) ── */
+function renderSparkline(svgId, arr, color) {
+	var svg = document.getElementById(svgId);
+	if (!svg) return;
+	var vals = Array.isArray(arr) ? arr.slice(-24) : [];
+	if (vals.length < 2) {
+		clearNode(svg);
+		return;
+	}
+	var max = Math.max.apply(null, vals) || 1;
+	var min = Math.min.apply(null, vals);
+	var span = Math.max(max - min, max * 0.25, 1);
+	var pts = vals.map(function(v, idx) {
+		var x = (idx / (vals.length - 1)) * 120;
+		var y = 22 - ((v - min) / span) * 18;
+		return x.toFixed(1) + ',' + y.toFixed(1);
+	}).join(' L');
+	var ns = 'http://www.w3.org/2000/svg';
+	clearNode(svg);
+	var area = document.createElementNS(ns, 'path');
+	area.setAttribute('d', 'M0,24 L' + pts + ' L120,24 Z');
+	area.setAttribute('fill', color);
+	area.setAttribute('fill-opacity', '0.16');
+	var line = document.createElementNS(ns, 'path');
+	line.setAttribute('d', 'M' + pts);
+	line.setAttribute('fill', 'none');
+	line.setAttribute('stroke', color);
+	line.setAttribute('stroke-width', '1.8');
+	line.setAttribute('stroke-linecap', 'round');
+	line.setAttribute('stroke-linejoin', 'round');
+	svg.appendChild(area);
+	svg.appendChild(line);
+}
+
+/* ── 60-Point Live Trend Canvas (DPR-safe absolute canvas with hover crosshair) ── */
 function drawTrendChart() {
 	var canvas = document.getElementById('anpu-trend-canvas');
 	if (!canvas || !canvas.parentElement) return;
-	var w = canvas.parentElement.clientWidth - 12;
-	var h = canvas.parentElement.clientHeight - 12;
+	var box = canvas.parentElement;
+	var w = Math.floor(box.clientWidth - 12);
+	var h = Math.floor(box.clientHeight - 12);
 	if (w <= 0 || h <= 0) return;
 
-	var dpr = window.devicePixelRatio || 1;
-	canvas.width = Math.round(w * dpr);
-	canvas.height = Math.round(h * dpr);
+	var dpr = Math.min(window.devicePixelRatio || 1, 2);
+	var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+	if (canvas.width !== pw || canvas.height !== ph) {
+		canvas.width = pw;
+		canvas.height = ph;
+	}
 	var ctx = canvas.getContext('2d');
 	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 	ctx.clearRect(0, 0, w, h);
@@ -1653,6 +1720,59 @@ function drawTrendChart() {
 
 	plot(seriesA, cA);
 	plot(seriesB, cB);
+
+	if (_st.hoverIdx != null && seriesA.length > 1 && _st.hoverIdx < seriesA.length) {
+		var nH = Math.max(1, seriesA.length - 1);
+		var hx = padL + (_st.hoverIdx / nH) * gw;
+		ctx.save();
+		ctx.strokeStyle = cText;
+		ctx.setLineDash([2, 3]);
+		ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + gh); ctx.stroke();
+		ctx.restore();
+		[[seriesA, cA], [seriesB, cB]].forEach(function(pair) {
+			var val = pair[0][_st.hoverIdx] || 0;
+			var hy = padT + gh - (Math.min(val, maxVal) / maxVal) * gh;
+			ctx.beginPath(); ctx.arc(hx, hy, 3.5, 0, Math.PI * 2);
+			ctx.fillStyle = pair[1]; ctx.fill();
+		});
+	}
+
+	if (!canvas._anpuBound) {
+		canvas._anpuBound = true;
+		var tip = document.getElementById('anpu-trend-tip');
+		function onMove(ev) {
+			var len = _st.history.hw.length;
+			if (len < 2) return;
+			var r = canvas.getBoundingClientRect();
+			var cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+			var relX = cx - r.left;
+			var pct = Math.max(0, Math.min(1, (relX - padL) / Math.max(1, r.width - padL - padR)));
+			var idx = Math.round(pct * (len - 1));
+			_st.hoverIdx = idx;
+			if (tip) {
+				var sA = _st.chartMode === 'mbps' ? _st.history.hw : (_st.chartMode === 'pps' ? _st.history.ppsHw : _st.history.pse);
+				var sB = _st.chartMode === 'mbps' ? _st.history.cpu : (_st.chartMode === 'pps' ? _st.history.ppsCpu : _st.history.qdma);
+				var u = _st.chartMode === 'mbps' ? 'Mbps' : (_st.chartMode === 'pps' ? 'Kpps' : '%');
+				var lA = _st.chartMode === 'mbps' ? _('HW') : (_st.chartMode === 'pps' ? _('HW') : 'PSE');
+				var lB = _st.chartMode === 'mbps' ? 'CPU' : (_st.chartMode === 'pps' ? 'CPU' : 'QDMA0');
+				clearNode(tip);
+				tip.appendChild(E('div', { 'style': 'color:#94a3b8' }, _st.history.ts[idx] || ''));
+				tip.appendChild(E('div', {}, lA + ': ' + (sA[idx] || 0).toFixed(1) + ' ' + u));
+				tip.appendChild(E('div', {}, lB + ': ' + (sB[idx] || 0).toFixed(1) + ' ' + u));
+				tip.style.display = 'block';
+				tip.style.left = Math.min(Math.max(8, relX + 12), Math.max(8, r.width - 150)) + 'px';
+				tip.style.top = '10px';
+			}
+			drawTrendChart();
+		}
+		canvas.addEventListener('mousemove', onMove);
+		canvas.addEventListener('touchstart', onMove, { passive: true });
+		canvas.addEventListener('mouseleave', function() {
+			_st.hoverIdx = null;
+			if (tip) tip.style.display = 'none';
+			drawTrendChart();
+		});
+	}
 
 	var curA = seriesA.length ? seriesA[seriesA.length - 1] : 0;
 	var curB = seriesB.length ? seriesB[seriesB.length - 1] : 0;
@@ -2019,7 +2139,11 @@ function updateAllDom() {
 		elDrp.style.color = M.totalDrops > 0 ? 'var(--anpu-err)' : '';
 	}
 
-	// 3. Topology + Trend Chart
+	// 3. Topology + Trend Chart + KPI Sparklines
+	renderSparkline('anpu-spark-rate', _st.history.hw.map(function(v, i) { return v + (_st.history.cpu[i] || 0); }), '#2563eb');
+	renderSparkline('anpu-spark-foe', _st.history.bound, '#9333ea');
+	renderSparkline('anpu-spark-pse', _st.history.pse, '#0d9488');
+	renderSparkline('anpu-spark-sirq', _st.history.sirq, '#d97706');
 	renderTopologySection();
 	drawTrendChart();
 
@@ -2297,29 +2421,31 @@ return view.extend({
 						E('li', { 'class': 'anpu-dl-row' }, [E('span', { 'class': 'anpu-muted' }, _('Reserved Memory')), E('span', { 'id': 'anpu-npu-mem', 'class': 'anpu-mono anpu-break' }, '-')]),
 						E('li', { 'id': 'anpu-qdma-row', 'class': 'anpu-dl-row', 'style': 'display:none;align-items:center;gap:8px' }, [
 							E('span', { 'class': 'anpu-muted' }, _('QDMA Forwarding Pool')),
-							E('select', { 'id': 'anpu-qdma-sel', 'class': 'cbi-input-select', 'style': 'flex:1' },
-								[2048, 4096, 8192, 16384].map(function(n) {
-									return E('option', { 'value': String(n) }, n / 1024 + 'K (' + (n * 3 / 1024) + ' MiB)');
-								})),
-							E('button', {
-								'type': 'button',
-								'id': 'anpu-qdma-apply',
-								'class': 'anpu-btn',
-								'click': function() {
-									var sel = document.getElementById('anpu-qdma-sel');
-									var btn = document.getElementById('anpu-qdma-apply');
-									btn.disabled = true;
-									callSetQdmaPool(parseInt(sel.value, 10)).then(function(r) {
-										if (r && r.reboot_required)
-											ui.addNotification(null, E('p', {}, _('Saved. Reboot to apply the new QDMA pool.')), 'info');
-										else
-											ui.addNotification(null, E('p', {}, _('QDMA pool applied.')), 'info');
-										return refreshCpuNow();
-									}).finally(function() {
-										btn.disabled = false;
-									});
-								}
-							}, _('Apply'))
+							E('div', { 'class': 'anpu-qdma-controls' }, [
+								E('select', { 'id': 'anpu-qdma-sel', 'class': 'cbi-input-select', 'aria-label': _('QDMA Forwarding Pool') },
+									[2048, 4096, 8192, 16384].map(function(n) {
+										return E('option', { 'value': String(n) }, n / 1024 + 'K (' + (n * 3 / 1024) + ' MiB)');
+									})),
+								E('button', {
+									'type': 'button',
+									'id': 'anpu-qdma-apply',
+									'class': 'anpu-btn',
+									'click': function() {
+										var sel = document.getElementById('anpu-qdma-sel');
+										var btn = document.getElementById('anpu-qdma-apply');
+										btn.disabled = true;
+										callSetQdmaPool(parseInt(sel.value, 10)).then(function(r) {
+											if (r && r.reboot_required)
+												ui.addNotification(null, E('p', {}, _('Saved. Reboot to apply the new QDMA pool.')), 'info');
+											else
+												ui.addNotification(null, E('p', {}, _('QDMA pool applied.')), 'info');
+											return refreshCpuNow();
+										}).finally(function() {
+											btn.disabled = false;
+										});
+									}
+								}, _('Apply'))
+							])
 						]),
 						E('li', { 'id': 'anpu-qdma-hint', 'class': 'anpu-muted', 'style': 'display:none;font-size:11px' }, ''),
 						E('li', { 'class': 'anpu-dl-row' }, [E('span', { 'id': 'anpu-npu-row4-lbl', 'class': 'anpu-muted' }, _('Intra-BSS Wi-Fi Offload')), E('span', { 'id': 'anpu-npu-ibss', 'class': 'anpu-mono anpu-break' }, '-')]),
@@ -2330,7 +2456,7 @@ return view.extend({
 
 			// ── Row 2: 4 Live KPI Cards ──
 			E('div', { 'class': 'anpu-grid-4' }, [
-				E('div', { 'class': 'anpu-card' }, [
+				E('div', { 'class': 'anpu-card anpu-kpi-card', 'style': '--anpu-accent:#2563eb' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px' }, [
 						E('span', { 'class': 'anpu-muted' }, _('Throughput / Offload')),
 						E('span', { 'id': 'anpu-kpi-off', 'class': 'anpu-badge anpu-badge-ok' }, '100%')
@@ -2348,9 +2474,10 @@ return view.extend({
 							E('span', { 'id': 'anpu-kpi-hwt' }, 'HW 0 Mbps'),
 							E('span', { 'id': 'anpu-kpi-cput' }, 'CPU 0 Mbps')
 						])
-					])
+					]),
+					E('svg', { 'id': 'anpu-spark-rate', 'class': 'anpu-spark', 'viewBox': '0 0 120 24', 'preserveAspectRatio': 'none' })
 				]),
-				E('div', { 'class': 'anpu-card' }, [
+				E('div', { 'class': 'anpu-card anpu-kpi-card', 'style': '--anpu-accent:#9333ea' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;font-size:12px' }, [
 						E('span', { 'class': 'anpu-muted' }, _('PPE Engines')),
 						E('span', { 'class': 'anpu-mono anpu-muted' }, 'P4 + P8')
@@ -2366,9 +2493,10 @@ return view.extend({
 						E('span', { 'id': 'anpu-kpi-v4', 'class': 'anpu-badge anpu-badge-off anpu-mono' }, 'v4:0'),
 						E('span', { 'id': 'anpu-kpi-v6', 'class': 'anpu-badge anpu-badge-off anpu-mono' }, 'v6:0'),
 						E('span', { 'id': 'anpu-kpi-ib', 'class': 'anpu-badge anpu-badge-off anpu-mono' }, 'BSS:0')
-					])
+					]),
+					E('svg', { 'id': 'anpu-spark-foe', 'class': 'anpu-spark', 'viewBox': '0 0 120 24', 'preserveAspectRatio': 'none' })
 				]),
-				E('div', { 'class': 'anpu-card' }, [
+				E('div', { 'class': 'anpu-card anpu-kpi-card', 'style': '--anpu-accent:#0d9488' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px' }, [
 						E('span', { 'class': 'anpu-muted' }, 'PSE / QDMA0'),
 						E('span', { 'id': 'anpu-kpi-wred', 'class': 'anpu-badge anpu-badge-ok' }, _('WRED On'))
@@ -2385,9 +2513,10 @@ return view.extend({
 							E('span', { 'id': 'anpu-kpi-qfree' }, 'Q0 -'),
 							E('span', { 'id': 'anpu-kpi-pfree' }, 'PSE -')
 						])
-					])
+					]),
+					E('svg', { 'id': 'anpu-spark-pse', 'class': 'anpu-spark', 'viewBox': '0 0 120 24', 'preserveAspectRatio': 'none' })
 				]),
-				E('div', { 'class': 'anpu-card' }, [
+				E('div', { 'class': 'anpu-card anpu-kpi-card', 'style': '--anpu-accent:#d97706' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;font-size:12px' }, [
 						E('span', { 'class': 'anpu-muted' }, _('CPU SoftIRQ')),
 						E('span', { 'id': 'anpu-kpi-freq', 'class': 'anpu-mono anpu-muted' }, '-')
@@ -2404,7 +2533,8 @@ return view.extend({
 							E('span', {}, 'Cortex-A53'),
 							E('span', { 'id': 'anpu-kpi-drops' }, _('Drops: %s').format('0'))
 						])
-					])
+					]),
+					E('svg', { 'id': 'anpu-spark-sirq', 'class': 'anpu-spark', 'viewBox': '0 0 120 24', 'preserveAspectRatio': 'none' })
 				])
 			]),
 
@@ -2464,7 +2594,8 @@ return view.extend({
 						}))
 					]),
 					E('div', { 'class': 'anpu-trend-box' }, [
-						E('canvas', { 'id': 'anpu-trend-canvas', 'class': 'anpu-trend-canvas' })
+						E('canvas', { 'id': 'anpu-trend-canvas', 'class': 'anpu-trend-canvas' }),
+						E('div', { 'id': 'anpu-trend-tip', 'class': 'anpu-tooltip anpu-mono' })
 					]),
 					E('div', { 'style': 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px', 'class': 'anpu-muted anpu-mono' }, [
 						E('div', { 'style': 'display:flex;flex-wrap:wrap;gap:12px' }, [
@@ -2500,9 +2631,12 @@ return view.extend({
 
 					// PSE 9-Port Queue Heat Matrix
 					E('div', { 'class': 'anpu-card', 'style': 'flex:1' }, [
-						E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:8px' }, [
+						E('div', { 'style': 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px' }, [
 							E('span', { 'class': 'anpu-card-title' }, _('PSE Port Queue Status')),
-							E('span', { 'id': 'anpu-pse-health', 'style': 'font-size:11.5px;font-weight:600' }, _('All Healthy'))
+							E('div', { 'style': 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' }, [
+								E('span', { 'class': 'anpu-muted', 'style': 'font-size:11px' }, _('IQ In · OQ Out')),
+								E('span', { 'id': 'anpu-pse-health', 'style': 'font-size:11.5px;font-weight:600' }, _('All Healthy'))
+							])
 						]),
 						E('div', { 'id': 'anpu-pse-matrix', 'class': 'anpu-pse-grid' })
 					])
