@@ -270,10 +270,10 @@ function jumpToStream(key, value, client) {
 	state[key] = value;
 	if (client) state.client = client;
 	find('na-search').value = '';
-	if (state.data.history_hours && !(state.data.events || []).some(eventMatches)) {
-		archive.selected = true; archive.key = ''; archive.filters = '';
-		find('na-source').value = 'archive';
-	}
+	archive.selected = !!state.data.history_hours && !(state.data.events || []).some(eventMatches);
+	archive.key = '';
+	archive.filters = '';
+	find('na-source').value = archive.selected ? 'archive' : 'live';
 	selectTab('stream', true);
 }
 function notify(message, type) {
