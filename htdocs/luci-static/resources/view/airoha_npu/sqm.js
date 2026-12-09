@@ -435,7 +435,7 @@ function render() {
 
 	var advEl = el('details', {
 		class: 'ns-details',
-		open: state.advOpen ? '' : false,
+		open: state.advOpen ? '' : null,
 		toggle: function (ev) { state.advOpen = !!ev.target.open; },
 	}, [
 		el('summary', {}, _('Advanced Tuning (Dynamic Suppression, WRED, Auto-Demotion & RTT)')),
