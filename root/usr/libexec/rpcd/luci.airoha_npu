@@ -2590,7 +2590,8 @@ set_sqm_config() {
 	fi
 	if [ "$enabled" = 1 ]; then
 		running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
-		if [ "$running" != true ]; then
+		case "$running" in true|false) ;; *) oaf_error audit_state_mismatch; return ;; esac
+		if [ "$running" = false ]; then
 			uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
 			uci -q set airoha_npu_audit.global.enabled=1 && uci -q commit airoha_npu_audit || { oaf_error "config write failed"; return; }
 			# The init script applies the saved SQM settings as part of start.
