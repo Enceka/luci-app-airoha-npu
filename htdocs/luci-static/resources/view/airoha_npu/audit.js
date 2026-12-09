@@ -2418,7 +2418,8 @@ function pollSnapshot(force) {
 	if (state.pending) return state.pending;
 	state.pending = callSnapshot()
 		.then(function (data) {
-			state.data = data || {};
+			if (!data || data.available !== true) throw new Error('snapshot unavailable');
+			state.data = data;
 			updateControls(state.data.config);
 			recordSample(state.data);
 			renderStatus(state.data);
@@ -3131,6 +3132,7 @@ function dashboard(data) {
 return view.extend({
 	load: function () {
 		return L.resolveDefault(callSnapshot(), {
+			issue: 'transport',
 			available: false,
 			running: false,
 			config: {},
@@ -3149,10 +3151,11 @@ return view.extend({
 					el(
 						'p',
 						{},
-						_(
+						state.data.issue ? diagnostics.describe({ error: state.data.issue }) : _(
 							'This view requires the AN7581 AMP idle-core kernel and the airoha-npu-audit package.',
 						),
 					),
+					button(_('Refresh'), function () { window.location.reload(); }),
 				]),
 			);
 			return state.root;

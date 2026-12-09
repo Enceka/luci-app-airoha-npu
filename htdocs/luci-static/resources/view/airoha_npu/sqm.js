@@ -584,6 +584,7 @@ function render() {
 function refresh(force) {
 	if (state.paused && !force) return Promise.resolve();
 	return callSqmStatus().then(function (res) {
+		state.connectionNotice.hidden = true;
 		state.data = res || {};
 		if (!state.dirty || !state.form)
 			syncFormFromConfig(state.data.config);
@@ -593,7 +594,10 @@ function refresh(force) {
 		if (state.root && ae && state.root.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && !force)
 			return;
 		render();
-	}).catch(function () {});
+	}).catch(function (err) {
+		state.connectionNotice.textContent = diagnostics.describe({ error: 'transport', detail: err && err.message });
+		state.connectionNotice.hidden = false;
+	});
 }
 
 return view.extend({
@@ -608,11 +612,12 @@ return view.extend({
 		pushHistory(state.data.sqm);
 
 		var style = E('style', {}, CSS);
+		state.connectionNotice = E('p', { class: 'ns-notice', role: 'status', hidden: '' });
 		state.root = E('div', { class: 'ns-root cbi-map' });
 		render();
 
 		poll.add(function () { return refresh(false); }, 2);
-		return E('div', {}, [ style, state.root ]);
+		return E('div', {}, [ style, state.connectionNotice, state.root ]);
 	},
 	handleSave: null,
 	handleSaveApply: null,

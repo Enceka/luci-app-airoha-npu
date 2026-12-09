@@ -2106,14 +2106,14 @@ audit_oaf_files_json() {
 get_audit_snapshot() {
 	local snap cfg rules available running hosts files
 	if [ -x "$OAF_CLI" ]; then
-		snap=$($OAF_CLI snapshot --json --limit 512 2>/dev/null) || snap='{"available":true,"running":false}'
+		snap=$($OAF_CLI snapshot --json --limit 512 2>/dev/null) || snap=''
 	else
-		snap='{"available":false,"running":false}'
+		snap='{"available":false,"running":false,"issue":"audit_cli_missing"}'
 	fi
 	snap=$(printf '%s' "$snap" | jsonfilter -q -e '@' 2>/dev/null)
 	available=$(printf '%s' "$snap" | jsonfilter -q -e '@.available' 2>/dev/null)
 	running=$(printf '%s' "$snap" | jsonfilter -q -e '@.running' 2>/dev/null)
-	case "$available:$running" in true:true|true:false|false:false) ;; *) snap='{"available":true,"running":false}' ;; esac
+	case "$available:$running" in true:true|true:false|false:false) ;; *) snap='{"available":false,"running":null,"issue":"audit_state_mismatch"}' ;; esac
 	cfg=$(audit_config_json); rules=$(audit_rules_json)
 	hosts=$(audit_dhcp_json); files=$(audit_oaf_files_json)
 	snap=${snap%\}}
@@ -2484,10 +2484,11 @@ get_sqm_status() {
 	if [ -x /usr/sbin/airoha-npu-audit ]; then
 		sqm_json=$(/usr/sbin/airoha-npu-audit sqm-status --json 2>/dev/null)
 		status_json=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null)
-		if [ -n "$status_json" ]; then
-			running=$(printf '%s' "$status_json" | jsonfilter -q -e '@.running' 2>/dev/null)
-			[ "$running" = true ] || running=false
-		fi
+		running=$(printf '%s' "$status_json" | jsonfilter -q -e '@.running' 2>/dev/null)
+		case "$running" in
+			true|false) ;;
+			*) running=null; [ -n "$issue" ] || issue=audit_state_mismatch ;;
+		esac
 		if [ -z "$issue" ]; then
 			case "$(printf '%s' "$sqm_json" | jsonfilter -q -e '@.available')" in
 				true) avail=true ;;
@@ -2496,6 +2497,7 @@ get_sqm_status() {
 			esac
 		fi
 	fi
+	[ -z "$issue" ] || sqm_json=''
 	[ -n "$sqm_json" ] || sqm_json='{"available":false}'
 	if [ -r /sys/kernel/debug/ppe/npu_sqm_qos ]; then
 		qos_raw=$(cat /sys/kernel/debug/ppe/npu_sqm_qos 2>/dev/null | tr '\n' '|')
