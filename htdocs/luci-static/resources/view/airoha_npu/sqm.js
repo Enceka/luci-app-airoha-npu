@@ -167,7 +167,11 @@ function syncFormFromConfig(cfg) {
 
 function pushHistory(sqm) {
 	if (!sqm || !sqm.available) return;
+	var stamp = Date.now();
+	while (state.history.length && stamp - state.history[0].stamp > 60000)
+		state.history.shift();
 	state.history.push({
+		stamp: stamp,
 		tx: Number(sqm.wan_tx_kbps || 0) / 1000,
 		rx: Number(sqm.wan_rx_kbps || 0) / 1000,
 		bulkUl: Number(sqm.bulk_rate_ul_kbps || 0) / 1000,
@@ -176,7 +180,6 @@ function pushHistory(sqm) {
 		game: !!sqm.game_active,
 		rtt: Number(sqm.rtt_ms || 0),
 	});
-	if (state.history.length > 60) state.history.shift();
 }
 
 function buildTrendSvg() {
@@ -217,15 +220,19 @@ function buildTrendSvg() {
 		return svg;
 	}
 
-	var stepX = plotW / Math.max(59, hist.length - 1);
-	var startX = padL + plotW - (hist.length - 1) * stepX;
+	var endTime = hist[hist.length - 1].stamp;
+	function sampleX(i) {
+		return padL + plotW * (1 - (endTime - hist[i].stamp) / 60000);
+	}
 
 	hist.forEach(function (pt, i) {
 		if (pt.game) {
-			var bx = startX + i * stepX - stepX * 0.5;
+			var center = sampleX(i);
+			var bx = i > 0 ? (sampleX(i - 1) + center) / 2 : center;
+			var right = i + 1 < hist.length ? (center + sampleX(i + 1)) / 2 : center;
 			svg.appendChild(svgEl('rect', {
 				x: Math.max(padL, bx), y: padT,
-				width: Math.max(3, stepX), height: plotH,
+				width: Math.max(1, right - bx), height: plotH,
 				fill: 'rgba(124,58,237,0.12)',
 			}));
 		}
@@ -233,7 +240,7 @@ function buildTrendSvg() {
 
 	function pathFor(getter, maxVal) {
 		return hist.map(function (pt, i) {
-			var x = (startX + i * stepX).toFixed(1);
+			var x = sampleX(i).toFixed(1);
 			var y = (padT + plotH - (Math.min(getter(pt), maxVal) / maxVal) * plotH).toFixed(1);
 			return (i === 0 ? 'M' : 'L') + x + ',' + y;
 		}).join(' ');
