@@ -1116,9 +1116,6 @@ msgstr "NPU 流量审计"
 #~ msgid "Max Sample Pkts"
 #~ msgstr "最大采样包数"
 
-#~ msgid "Save & Apply"
-#~ msgstr "保存并应用"
-
 #~ msgid "3-Core Hardware Telemetry"
 #~ msgstr "三核心硬件遥测"
 
@@ -2791,3 +2788,21 @@ msgstr "放弃修改"
 
 msgid "The NPU Audit engine is stopped. Enabling SQM starts NPU Cores 4/5/6 automatically."
 msgstr "NPU 审计引擎已停止。启用 SQM 会自动启动 NPU 核心 4/5/6。"
+
+msgid "None"
+msgstr "无"
+
+msgid "Save & Apply"
+msgstr "保存并应用"
+
+msgid "Unavailable"
+msgstr "不可用"
+
+msgid "BT"
+msgstr "BT"
+
+msgid "Loading…"
+msgstr "加载中…"
+
+msgid "Top target domains / SNI"
+msgstr "热门目标域名 / SNI"
