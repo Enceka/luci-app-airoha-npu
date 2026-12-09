@@ -55,7 +55,7 @@ var callClear = rpc.declare({
 var css = [
 	'.na-root{--na-bg:var(--surface-color,var(--background-color-high,#fff));--na-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--na-fg:var(--text-color-highest,#172033);--na-muted:var(--text-color-medium,#64748b);--na-border:var(--border-color,#d8dee9);--na-primary:var(--primary-color-high,#2563eb);display:flex;flex-direction:column;gap:14px;color:var(--na-fg)}',
 	'.na-root *{box-sizing:border-box}.na-card{background:var(--na-bg);border:1px solid var(--na-border);border-radius:12px;padding:16px;min-width:0;box-shadow:0 6px 22px rgba(15,23,42,.04)}.na-title{font-size:15px;font-weight:700;margin:0}.na-subtitle,.na-muted,.na-connection{font-size:11px;color:var(--na-muted)}.na-subtitle{margin:4px 0 0}.na-toolbar,.na-header,.na-header-main,.na-toolbar-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.na-toolbar,.na-header{justify-content:space-between}.na-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}',
-	'.na-controls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:15px}.na-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--na-muted);min-width:0}.na-field input,.na-field select,.na-toolbar input,.na-toolbar select{height:32px;min-width:0;margin:0;padding:0 8px;background:var(--na-bg);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px}.na-field input[type=checkbox]{width:18px;height:18px}.na-btn{height:32px;padding:0 11px;border:1px solid var(--na-border);border-radius:6px;background:var(--na-bg);color:var(--na-fg);cursor:pointer;white-space:nowrap}.na-btn:hover{border-color:var(--na-primary)}.na-btn-primary{background:var(--na-primary);border-color:var(--na-primary);color:#fff}.na-btn:disabled{opacity:.55;cursor:wait}.na-dirty{color:#b45309;font-size:11px;font-weight:600}',
+	'.na-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--na-muted);min-width:0}.na-field input,.na-field select,.na-toolbar input,.na-toolbar select{height:32px;min-width:0;margin:0;padding:0 8px;background:var(--na-bg);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px}.na-field input[type=checkbox]{width:18px;height:18px}.na-btn{height:32px;padding:0 11px;border:1px solid var(--na-border);border-radius:6px;background:var(--na-bg);color:var(--na-fg);cursor:pointer;white-space:nowrap}.na-btn:hover{border-color:var(--na-primary)}.na-btn-primary{background:var(--na-primary);border-color:var(--na-primary);color:#fff}.na-btn:disabled{opacity:.55;cursor:wait}.na-dirty{color:#b45309;font-size:11px;font-weight:600}',
 	'.na-status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#64748b;color:#fff}.na-status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.na-status.na-ok{background:#15803d}.na-status.na-warn{background:#b45309}.na-status.na-err{background:#b91c1c}',
 	'.na-chart-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-bottom:6px;min-width:0}.na-kpis,.na-legend,.na-tags,.na-filter-bar{display:flex;flex-wrap:wrap;gap:5px}.na-kpi{display:inline-flex;gap:4px;align-items:baseline;padding:2px 6px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:6px;font-size:11px}.na-legend-item{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:6px;padding:2px 4px;background:transparent;color:var(--na-fg);font-size:11px;cursor:pointer}.na-legend-item:hover,.na-legend-item.na-selected{border-color:var(--na-border);background:var(--na-sub)}.na-swatch{width:7px;height:7px;flex:0 0 7px;border-radius:50%;display:inline-block}.na-chart-text{font-size:10px;fill:var(--na-muted)}.na-chart-grid{stroke:var(--na-border);stroke-dasharray:3 5;stroke-width:1}.na-chart-line{fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.na-empty{padding:22px;text-align:center;color:var(--na-muted);font-size:12px}.na-donut-center{font-size:24px;font-weight:700;fill:var(--na-fg)}.na-donut-caption{font-size:11px;fill:var(--na-muted)}',
 	'.na-bar-list{display:flex;flex-direction:column;gap:9px}.na-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) auto;gap:8px;align-items:center;padding:4px;border-radius:6px;cursor:pointer}.na-bar-row:hover{background:var(--na-sub)}.na-bar-host{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-bar-track{height:8px;border-radius:99px;background:var(--na-border);overflow:hidden}.na-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#7c3aed)}.na-bar-count{font-size:11px;color:var(--na-muted)}.na-client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.na-client{border:1px solid var(--na-border);border-radius:9px;padding:11px;background:var(--na-sub);cursor:pointer;transition:transform .15s,border-color .15s}.na-client:hover{transform:translateY(-2px);border-color:var(--na-primary)}.na-client.na-selected{border-color:var(--na-primary);box-shadow:0 0 0 2px rgba(37,99,235,.15)}.na-client-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.na-client-ip{font-weight:700;font-size:13px}.na-client-body{display:flex;gap:10px;align-items:center;margin-top:9px}.na-gauge{width:62px;height:62px;flex:0 0 62px}.na-gauge-track{stroke:var(--na-border);stroke-width:7;fill:none}.na-gauge-value{stroke-width:7;fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.na-gauge-text{font-size:14px;font-weight:700;fill:var(--na-fg);text-anchor:middle;dominant-baseline:middle}.na-client-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1}.na-stat{font-size:10px;color:var(--na-muted)}.na-stat strong{display:block;color:var(--na-fg);font-size:13px}.na-tag{display:inline-flex;padding:3px 6px;border-radius:999px;background:rgba(217,119,6,.14);color:#b45309;font-size:10px;font-weight:700}.na-tag.red{background:rgba(220,38,38,.14);color:#b91c1c}.na-filter-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 8px;background:rgba(37,99,235,.12);color:var(--na-primary);font-size:11px}.na-filter-chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-weight:700;padding:0}',
@@ -67,7 +67,7 @@ var css = [
 	'.na-tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin:0;border-bottom:1px solid var(--na-border)}.na-tabs .na-btn{border:0;border-bottom:2px solid transparent;border-radius:0;height:32px;background:none}.na-tabs [aria-selected="true"]{color:var(--na-primary);border-bottom-color:currentColor;font-weight:700}.na-pane{display:grid;gap:12px;min-width:0}.na-pane[hidden]{display:none}.na-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.na-summary{padding:11px 13px;border-top:2px solid var(--na-accent);overflow-wrap:anywhere}.na-summary strong{display:block;font-size:19px;margin:2px 0 3px;font-variant-numeric:tabular-nums}.na-summary small{display:block;color:var(--na-muted);line-height:1.4}.na-summary h3{margin:0;font-size:11px;color:var(--na-muted)}',
 	'.na-block{margin-top:12px}.na-stack{display:grid;gap:8px}.na-link{border:0;background:none;color:var(--na-primary);padding:2px 0;cursor:pointer;text-align:left}.na-link:hover{text-decoration:underline}.na-meta{display:block;font-size:11px;color:var(--na-muted);overflow-wrap:anywhere}.na-app{background:#0f766e}.na-category{background:#475569}.na-rule-editor{width:100%;min-height:180px;resize:vertical;padding:10px;background:var(--na-sub);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px;font-family:monospace}.na-file-actions{padding-top:10px}.na-file-actions .na-btn{height:auto;min-height:32px;white-space:normal}.na-file-actions input{max-width:100%;color:var(--na-fg)}.na-transfer{color:var(--na-muted);font-size:11px}.na-pill-line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.na-domain{display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,.5fr);width:100%;gap:8px;align-items:center}.na-domain span{overflow-wrap:anywhere}.na-domain .na-bar-count{display:block}.na-chart-legend{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0}.na-bar-track.na-share{display:inline-block;width:70px;vertical-align:middle;margin-right:6px}',
 	'.na-root h2.na-title,.na-root h3.na-title,.na-root .na-summary h3{padding:0;background:none;border:0;box-shadow:none;color:inherit;line-height:1.35}.na-root .na-summary h3{color:var(--na-muted)}.na-root .na-summary small.na-pill-line{display:flex;margin-top:2px}.na-root .na-header .na-title{font-size:17px}',
-	'.na-root.cbi-map{container-type:inline-size;width:100%;max-width:100%;margin:0;gap:10px}.na-root .na-header,.na-root .na-header-main,.na-header .na-toolbar-group{gap:8px;min-width:0}.na-connection,.na-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--na-border);border-radius:99px;background:var(--na-sub);font-size:10.5px;font-variant-numeric:tabular-nums}.na-header .na-btn{height:29px;padding:0 8px}.na-control-strip{padding:7px 13px;margin:0}.na-control-strip summary{cursor:pointer;font-size:12px}.na-controls{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:8px}.na-controls .na-btn{white-space:normal}',
+	'.na-root.cbi-map{container-type:inline-size;width:100%;max-width:100%;margin:0;gap:10px}.na-root .na-header,.na-root .na-header-main,.na-header .na-toolbar-group{gap:8px;min-width:0}.na-connection,.na-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--na-border);border-radius:99px;background:var(--na-sub);font-size:10.5px;font-variant-numeric:tabular-nums}.na-header .na-btn{height:29px;padding:0 8px}',
 	'.na-root .na-legend-item,.na-root .na-link,.na-root .na-domain{height:auto;min-height:0;line-height:1.35}.na-root .na-legend-item{min-height:22px}.na-root .na-badge{line-height:1.2}.na-root .na-legend-item:focus-visible,.na-root .na-link:focus-visible,.na-root .na-btn:focus-visible{outline:2px solid var(--na-primary);outline-offset:-2px}.na-root .na-kpi{line-height:1.3}',
 	'.na-pipeline-card,.na-overview-card{padding:12px 14px;line-height:1.35;overflow-wrap:anywhere}.na-pipeline-card .na-chart-head{margin-bottom:8px}.na-stages{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch}.na-stage,.na-core{display:grid;align-content:start;gap:3px;padding:8px 10px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;min-width:0}.na-stage strong,.na-core strong{font-size:12px}.na-stage .na-muted{font-variant-numeric:tabular-nums}.na-arrow{width:24px;height:12px;align-self:center;fill:none;stroke:var(--na-primary);stroke-width:1.5;opacity:.45}.na-arrow.na-running{opacity:1}.na-arrow.na-running .na-flow{stroke-dasharray:4 3;animation:na-flow .8s linear infinite}@keyframes na-flow{to{stroke-dashoffset:-7}}.na-ring-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.na-ring-meters .na-bar-track{height:3px}.na-ring-meters .na-bar-fill{background:#0d9488}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.na-core{padding:5px 8px}.na-core .na-pill{background:var(--na-bg);padding:1px 4px}.na-core-dot{display:inline-block;width:7px;height:7px;margin-right:4px;background:#94a3b8;border-radius:50%;vertical-align:1px}.na-core-dot.na-running{background:#16a34a}',
 	'.na-analytics{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:stretch}.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.na-plot svg{display:block;width:100%}.na-throughput{height:175px}.na-throughput-legend{gap:3px 10px}.na-throughput-legend .na-legend-item{padding:0;font-size:11.5px;cursor:default}.na-composition{display:flex;flex-direction:column}.na-segmented{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px}.na-segmented .na-legend-item[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na-border);color:var(--na-primary);font-weight:700}.na-donut-wrap{display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:14px;flex:1}.na-donut svg{display:block;width:140px;max-width:100%;height:auto;margin:auto}.na-donut-legend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-content:center;min-width:0;font-variant-numeric:tabular-nums}.na-donut-legend button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:inherit;text-align:right;width:100%}.na-donut-legend button>span:first-child{display:flex;align-items:center;gap:5px;text-align:left;min-width:0}.na-composition-footer{border-top:1px solid var(--na-border);padding-top:6px;margin-top:6px}.na-composition-footer .na-legend-item,.na-app-chip{background:var(--na-sub);border-color:var(--na-border)}',
@@ -80,9 +80,13 @@ var css = [
 	'.na-root{--na-ctrl-h:34px;--na-ctrl-h-sm:30px}',
 	'.na-root .na-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 11px!important;margin:0!important;border-radius:7px!important;font-size:12px!important;font-weight:600;line-height:1!important;box-shadow:none!important}',
 	'.na-root .na-toolbar input,.na-root .na-toolbar select{height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;border-radius:7px!important;font-size:12px!important;padding:0 9px!important;margin:0!important}',
-	'.na-root .na-control-card{padding:14px 16px;display:flex;flex-direction:column;gap:12px}',
-	'.na-root .na-control-hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:9px;border-bottom:1px solid var(--na-border)}',
-	'.na-root .na-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;margin-top:0}',
+	'.na-root{--na-success:var(--success-color,#15835b);--na-warning:var(--warning-color,#b47916);--na-purple:#9261d6;--na-teal:#188a91;--na-scrim:rgba(0,0,0,.48)}',
+	'.na-settings-bar,.na-settings-line{display:flex;align-items:center;gap:10px;min-width:0}.na-settings-line{flex:1;padding:8px 12px;background:var(--na-bg);border:1px solid var(--na-border);border-radius:9px;font-size:12px}.na-settings-line strong,.na-settings-bar>.na-btn{flex:none}.na-settings-line .na-ellipsis{color:var(--na-muted)}.na-settings-line .na-dirty{margin-left:auto;white-space:nowrap}.na-settings-line .na-dirty:empty{display:none}',
+	'.na-feature-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.na-root .na-feature{--na-accent:var(--na-primary);position:relative;display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:auto;margin:0;padding:9px 10px;border:1px solid var(--na-border);border-radius:9px;background:var(--na-bg);color:var(--na-fg);text-align:start;font:inherit;cursor:pointer}.na-root .na-feature:hover,.na-root .na-feature:focus-within{border-color:var(--na-accent)}.na-root .na-feature:focus-visible{outline:2px solid var(--na-primary)}.na-feature.na-off{opacity:.65}',
+	'.na-root .na-feature-engine{--na-accent:var(--na-success)}.na-root .na-feature-behavior{--na-accent:var(--na-warning)}.na-root .na-feature-oaf{--na-accent:var(--na-purple)}.na-root .na-feature-history{--na-accent:var(--na-teal)}.na-feature-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;color:var(--na-accent);background:var(--na-sub);background:color-mix(in srgb,var(--na-accent) 14%,var(--na-bg))}.na-feature-arrow{color:var(--na-muted);font-size:18px}.na-feature-copy{display:grid;flex:1;min-width:0;line-height:1.4}.na-feature-copy strong,.na-feature-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.na-feature-copy strong{font-size:12px}.na-feature-copy small{font-size:11px;color:var(--na-muted)}',
+	'.na-root .na-drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);max-width:none;height:100%;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;border-left:1px solid var(--na-border);background:var(--na-bg);color:var(--na-fg);box-shadow:-12px 0 44px var(--na-scrim);overflow:hidden}.na-drawer[open]{display:flex;flex-direction:column;animation:na-slide-in .2s ease-out}.na-root .na-drawer:not([open]),.na-drawer [hidden]{display:none!important}.na-drawer::backdrop{background:var(--na-scrim,rgba(0,0,0,.48))}@keyframes na-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.na-drawer[open]{animation:none}}',
+	'.na-drawer-head,.na-drawer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:14px 16px}.na-drawer-head{border-bottom:1px solid var(--na-border)}.na-drawer-foot{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--na-border)}.na-drawer-foot .na-dirty{margin-right:auto}.na-drawer-body{display:grid;align-content:start;gap:16px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px}.na-audit-fields,.na-settings-group{display:grid;gap:10px;min-width:0}.na-audit-fields{gap:16px}.na-settings-group~.na-settings-group,.na-audit-fields+.na-settings-group{padding-top:14px;border-top:1px solid var(--na-border)}.na-settings-group .na-title{font-size:13px}.na-settings-group .na-subtitle{margin:0}.na-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.na-field-grid small{font-weight:400}.na-settings-group .na-link{justify-self:start}',
+	'@container (max-width:1050px){.na-feature-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}@container (max-width:640px){.na-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.na-root .na-feature{gap:5px;padding:8px}.na-feature-icon{width:24px;height:24px}.na-settings-line{gap:6px;padding:7px}}@media(max-width:640px){.na-root .na-drawer{width:100%;border:0}}',
 	'.na-root .na-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.5px;font-weight:600;color:var(--na-muted);line-height:1.35}',
 	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{height:var(--na-ctrl-h)!important;min-height:var(--na-ctrl-h)!important;width:100%!important;padding:0 10px!important;border-radius:7px!important;font-size:12.5px!important;margin:0!important}',
 	'.na-switch-box{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--na-ctrl-h);padding:0 10px;border-radius:7px;border:1px solid var(--na-border);background:var(--na-sub);font-size:12px;font-weight:600;color:var(--na-fg);cursor:pointer;user-select:none}',
@@ -117,15 +121,21 @@ var css = [
 	'.na-rank-name small{color:var(--na-muted);font-size:10px;overflow:hidden;text-overflow:ellipsis}',
 	'.na-rank-row{grid-template-columns:minmax(150px,1.2fr) minmax(90px,1.8fr) auto!important}',
 	'@container (max-width:680px){.na-ranking-grid{grid-template-columns:1fr}.na-rank-row{grid-template-columns:minmax(110px,1fr) minmax(50px,1fr) auto!important}}',
-	'@container (max-width:920px){.na-root .na-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.na-root .na-grid{grid-template-columns:1fr}}',
-	'@container (max-width:600px){.na-root{--na-ctrl-h:38px;--na-ctrl-h-sm:34px}.na-root .na-card,.na-root .na-control-card{padding:12px}.na-root .na-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.na-root .na-toolbar-group{width:100%}.na-root .na-toolbar input,.na-root .na-toolbar select{flex:1 1 130px}}',
-	'@container (max-width:390px){.na-root .na-controls{grid-template-columns:1fr}}',
+	'@container (max-width:920px){.na-root .na-grid{grid-template-columns:1fr}}',
+	'@container (max-width:600px){.na-root{--na-ctrl-h:38px;--na-ctrl-h-sm:34px}.na-root .na-card{padding:12px}.na-root .na-toolbar-group{width:100%}.na-root .na-toolbar input,.na-root .na-toolbar select{flex:1 1 130px}}',
 ].join('');
 
 var state = {
 	data: {},
 	root: null,
 	configDirty: false,
+	configEdits: {},
+	retentionDirty: false,
+	retentionRevision: 0,
+	lastDpiMode: 1,
+	lastHistoryHours: 12,
+	settingsBusy: '',
+	drawerOpener: null,
 	rulesDirty: false,
 	configRevision: 0,
 	rulesRevision: 0,
@@ -279,10 +289,20 @@ function jumpToStream(key, value, client) {
 function notify(message, type) {
 	ui.addNotification(null, el('p', {}, message), type || 'info');
 }
-function configEdited() {
+function updateDirty() {
+	var label = state.configDirty || state.retentionDirty ? _('Unsaved changes') : '';
+	setText('na-config-state', label);
+	setText('na-summary-dirty', label);
+}
+function configEdited(event) {
 	state.configDirty = true;
-	state.configRevision++;
-	setText('na-config-state', _('Unsaved changes'));
+	state.configEdits[event.target.id] = ++state.configRevision;
+	updateDirty();
+}
+function retentionEdited() {
+	state.retentionDirty = true;
+	state.retentionRevision++;
+	updateDirty();
 }
 function rulesEdited() {
 	state.rulesDirty = true;
@@ -348,6 +368,9 @@ function recordSample(data) {
 function statusCode(data) {
 	return data.available !== true ? 0 : data.running === true ? 2 : 3;
 }
+function statusLabel(code) {
+	return code === 2 ? _('RUNNING') : code === 3 ? _('STOPPED') : _('UNAVAILABLE');
+}
 function statusBadge(value) {
 	value = n(value);
 	return el(
@@ -357,7 +380,7 @@ function statusBadge(value) {
 				'na-status ' +
 				(value === 2 ? 'na-ok' : value === 3 ? 'na-warn' : 'na-err'),
 		},
-		value === 2 ? _('RUNNING') : value === 3 ? _('STOPPED') : _('UNAVAILABLE'),
+		statusLabel(value),
 	);
 }
 function protocolLabel(value) {
@@ -441,13 +464,12 @@ function table(headers, rows) {
 function option(value, label, selected) {
 	return el('option', { value: value, selected: selected }, label);
 }
-function controlInput(id, label, value, range) {
+function controlInput(id, label, range) {
 	return el('label', { class: 'na-field' }, [
 		label,
 		el('input', {
 			id: id,
 			type: 'number',
-			value: text(value),
 			min: range[0],
 			max: range[1],
 			step: 1,
@@ -455,6 +477,7 @@ function controlInput(id, label, value, range) {
 			input: configEdited,
 			change: configEdited,
 		}),
+		el('small', {}, _('Range: %s–%s').format(range[0], range[1])),
 	]);
 }
 function readConfig() {
@@ -468,12 +491,9 @@ function readConfig() {
 	};
 }
 function updateControls(config) {
-	if (state.configDirty) return;
-	var controls = state.root && state.root.querySelector('.na-controls');
-	if (controls && controls.contains(document.activeElement)) return;
 	config = config || {};
 	var enabled = find('na-enabled');
-	if (enabled) {
+	if (enabled && !state.configEdits[enabled.id]) {
 		enabled.checked = n(config.enabled) === 1;
 		setText('na-enabled-lbl', enabled.checked ? _('Enabled') : _('Disabled'));
 	}
@@ -485,7 +505,8 @@ function updateControls(config) {
 		['na-samples', config.max_sample_pkts],
 	].forEach(function (pair) {
 		var node = find(pair[0]);
-		if (node && pair[1] !== undefined) node.value = pair[1];
+		if (node && !state.configEdits[node.id] && pair[1] != null && node.value !== text(pair[1]))
+			node.value = pair[1];
 	});
 }
 function renderStatus(data) {
@@ -494,12 +515,7 @@ function renderStatus(data) {
 		clear(node);
 		node.appendChild(statusBadge(statusCode(data)));
 	}
-	var button = find('na-toggle');
-	if (button) {
-		button.textContent =
-			data.running === true ? _('Stop Auditor') : _('Start Auditor');
-		button.classList.toggle('na-btn-primary', data.running !== true);
-	}
+	renderSettings(data);
 	setText(
 		'na-connection',
 		state.paused
@@ -1633,35 +1649,54 @@ function eventHeaders(preview) {
 		_('DPI state'),
 	];
 }
-function historyControls(data) {
-	var hours = Number(data.history_hours || 0);
-	var custom = el('input', { type: 'number', min: 1, max: 720, value: hours || 6,
-		'aria-label': _('Custom retention (hours)') });
-	var preset = el('select', { 'aria-label': _('Retention'), change: function () {
-		custom.hidden = this.value !== 'custom';
-	} }, [[0, _('Off (delete history)')], [6, '6 h'], [12, '12 h'], [24, '24 h'],
-		['custom', _('Custom retention (hours)')]].map(function (v) { return option(String(v[0]), v[1]); }));
-	preset.value = [0, 6, 12, 24].includes(hours) ? String(hours) : 'custom';
-	custom.hidden = preset.value !== 'custom';
-	var save = button(_('Save'), async function () {
-		var h = Number(preset.value === 'custom' ? custom.value : preset.value);
-		if (!Number.isInteger(h) || h < (preset.value === 'custom' ? 1 : 0) || h > 720)
-			return notify(_('Choose 1 to 720 hours.'), 'error');
-		if (!h && hours && !window.confirm(_('Delete all locally retained events?'))) return;
-		save.disabled = true;
-		try {
-			var res = await historySave(h);
-			if (!res.ok) throw Error();
-			state.data.history_hours = hours = h;
-			archive.selected = !!h; archive.key = ''; archive.filters = '';
-			find('na-source').value = h ? 'archive' : 'live';
-			renderEvents(state.data);
-		} catch (_) { notify(translateArchiveError(), 'error'); }
-		finally { save.disabled = false; }
+function historyPresets() {
+	var custom = el('input', {
+		type: 'number', id: 'na-retention-custom', min: 1, max: 720, step: 1,
+		input: retentionEdited,
 	});
+	var preset = el('select', { id: 'na-retention', change: function () {
+		find('na-retention-custom-field').hidden = this.value !== 'custom';
+		retentionEdited();
+	} }, [
+		option('0', _('Off (delete history)')),
+		option('6', _('%s hours').format(6)),
+		option('12', _('%s hours').format(12)),
+		option('24', _('%s hours').format(24)),
+		option('custom', _('Custom retention (hours)')),
+	]);
+	return el('div', { class: 'na-field-grid' }, [
+		el('label', { class: 'na-field' }, [_('Retention'), preset]),
+		el('label', { class: 'na-field', id: 'na-retention-custom-field' }, [
+			_('Custom retention (hours)'), custom,
+		]),
+	]);
+}
+function updateRetention(hours) {
+	var preset = find('na-retention');
+	if (!preset || state.retentionDirty) return;
+	var custom = [0, 6, 12, 24].indexOf(hours) < 0;
+	preset.value = custom ? 'custom' : String(hours);
+	find('na-retention-custom-field').hidden = !custom;
+	find('na-retention-custom').value = hours || state.lastHistoryHours;
+}
+function confirmRetention(hours) {
+	return hours !== 0 || !n(state.data.history_hours) || window.confirm(_('Delete all locally retained events?'));
+}
+function setHistory(hours) {
+	return historySave(hours).then(function (result) {
+		if (!result || !result.ok) throw new Error(translateArchiveError());
+		state.data.history_hours = hours;
+		archive.selected = hours > 0;
+		archive.key = '';
+		archive.filters = '';
+		find('na-source').value = archive.selected ? 'archive' : 'live';
+		if (state.tab === 'stream' || !find('na-status')) renderEvents(state.data);
+	}, function () {
+		throw new Error(translateArchiveError());
+	});
+}
+function historyControls() {
 	return el('div', { class: 'na-stack' }, [
-		el('label', {}, [_('Router event retention'), ' ', preset, ' ', custom, ' ', save]),
-		el('small', {class:'na-muted'}, _('Collected every 10 seconds while this page is closed or open. Older records expire automatically. Up to 32,768 events are kept; a full ring between collections can cause gaps.')),
 		el('select', {id:'na-source', 'aria-label':_('Event source'), change:function () {
 			archive.selected = this.value === 'archive'; archive.key = ''; archive.filters = '';
 			renderEvents(state.data);
@@ -2209,71 +2244,95 @@ function renderRules(data) {
 	});
 }
 
-function saveConfig(button) {
-	var invalid = state.root.querySelector('.na-controls input:invalid');
-	if (invalid) {
-		invalid.reportValidity();
-		return Promise.resolve();
-	}
-	var revision = state.configRevision,
-		config = readConfig();
-	button.disabled = true;
+function writeAuditConfig(config) {
+	return callConfig(
+		config.enabled, config.dpi_mode, config.port_scan_thresh,
+		config.fanout_thresh, config.flow_flood_thresh, config.max_sample_pkts,
+	).then(function (result) {
+		if (!result || !result.ok) throw new Error(diagnostics.describe(result));
+		state.data.config = config;
+		if (typeof result.running === 'boolean') state.data.running = result.running;
+	}, function (err) {
+		throw new Error(diagnostics.describe({ error: 'transport', detail: err && err.message }));
+	});
+}
+function writeSettings(kind, write) {
+	if (state.settingsBusy) return Promise.resolve();
+	state.settingsBusy = kind;
+	renderSettings(state.data);
 	return Promise.resolve(state.pending)
-		.then(function () {
-			return callConfig(
-				config.enabled,
-				config.dpi_mode,
-				config.port_scan_thresh,
-				config.fanout_thresh,
-				config.flow_flood_thresh,
-				config.max_sample_pkts,
-			);
-		})
-		.then(function (result) {
-			if (!result || !result.ok) {
-				notify(diagnostics.describe(result), 'error');
-				return pollSnapshot(true);
-			}
-			if (revision === state.configRevision) {
-				state.configDirty = false;
-				setText('na-config-state', '');
-			}
-			notify(_('Auditor settings applied'));
-			return pollSnapshot(true);
-		})
+		.then(write)
 		.catch(function (err) {
-			notify(diagnostics.describe({ error: 'transport', detail: err && err.message }), 'error');
+			notify(err.message, 'error');
 		})
+		.then(function () { return state.pending; })
+		.then(function () { return pollSnapshot(true); })
 		.finally(function () {
-			button.disabled = false;
+			state.settingsBusy = '';
+			updateControls(state.data.config);
+			renderSettings(state.data);
 		});
 }
-function toggleAuditor(button) {
-	var config = Object.assign({}, state.data.config, {
-		enabled: state.data.running === true ? 0 : 1,
-	});
-	button.disabled = true;
-	return Promise.resolve(state.pending)
-		.then(function () {
-			return callConfig(
-				config.enabled,
-				config.dpi_mode,
-				config.port_scan_thresh,
-				config.fanout_thresh,
-				config.flow_flood_thresh,
-				config.max_sample_pkts,
-			);
-		})
-		.then(function (result) {
-			if (!result || !result.ok) notify(diagnostics.describe(result), 'error');
-			return pollSnapshot(true);
-		})
-		.catch(function (err) {
-			notify(diagnostics.describe({ error: 'transport', detail: err && err.message }), 'error');
-		})
-		.finally(function () {
-			button.disabled = false;
+function saveConfig() {
+	var applyAudit = find('na-enabled') && (state.configDirty || !state.retentionDirty);
+	var invalid = applyAudit && state.root.querySelector('.na-audit-fields input:invalid');
+	if (invalid) {
+		invalid.reportValidity();
+		return;
+	}
+	var config = applyAudit ? readConfig() : null;
+	var revision = state.configRevision, retentionRevision = state.retentionRevision;
+	var hours = null;
+	if (state.retentionDirty) {
+		var preset = find('na-retention').value, custom = find('na-retention-custom');
+		hours = Number(preset === 'custom' ? custom.value : preset);
+		if (!Number.isInteger(hours) || hours < (preset === 'custom' ? 1 : 0) || hours > 720) {
+			custom.focus();
+			return notify(_('Choose 1 to 720 hours.'), 'error');
+		}
+		if (!confirmRetention(hours)) return;
+	}
+	if (config && !config.enabled && state.data.running === true && !confirmAuditorStop()) return;
+	return writeSettings('apply', function () {
+		var audit = config ? writeAuditConfig(config).then(function () {
+			Object.keys(state.configEdits).forEach(function (id) {
+				if (state.configEdits[id] <= revision) delete state.configEdits[id];
+			});
+			state.configDirty = Object.keys(state.configEdits).length > 0;
+			updateDirty();
+			notify(_('Auditor settings applied'));
+		}) : Promise.resolve();
+		return audit.then(function () {
+			if (hours === null) return;
+			return setHistory(hours).then(function () {
+				if (retentionRevision === state.retentionRevision) state.retentionDirty = false;
+				updateDirty();
+			});
 		});
+	});
+}
+function confirmAuditorStop() {
+	return window.confirm(_('Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters.'));
+}
+function toggleAuditor() {
+	var enabled = state.data.running === true ? 0 : 1;
+	if (!enabled && !confirmAuditorStop()) return renderSettings(state.data);
+	return writeSettings('engine', function () {
+		return writeAuditConfig(Object.assign({}, state.data.config, { enabled: enabled }));
+	});
+}
+function toggleDpi() {
+	var enable = this.checked;
+	return writeSettings('dpi', function () {
+		return writeAuditConfig(Object.assign({}, state.data.config, {
+			dpi_mode: enable ? state.lastDpiMode : 0,
+		}));
+	});
+}
+function toggleHistory() {
+	var hours = this.checked ? state.lastHistoryHours : 0;
+	if (!confirmRetention(hours)) return renderSettings(state.data);
+	return writeSettings('history', function () { return setHistory(hours); });
 }
 function saveRules(button) {
 	var revision = state.rulesRevision;
@@ -2546,16 +2605,21 @@ function togglePolling() {
 	renderStatus(state.data);
 }
 function pollSnapshot(force) {
-	if (document.hidden || (state.paused && force !== true))
+	if ((document.hidden || state.paused) && force !== true)
 		return Promise.resolve();
 	if (state.pending) return state.pending;
 	state.pending = callSnapshot()
 		.then(function (data) {
-			if (!data || data.available !== true) throw new Error('snapshot unavailable');
+			if (!data || typeof data.available !== 'boolean') throw new Error('snapshot unavailable');
 			state.data = data;
 			updateControls(state.data.config);
-			recordSample(state.data);
 			renderStatus(state.data);
+			if (!find('na-status')) {
+				if (find('na-source')) renderEvents(state.data);
+				return;
+			}
+			if (!data.available) throw new Error('snapshot unavailable');
+			recordSample(state.data);
 			renderOverviewStrip(state.data);
 			renderActiveTab(state.data);
 		})
@@ -2907,8 +2971,214 @@ function compositionToggle() {
 	);
 }
 
+function renderFeature(key, detail, enabled) {
+	var id = 'na-feature-' + key, card = find(id);
+	var working = state.settingsBusy === key;
+	var input = card.querySelector('input');
+	if (input) {
+		if (!working) input.checked = enabled;
+		input.disabled = !!state.settingsBusy || (key !== 'history' && !state.data.available);
+	}
+	card.classList.toggle('na-off', enabled === false);
+	card.setAttribute('aria-busy', String(working));
+	var subtitle = find(id + '-detail');
+	subtitle.textContent = working ? _('Working…') : detail;
+	subtitle.title = subtitle.textContent;
+}
+function renderSettings(data) {
+	var cfg = data.config || {}, code = statusCode(data);
+	var mode = n(cfg.dpi_mode), hours = n(data.history_hours);
+	if (mode > 0) state.lastDpiMode = mode;
+	if (hours > 0) state.lastHistoryHours = hours;
+	updateRetention(hours);
+	updateDirty();
+	var toggle = find('na-toggle'), save = find('na-config-save');
+	if (toggle) {
+		toggle.textContent = state.settingsBusy === 'engine' ? _('Working…')
+			: code === 2 ? _('Stop Auditor') : _('Start Auditor');
+		toggle.disabled = !!state.settingsBusy || !data.available;
+		toggle.classList.toggle('na-btn-primary', code !== 2);
+	}
+	if (save) {
+		save.textContent = state.settingsBusy === 'apply' ? _('Working…') : _('Save and apply');
+		save.disabled = !!state.settingsBusy || (!!toggle && !data.available);
+	}
+	var summary = find('na-settings-summary');
+	if (!summary) return;
+	var dpi = mode === 1 ? _('L7 ports') : mode === 2 ? _('All bound flows') : _('Off');
+	var thresholds = _('Port scan %s / Fanout %s / Flood %s').format(
+		num(cfg.port_scan_thresh), num(cfg.fanout_thresh), num(cfg.flow_flood_thresh),
+	);
+	var retention = hours > 0 ? _('%s hours').format(num(hours)) : _('Off');
+	summary.textContent = [
+		statusLabel(code), _('DPI: %s').format(dpi), _('Thresholds: %s').format(thresholds),
+		_('Sampling: %s packets').format(num(cfg.max_sample_pkts)),
+		_('History retention: %s').format(retention),
+	].join(' · ');
+	summary.title = summary.textContent;
+	var alerts = (data.alerts || []).length, oaf = data.oaf || {};
+	renderFeature('engine', statusLabel(code), code === 2);
+	renderFeature('dpi', dpi, mode !== 0);
+	renderFeature('behavior', alerts ? _('Core 4 alerts: %s').format(num(alerts)) + ' · ' + thresholds : thresholds);
+	renderFeature('oaf', oaf.loaded ? _('%s apps / %s rules').format(num(oaf.apps), num(oaf.rules)) : _('Not imported'), !!oaf.loaded);
+	renderFeature('history', retention, hours > 0);
+}
+function openSettings(trigger, focusId) {
+	var drawer = find('na-settings-drawer');
+	state.drawerOpener = trigger;
+	drawer.showModal();
+	drawer.querySelector('.na-drawer-body').scrollTop = 0;
+	find(focusId || 'na-settings-close').focus();
+}
+function closeSettings() {
+	find('na-settings-drawer').close();
+	if (state.drawerOpener) state.drawerOpener.focus();
+	state.drawerOpener = null;
+}
+function settingsButton(label) {
+	return button(label, function () { openSettings(this); }, {
+		'aria-haspopup': 'dialog', 'aria-controls': 'na-settings-drawer',
+	});
+}
+function settingsBar() {
+	return el('div', { class: 'na-settings-bar' }, [
+		el('div', { class: 'na-settings-line' }, [
+			el('strong', {}, _('Audit engine')),
+			el('span', { id: 'na-settings-summary', class: 'na-ellipsis' }),
+			el('span', { id: 'na-summary-dirty', class: 'na-dirty' }),
+		]),
+		settingsButton(_('Settings')),
+	]);
+}
+function featureCard(key, title, path, action, hasSwitch) {
+	var id = 'na-feature-' + key, attrs = { id: id, class: 'na-feature na-feature-' + key };
+	var content = [
+		el('span', { class: 'na-feature-icon', 'aria-hidden': 'true' }, [
+			svgEl('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none',
+				stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [
+				svgEl('path', { d: path }),
+			]),
+		]),
+		el('span', { class: 'na-feature-copy' }, [
+			el('strong', {}, title),
+			el('small', { id: id + '-detail' }),
+		]),
+	];
+	if (hasSwitch) {
+		content.push(el('input', {
+			class: 'na-switch', type: 'checkbox', role: 'switch', 'aria-label': title,
+			'aria-describedby': id + '-detail', change: action,
+		}), el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }));
+		return el('label', attrs, content);
+	}
+	content.push(el('span', { class: 'na-feature-arrow', 'aria-hidden': 'true' }, '›'));
+	if (key === 'behavior') {
+		attrs['aria-haspopup'] = 'dialog';
+		attrs['aria-controls'] = 'na-settings-drawer';
+	}
+	return button(content, action, attrs);
+}
+function featureStrip() {
+	return el('div', { class: 'na-feature-strip' }, [
+		featureCard('engine', _('Audit engine'), 'M2 12h5l3-8 4 16 3-8h5', toggleAuditor, true),
+		featureCard('dpi', _('DPI identification'), 'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z', toggleDpi, true),
+		featureCard('behavior', _('Behavior detection'), 'M12 3 2 21h20ZM12 9v5m0 3v.1', function () {
+			openSettings(this, 'na-port');
+		}),
+		featureCard('oaf', _('OAF rules'), 'M4 3h14v18H4zM8 8h6m-6 5h6', function () {
+			selectTab('rules', true);
+		}),
+		featureCard('history', _('Event history'), 'M3 4v6h6M3 10a9 9 0 1 1 0 5m9-8v5l3 2', toggleHistory, true),
+	]);
+}
+function settingsGroup(title, description, children) {
+	return el('section', { class: 'na-settings-group' }, [
+		el('h3', { class: 'na-title' }, title), el('p', { class: 'na-subtitle' }, description),
+	].concat(children));
+}
+function auditFields() {
+	return el('div', { class: 'na-audit-fields' }, [
+		settingsGroup(_('Audit engine'), _('Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters.'), [
+			el('div', { class: 'na-field' }, [
+				el('span', {}, _('Enable Auditor')),
+				el('label', { class: 'na-switch-box' }, [
+					el('span', { id: 'na-enabled-lbl' }),
+					el('input', {
+						id: 'na-enabled', class: 'na-switch', type: 'checkbox', role: 'switch',
+						'aria-label': _('Enable Auditor'), change: function (event) {
+							setText('na-enabled-lbl', this.checked ? _('Enabled') : _('Disabled'));
+							configEdited(event);
+						},
+					}),
+					el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }),
+				]),
+			]),
+			el('div', { class: 'na-field-grid' }, [
+				el('label', { class: 'na-field' }, [
+					_('DPI Mode'),
+					el('select', { id: 'na-dpi', change: configEdited }, [
+						option('1', _('L7 ports: 53/80/443/8080/8443')),
+						option('2', _('All bound flows')),
+						option('0', _('Off')),
+					]),
+				]),
+				controlInput('na-samples', _('Maximum sample packets'), [1, 63]),
+			]),
+		]),
+		settingsGroup(_('Anomaly detection thresholds'), _('Set the thresholds used by Core 4 to raise an alert.'), [
+			el('div', { class: 'na-field-grid' }, [
+				controlInput('na-port', _('Port scan threshold'), [5, 255]),
+				controlInput('na-fanout', _('Fanout threshold'), [5, 255]),
+				controlInput('na-flood', _('Flow flood threshold'), [16, 4096]),
+			]),
+		]),
+	]);
+}
+function rulesShortcut(label, heading) {
+	return button(label, function () {
+		closeSettings();
+		selectTab('rules');
+		find(heading).focus();
+	}, { class: 'na-link' });
+}
+function settingsDrawer(historyOnly) {
+	return el('dialog', {
+		id: 'na-settings-drawer', class: 'na-drawer', 'aria-labelledby': 'na-settings-title',
+		cancel: function (event) {
+			event.preventDefault();
+			closeSettings();
+		},
+		click: function (event) {
+			if (event.target !== this) return;
+			var bounds = this.getBoundingClientRect();
+			if (event.clientX < bounds.left || event.clientX >= bounds.right ||
+				event.clientY < bounds.top || event.clientY >= bounds.bottom) closeSettings();
+		},
+	}, [
+		el('div', { class: 'na-drawer-head' }, [
+			el('h2', { class: 'na-title', id: 'na-settings-title' }, _('Audit settings')),
+			button(_('Close'), closeSettings, { id: 'na-settings-close' }),
+		]),
+		el('div', { class: 'na-drawer-body' }, [
+			historyOnly ? null : auditFields(),
+			settingsGroup(_('Router event retention'), _('Disabling retention deletes all local history.'), [
+				historyPresets(),
+				el('small', { class: 'na-muted' }, _('Collected every 10 seconds while this page is closed or open. Older records expire automatically. Up to 32,768 events are kept; a full ring between collections can cause gaps.')),
+			]),
+			historyOnly ? null : settingsGroup(_('Rule library'), _('Manage rule files and alert rules on the Rules tab.'), [
+				rulesShortcut(_('Manage OAF rule files'), 'na-files-heading'),
+				rulesShortcut(_('Edit custom alert rules'), 'na-rules-heading'),
+			]),
+		]),
+		el('div', { class: 'na-drawer-foot' }, [
+			el('span', { id: 'na-config-state', class: 'na-dirty', role: 'status' }),
+			historyOnly ? null : button(_('Start Auditor'), toggleAuditor, { id: 'na-toggle' }),
+			button(_('Save and apply'), saveConfig, { id: 'na-config-save', class: 'na-btn na-btn-primary' }),
+		]),
+	]);
+}
+
 function dashboard(data) {
-	var cfg = data.config || {};
 	return el('div', { class: 'cbi-map na-root' }, [
 		el('style', {}, css),
 		el('div', { class: 'na-header' }, [
@@ -2928,109 +3198,9 @@ function dashboard(data) {
 				button(_('Export displayed rows (CSV)'), exportCsv),
 			]),
 		]),
-		el('section', { class: 'na-card na-control-card' }, [
-			el('div', { class: 'na-control-hdr' }, [
-				el('div', {}, [
-					el('h2', { class: 'na-title' }, _('Auditor controls')),
-					el(
-						'p',
-						{ class: 'na-subtitle' },
-						_('Enable or stop NPU Cores 4/5/6 DPI pipeline and configure anomaly thresholds'),
-					),
-				]),
-				el('div', { class: 'na-toolbar-group' }, [
-					el('span', { id: 'na-config-state', class: 'na-dirty' }),
-					el(
-						'button',
-						{
-							id: 'na-toggle',
-							class: 'na-btn na-btn-primary',
-							type: 'button',
-							click: function () {
-								return toggleAuditor(this);
-							},
-						},
-						data.running === true ? _('Stop Auditor') : _('Start Auditor'),
-					),
-					el(
-						'button',
-						{
-							class: 'na-btn na-btn-primary',
-							type: 'button',
-							click: function () {
-								return saveConfig(this);
-							},
-						},
-						_('Save and apply'),
-					),
-				]),
-			]),
-			el('p', { class: 'na-muted' }, _('Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters.')),
-			el('div', { class: 'na-controls' }, [
-				el('div', { class: 'na-field' }, [
-					el('span', {}, _('Enable Auditor')),
-					el('label', { class: 'na-switch-box' }, [
-						el(
-							'span',
-							{ id: 'na-enabled-lbl' },
-							n(cfg.enabled) === 1 ? _('Enabled') : _('Disabled'),
-						),
-						el('input', {
-							id: 'na-enabled',
-							class: 'na-switch',
-							type: 'checkbox',
-							role: 'switch',
-							'aria-label': _('Enable Auditor'),
-							checked: n(cfg.enabled) === 1,
-							change: function () {
-								setText(
-									'na-enabled-lbl',
-									this.checked ? _('Enabled') : _('Disabled'),
-								);
-								configEdited();
-							},
-						}),
-						el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }),
-					]),
-				]),
-				el('label', { class: 'na-field' }, [
-					_('DPI Mode'),
-					el('select', { id: 'na-dpi', change: configEdited }, [
-						option(
-							'1',
-							_('L7 ports: 53/80/443/8080/8443'),
-							n(cfg.dpi_mode) === 1,
-						),
-						option('2', _('All bound flows'), n(cfg.dpi_mode) === 2),
-						option('0', _('Off'), n(cfg.dpi_mode) === 0),
-					]),
-				]),
-				controlInput(
-					'na-port',
-					_('Port scan threshold'),
-					cfg.port_scan_thresh,
-					[5, 255],
-				),
-				controlInput(
-					'na-fanout',
-					_('Fanout threshold'),
-					cfg.fanout_thresh,
-					[5, 255],
-				),
-				controlInput(
-					'na-flood',
-					_('Flow flood threshold'),
-					cfg.flow_flood_thresh,
-					[16, 4096],
-				),
-				controlInput(
-					'na-samples',
-					_('Maximum sample packets'),
-					cfg.max_sample_pkts,
-					[1, 63],
-				),
-			]),
-		]),
+		settingsBar(),
+		featureStrip(),
+		settingsDrawer(data.available !== true),
 		overviewStrip(),
 		makeTabs(),
 		pane('overview', [
@@ -3216,7 +3386,7 @@ function dashboard(data) {
 						button(_('Export displayed rows (CSV)'), exportCsv),
 					]),
 				]),
-				historyControls(data),
+				historyControls(),
 				el('div', { id: 'na-filters', class: 'na-filter-bar' }),
 				el('div', { id: 'na-events' }),
 			]),
@@ -3245,7 +3415,7 @@ function dashboard(data) {
 			el('div', { class: 'na-ranking-grid' }, [
 				el('section', { class: 'na-card na-stack' }, [
 					el('div', { class: 'na-toolbar' }, [
-						el('h2', { class: 'na-title' }, _('External OAF rule files') + ' (oaf.db / custom_oaf.cfg)'),
+						el('h2', { class: 'na-title', id: 'na-files-heading', tabindex: -1 }, _('External OAF rule files') + ' (oaf.db / custom_oaf.cfg)'),
 						el('span', { id: 'na-oaf-counts', class: 'na-meta' }),
 					]),
 					ruleFileRow('db'),
@@ -3256,7 +3426,7 @@ function dashboard(data) {
 			el('section', { class: 'na-card' }, [
 				el('div', { class: 'na-toolbar' }, [
 					el('div', {}, [
-						el('h2', { class: 'na-title' }, _('Custom audit alert rules (UCI hot reload)')),
+						el('h2', { class: 'na-title', id: 'na-rules-heading', tabindex: -1 }, _('Custom audit alert rules (UCI hot reload)')),
 						el(
 							'p',
 							{ class: 'na-subtitle' },
@@ -3335,7 +3505,7 @@ return view.extend({
 		archive.selected = false; archive.key = '';
 		state.root = dashboard(state.data);
 		if (state.data.available !== true) {
-			var stream = find('na-pane-stream');
+			var stream = find('na-pane-stream'), drawer = find('na-settings-drawer');
 			clear(state.root);
 			state.root.appendChild(el('style', {}, css));
 			state.root.appendChild(
@@ -3352,7 +3522,10 @@ return view.extend({
 				]),
 			);
 			if (state.data.history_hours) {
+				state.root.appendChild(settingsButton(_('Router event retention')));
+				state.root.appendChild(drawer);
 				state.root.appendChild(stream);
+				renderSettings(state.data);
 				stream.hidden = false;
 				find('na-source').value = 'archive';
 				archive.selected = true;
@@ -3360,6 +3533,7 @@ return view.extend({
 			}
 			return state.root;
 		}
+		updateControls(state.data.config);
 		recordSample(state.data);
 		renderStatus(state.data);
 		renderOverviewStrip(state.data);

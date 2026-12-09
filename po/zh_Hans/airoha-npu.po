@@ -2653,3 +2653,75 @@ msgstr "已停止"
 
 msgid "Refresh"
 msgstr "刷新"
+
+msgid "Audit engine"
+msgstr "审计引擎"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Audit settings"
+msgstr "审计设置"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "DPI identification"
+msgstr "DPI 识别"
+
+msgid "L7 ports"
+msgstr "L7 端口"
+
+msgid "OAF rules"
+msgstr "OAF 规则"
+
+msgid "Event history"
+msgstr "历史记录"
+
+msgid "%s hours"
+msgstr "%s 小时"
+
+msgid "Port scan %s / Fanout %s / Flood %s"
+msgstr "端口扫描 %s / 扇出 %s / 洪泛 %s"
+
+msgid "DPI: %s"
+msgstr "DPI：%s"
+
+msgid "Thresholds: %s"
+msgstr "阈值：%s"
+
+msgid "Sampling: %s packets"
+msgstr "采样 %s 包"
+
+msgid "History retention: %s"
+msgstr "历史保留：%s"
+
+msgid "Core 4 alerts: %s"
+msgstr "核心 4 告警：%s 条"
+
+msgid "%s apps / %s rules"
+msgstr "%s 个应用 / %s 条规则"
+
+msgid "Range: %s–%s"
+msgstr "范围：%s 至 %s"
+
+msgid "Anomaly detection thresholds"
+msgstr "异常检测阈值"
+
+msgid "Set the thresholds used by Core 4 to raise an alert."
+msgstr "设置核心 4 触发异常告警的阈值。"
+
+msgid "Disabling retention deletes all local history."
+msgstr "关闭历史保留会删除全部本地历史记录。"
+
+msgid "Rule library"
+msgstr "规则库"
+
+msgid "Manage rule files and alert rules on the Rules tab."
+msgstr "在规则管理标签页管理规则文件和自定义告警规则。"
+
+msgid "Manage OAF rule files"
+msgstr "管理 OAF 规则文件"
+
+msgid "Edit custom alert rules"
+msgstr "编辑自定义告警规则"
