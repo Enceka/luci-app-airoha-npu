@@ -25,7 +25,7 @@ var callSqmConfig = rpc.declare({
 
 var CSS = [
 	'.ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#fff));--ns-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--ns-track:var(--surface-contrast,var(--surface-active,var(--background-color-medium,#e2e8f0)));--ns-fg:var(--text-color-highest,#172033);--ns-muted:var(--text-color-medium,#64748b);--ns-border:var(--border-color,#cbd5e1);--ns-border-low:var(--border-muted,var(--border-color-low,#e2e8f0));--ns-primary:var(--primary-color-high,#2563eb);--ns-ok:#16a34a;--ns-warn:#d97706;--ns-err:#dc2626;--ns-purple:#7c3aed;--ns-ctrl-h:34px;--ns-ctrl-h-sm:30px;display:flex;flex-direction:column;gap:12px;color:var(--ns-fg);container-type:inline-size;width:100%;max-width:100%}',
-	'.ns-root *{box-sizing:border-box}.ns-panels{display:contents}',
+	'.ns-root{--ns-blue:#2563eb;--ns-cyan:#0891b2;--ns-teal:#0d9488;--ns-lime:#65a30d}.ns-root *{box-sizing:border-box}.ns-root [hidden]{display:none!important}',
 	'.ns-card{background:var(--ns-bg);border:1px solid var(--ns-border);border-radius:10px;padding:14px 16px;min-width:0;box-shadow:0 4px 16px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:10px}',
 	'.ns-header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}',
 	'.ns-card-hdr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid var(--ns-border-low)}',
@@ -46,10 +46,12 @@ var CSS = [
 	'.ns-btn-primary:hover{filter:brightness(1.08);color:#fff!important}',
 	'.ns-btn:disabled{opacity:.55;cursor:wait}',
 	'.ns-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}',
-	'.ns-kpi{padding:12px 14px;border-top:3px solid var(--ns-accent,var(--ns-primary));gap:4px}',
+	'.ns-kpi{padding:12px 14px;border-top:3px solid var(--ns-accent,var(--ns-primary));gap:4px;overflow-wrap:anywhere}.ns-kpi-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 6px}.ns-kpi-head span{color:var(--ns-accent);font-size:11px;font-weight:600}',
 	'.ns-kpi h3{margin:0!important;font-size:11.5px;font-weight:600;color:var(--ns-muted);border:0!important;padding:0!important;background:none!important;box-shadow:none!important}',
-	'.ns-kpi strong{display:block;font-size:19px;margin:2px 0;font-variant-numeric:tabular-nums;line-height:1.2}',
+	'.ns-kpi strong{display:block;font-size:24px;margin:2px 0;font-variant-numeric:tabular-nums;line-height:1.2}.ns-kpi-cap{font-size:12px;font-weight:500;color:var(--ns-muted)}',
 	'.ns-kpi small{display:block;font-size:11px;color:var(--ns-muted);line-height:1.4;font-variant-numeric:tabular-nums}',
+	'.ns-spark,.ns-gauge{display:block;height:42px;width:100%;margin-top:auto}.ns-spark svg{display:block;width:100%;height:100%}.ns-spark path{fill:none;stroke:var(--ns-accent);stroke-width:1.7;vector-effect:non-scaling-stroke}.ns-spark span{color:var(--ns-muted)}',
+	'.ns-gauge{width:124px;max-width:100%}.ns-gauge path{fill:none;stroke:var(--ns-track);stroke-width:9;stroke-linecap:round}.ns-gauge .ns-gauge-level{stroke:var(--ns-purple);transition:stroke-dashoffset .4s}.ns-gauge text{fill:var(--ns-fg);font-size:13px;text-anchor:middle}',
 	'.ns-settings{display:grid;gap:10px;min-width:0}.ns-settings[hidden],.ns-dirty[hidden]{display:none}',
 	'.ns-policy,.ns-summary{display:flex;align-items:center;gap:10px;min-width:0}.ns-summary{flex:1;padding:8px 12px;border:1px solid var(--ns-border);border-radius:9px;background:var(--ns-bg)}',
 	'.ns-summary-text{min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--ns-muted);font-size:12px}.ns-summary .ns-dirty{flex:none}',
@@ -76,7 +78,7 @@ var CSS = [
 	'.ns-switch:focus-visible + .ns-switch-track{outline:2px solid var(--ns-primary);outline-offset:2px}',
 	'.ns-details{border-top:1px solid var(--ns-border-low);padding-top:10px}',
 	'.ns-details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ns-primary);user-select:none}',
-	'.ns-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:stretch}',
+	'.ns-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}.ns-history-only>.ns-card:last-child{grid-column:1/-1}.ns-module{display:inline-grid;place-items:center;margin-inline-end:7px;width:18px;height:18px;border-radius:50%;background:var(--ns-blue);color:var(--ns-bg);font-size:11px;vertical-align:middle}',
 	'.ns-root table.ns-queues{width:100%;table-layout:fixed;border-collapse:collapse;margin:0;font-size:12px;color:var(--ns-fg)}',
 	'.ns-root table.ns-queues th,.ns-root table.ns-queues td{width:33.333%;padding:5px 4px;text-align:end;vertical-align:middle;border:0;border-bottom:1px solid var(--ns-border-low);overflow-wrap:anywhere}',
 	'.ns-queues thead th{color:var(--ns-muted);font-size:11px}.ns-root table.ns-queues th:first-child{text-align:start}',
@@ -84,17 +86,19 @@ var CSS = [
 	'.ns-qdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
 	'.ns-qtrack{height:7px;border-radius:999px;background:var(--ns-track);overflow:hidden}',
 	'.ns-qfill{height:100%;border-radius:999px;transition:width .25s ease}',
-	'.ns-meter-box{background:var(--ns-sub);border:1px solid var(--ns-border-low);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}',
-	'.ns-meter-head{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px}',
-	'.ns-chart-wrap{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:16px 8px 6px;width:100%;height:230px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
+	'.ns-lanes{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(30px,1.5fr) minmax(0,1fr) minmax(0,.9fr);grid-template-rows:repeat(8,minmax(37px,1fr));align-items:center;gap:0 6px;font-size:12px;line-height:1.25;overflow-wrap:anywhere}.ns-lanes small{display:block;color:var(--ns-muted);font-size:10px}.ns-lane-name{grid-column:1}.ns-lane-name small{margin-inline-start:13px}.ns-lane-stat,.ns-lane-total{text-align:end}.ns-lane-stat{grid-column:3}.ns-lane-total{grid-column:4}.ns-lane-stage{position:relative;align-self:stretch;grid-column:2;grid-row:1/span 8;min-width:0}.ns-lane-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
+	'.ns-buckets{display:grid;gap:12px}.ns-bullet-head,.ns-scale{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:12px}.ns-bullet-head span{color:var(--ns-accent)}.ns-bullet-track{position:relative;height:9px;margin:7px 4px 0;border-radius:6px;background:var(--ns-track)}.ns-bullet-fill{height:100%;border-radius:inherit;background:var(--ns-accent)}.ns-marker{position:absolute;top:-4px;height:12px;width:8px;transform:translateX(-50%)}.ns-marker:before{content:"";display:block;height:100%;margin:auto;width:0;border-left:2px solid var(--ns-fg)}.ns-marker-game{top:2px}.ns-marker-game:before{border-left:2px dashed var(--ns-purple)}.ns-scale{color:var(--ns-muted);font-size:10px}.ns-fullscale{margin:0;font-size:11px;color:var(--ns-muted)}',
+	'.ns-feed{max-height:230px;overflow:auto;overscroll-behavior:contain}.ns-event{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--ns-border-low);font-size:12px;overflow-wrap:anywhere}.ns-event time{color:var(--ns-muted);flex:none}.ns-event-new{animation:nsFadeIn .3s ease-out}@keyframes nsFadeIn{from{opacity:0}to{opacity:1}}.ns-empty{margin:auto;padding:24px 0;text-align:center}',
+	'.ns-chart-wrap{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:16px 8px 6px;width:100%;height:278px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
 	'.ns-chart-wrap svg{display:block;width:100%;height:100%;min-width:0;min-height:0}.ns-chart-wrap svg *{vector-effect:non-scaling-stroke}',
 	'.ns-tooltip{position:absolute;pointer-events:none;z-index:10;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.5;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;min-width:136px}',
 	'.ns-chart-grid{stroke:var(--ns-border);stroke-dasharray:3 4;stroke-width:1}',
 	'.ns-plot{position:relative;min-width:0;min-height:0}.ns-ref-label{position:absolute;pointer-events:none;padding:0 3px;border-radius:3px;background:var(--ns-sub);font-size:10px;line-height:14px}.ns-ref-limit{left:0;color:var(--ns-primary)}.ns-ref-load{right:0;color:var(--ns-warn)}',
+	'.ns-peak{position:absolute;pointer-events:none;width:0;height:0;color:var(--ns-blue)}.ns-peak:before{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:currentColor;transform:translate(-50%,-50%)}.ns-peak span{position:absolute;padding:0 3px;white-space:nowrap;font-size:10px;line-height:14px;background:var(--ns-sub)}',
 	'.ns-axis,.ns-time-axis{display:flex;color:var(--ns-muted);font-size:11px;line-height:14px;font-variant-numeric:tabular-nums;justify-content:space-between}.ns-axis{flex-direction:column;margin-block:-7px}.ns-axis:first-child{text-align:end}.ns-time-axis{grid-column:2}.ns-chart-empty{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ns-muted);font-size:12px}',
-	'.ns-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--ns-muted)}',
+	'.ns-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:11px;color:var(--ns-muted)}.ns-legend b{color:var(--ns-fg)}',
 	'.ns-legend span{display:inline-flex;align-items:center;gap:5px}',
-	'.ns-swatch{width:10px;height:3px;border-radius:2px;display:inline-block}',
+	'.ns-swatch{width:10px;height:3px;border-radius:2px;display:inline-block;background:currentColor}.ns-swatch-dashed{height:0;background:none;border-top:2px dashed currentColor}.ns-plot+.ns-axis{color:var(--ns-purple)}',
 	'.ns-regs{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--ns-sub);border:1px solid var(--ns-border-low);border-radius:7px;padding:9px 11px;overflow-x:auto;white-space:pre;line-height:1.55}',
 	'.ns-dirty{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:rgba(217,119,6,.15);color:#d97706;font-size:11px;font-weight:700}',
 	'.ns-notice{padding:12px 15px;border-left:4px solid var(--ns-primary);background:var(--ns-sub);border-radius:8px;font-size:12.5px}',
@@ -103,19 +107,23 @@ var CSS = [
 	'@container (max-width:640px){.ns-policy,.ns-summary{flex-wrap:wrap}.ns-summary{flex-basis:100%}.ns-summary-text{white-space:normal;overflow-wrap:anywhere}.ns-features{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-feature{padding:8px;gap:5px}.ns-feature-icon{display:none}}@media(max-width:640px){.ns-drawer{width:100vw}}',
 	'@container (max-width:560px){.ns-root{--ns-ctrl-h:38px;--ns-ctrl-h-sm:34px}.ns-card{padding:12px}.ns-chart-wrap{height:190px}.ns-kpi strong{font-size:17px}}',
 	'@container (max-width:390px){.ns-form-grid{grid-template-columns:1fr}}',
+	'@container (max-width:430px){.ns-lanes{column-gap:4px;font-size:11px}.ns-header .ns-chip{height:auto;min-height:22px;white-space:normal}.ns-strip{grid-template-columns:minmax(0,1fr)}}',
+	'@media(prefers-reduced-motion:reduce){.ns-root .ns-pill:before,.ns-event-new{animation:none}.ns-gauge .ns-gauge-level,.ns-qfill{transition:none}}.ns-paused .ns-pill:before,.ns-paused .ns-event-new{animation:none}.ns-paused .ns-gauge .ns-gauge-level,.ns-paused .ns-qfill{transition:none}',
 	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-track:var(--surface-contrast,var(--background-color-medium,#3c3c3c));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545);--ns-border-low:var(--border-muted,#333)}}',
 	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-track:var(--surface-contrast,var(--background-color-medium,#3c3c3c));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545);--ns-border-low:var(--border-muted,#333)}',
+	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--ns-blue:#60a5fa;--ns-cyan:#22d3ee;--ns-teal:#2dd4bf;--ns-lime:#a3e635;--ns-ok:#4ade80;--ns-warn:#fbbf24;--ns-err:#f87171;--ns-purple:#c4b5fd}}',
+	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--ns-blue:#60a5fa;--ns-cyan:#22d3ee;--ns-teal:#2dd4bf;--ns-lime:#a3e635;--ns-ok:#4ade80;--ns-warn:#fbbf24;--ns-err:#f87171;--ns-purple:#c4b5fd}',
 ].join('');
 
 var QUEUES = [
-	{ idx: 7, tag: 'Q7 · @game', color: '#7c3aed' },
-	{ idx: 6, tag: 'Q6 · @q0',   color: '#2563eb' },
-	{ idx: 5, tag: 'Q5 · @q1',   color: '#0891b2' },
-	{ idx: 4, tag: 'Q4 · @q2',   color: '#0d9488' },
-	{ idx: 3, tag: _('Q3 · Default'), color: '#16a34a' },
-	{ idx: 2, tag: 'Q2 · @q4',   color: '#65a30d' },
-	{ idx: 1, tag: 'Q1 · @bulk', color: '#d97706' },
-	{ idx: 0, tag: 'Q0 · @bt',   color: '#dc2626' },
+	{ idx: 7, tag: 'Q7 · @game', color: '--ns-purple' },
+	{ idx: 6, tag: 'Q6 · @q0',   color: '--ns-blue' },
+	{ idx: 5, tag: 'Q5 · @q1',   color: '--ns-cyan' },
+	{ idx: 4, tag: 'Q4 · @q2',   color: '--ns-teal' },
+	{ idx: 3, tag: _('Q3 · Default'), color: '--ns-ok' },
+	{ idx: 2, tag: 'Q2 · @q4',   color: '--ns-lime' },
+	{ idx: 1, tag: 'Q1 · @bulk', color: '--ns-warn' },
+	{ idx: 0, tag: 'Q0 · @bt',   color: '--ns-err' },
 ];
 
 var PRESETS = {
@@ -132,6 +140,10 @@ var state = {
 	paused: false,
 	pollRate: 2,
 	history: [],
+	events: [],
+	hitSample: null,
+	hitRates: null,
+	lastAdjustment: null,
 	sampleGap: false,
 	refreshId: 0,
 	form: null,
@@ -158,16 +170,37 @@ function queueCell(column, q) {
 	if (column.total !== null) {
 		var pct = column.total ? 100 * value / column.total : 0;
 		children.push(el('div', { class: 'ns-qtrack', 'aria-hidden': 'true' },
-			el('div', { class: 'ns-qfill', style: 'width:' + pct + '%;background:' + q.color })));
+			el('div', { class: 'ns-qfill', style: 'width:' + pct + '%;background:var(' + q.color + ')' })));
 	}
 	return el('td', {}, children);
 }
 
 function fmtMbps(kbps) {
-	var v = Number(kbps || 0);
-	if (v <= 0) return '0 Mbps';
-	if (v < 1000) return v + ' kbps';
-	return (v / 1000).toFixed(v >= 100000 ? 0 : 1) + ' Mbps';
+	if (!Number.isFinite(kbps)) return '—';
+	if (kbps > 0 && kbps < 1000) return _('%s kbps').format(Number(kbps.toFixed(2)));
+	return _('%s Mbps').format(kbps ? (kbps / 1000).toFixed(kbps >= 100000 ? 0 : 1) : 0);
+}
+
+function mbps(kbps, numberOnly) {
+	if (!Number.isFinite(kbps)) return '—';
+	var value = Number((kbps / 1000).toFixed(3));
+	return numberOnly ? String(value) : _('%s Mbps').format(value);
+}
+
+function ratePair(current, cap) {
+	return mbps(current, Number.isFinite(cap)) + ' / ' + mbps(cap);
+}
+
+function reading(value) {
+	return Number.isFinite(value) ? String(value) : '—';
+}
+
+function percent(value) {
+	return Number.isFinite(value) ? _('%s%%').format(Math.round(value)) : '—';
+}
+
+function clampPct(value) {
+	return Math.max(0, Math.min(100, value));
 }
 
 function schedLabel(mode) {
@@ -193,6 +226,18 @@ function el(tag, attrs, children) {
 		if (attrs[k] === false) delete attrs[k];
 	});
 	return E(tag, attrs, children == null ? [] : [].concat(children));
+}
+
+function svgEl(tag, attrs, text) {
+	var node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+	Object.keys(attrs || {}).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+	if (text != null) node.textContent = text;
+	return node;
+}
+
+function cardHead(title, note, number) {
+	var heading = number ? [el('span', { class: 'ns-module', 'aria-hidden': 'true' }, String(number)), title] : title;
+	return el('div', { class: 'ns-card-hdr' }, [el('h3', { class: 'ns-title' }, heading), note]);
 }
 
 function fieldChanged(key, value, saved) {
@@ -238,7 +283,7 @@ function updateDirty() {
 
 function sqmActive(data) {
 	var sqm = data.sqm;
-	return !!(data.running && sqm && sqm.available && sqm.active && sqm.enabled);
+	return !!(data.available && data.running && sqm && sqm.available && sqm.active && sqm.enabled);
 }
 
 // Use the same clock across page loads without letting wall-clock corrections
@@ -248,11 +293,13 @@ function trendTime() {
 }
 
 var trendKey = 'airoha-npu.sqm-trend:' + location.pathname;
-window.addEventListener('pagehide', function () {
+var eventKey = 'airoha-npu.sqm-events:' + location.pathname;
+
+function storeSeries(key, values) {
 	try {
-		sessionStorage.setItem(trendKey, JSON.stringify(state.history));
+		sessionStorage.setItem(key, JSON.stringify(values));
 	} catch (e) { /* The live chart also works with browser storage disabled. */ }
-});
+}
 
 function restoreHistory() {
 	if (state.history.length) return;
@@ -263,14 +310,22 @@ function restoreHistory() {
 			state.history = samples.filter(function (pt) {
 				return pt && Number.isFinite(pt.stamp) && pt.stamp <= now && now - pt.stamp <= 60000 &&
 					/^\d{2}:\d{2}:\d{2}$/.test(pt.ts) && [pt.rx, pt.tx, pt.bulkDl, pt.suppress].every(Number.isFinite);
+			}).map(function (pt) {
+				pt.btDl = Number.isFinite(pt.btDl) ? pt.btDl : null;
+				return pt;
 			});
 		}
 	} catch (e) { /* No usable history for this tab. */ }
 }
 
-function pushHistory(data) {
+function timeLabel(stamp) {
+	var now = new Date(stamp);
+	return [now.getHours(), now.getMinutes(), now.getSeconds()]
+		.map(function (part) { return (part < 10 ? '0' : '') + part; }).join(':');
+}
+
+function pushHistory(data, stamp) {
 	var sqm = data.sqm;
-	var stamp = trendTime();
 	while (state.history.length && stamp - state.history[0].stamp > 60000)
 		state.history.shift();
 
@@ -282,38 +337,52 @@ function pushHistory(data) {
 		state.sampleGap = true;
 		return;
 	}
-	var now = new Date();
-	var ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
-		.map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':');
 	state.history.push({
 		gap: state.sampleGap,
 		stamp: stamp,
-		ts: ts,
+		ts: timeLabel(stamp),
 		tx: sqm.wan_tx_kbps / 1000,
 		rx: sqm.wan_rx_kbps / 1000,
 		bulkDl: sqm.bulk_rate_dl_kbps / 1000,
+		btDl: Number.isFinite(sqm.bt_rate_dl_kbps) ? sqm.bt_rate_dl_kbps / 1000 : null,
 		suppress: sqm.suppress_level,
 		game: !!sqm.game_active,
 	});
 	state.sampleGap = false;
 }
 
+function peakSample(key) {
+	return state.history.reduce(function (peak, pt) {
+		return Number.isFinite(pt[key]) && (!peak || pt[key] > peak[key]) ? pt : peak;
+	}, null);
+}
+
+function timeX(pt, width) {
+	return width * (1 - (state.sampleTime - pt.stamp) / 60000);
+}
+
+function seriesPath(key, max, width, height, fill) {
+	var path = '', start = null;
+	state.history.forEach(function (pt, index, samples) {
+		if (!Number.isFinite(pt[key])) return;
+		var pos = timeX(pt, width).toFixed(2);
+		var level = (height * (1 - clampPct(100 * pt[key] / max) / 100)).toFixed(2);
+		path += (start === null ? 'M' : 'L') + pos + ',' + level;
+		if (start === null) start = pos;
+		var next = samples[index + 1];
+		if (!next || next.gap || !Number.isFinite(next[key])) {
+			if (fill) path += 'V' + height + 'H' + start + 'Z';
+			start = null;
+		}
+	});
+	return path;
+}
+
 function buildTrendChart() {
 	var W = 1000, H = 100;
 	var hist = state.history;
-	var endTime, pointerX;
-
-	var ns = 'http://www.w3.org/2000/svg';
-	var svg = document.createElementNS(ns, 'svg');
-	svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-	svg.setAttribute('preserveAspectRatio', 'none');
-
-	function svgEl(tag, attrs, text) {
-		var node = document.createElementNS(ns, tag);
-		Object.keys(attrs || {}).forEach(function (k) { node.setAttribute(k, attrs[k]); });
-		if (text != null) node.textContent = text;
-		return node;
-	}
+	var pointerX;
+	var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, preserveAspectRatio: 'none' });
 
 	var rates = [], percentages = [];
 	for (var g = 0; g <= 4; g++) {
@@ -347,14 +416,28 @@ function buildTrendChart() {
 		el('div', { class: 'ns-axis' }, rates),
 		plot,
 		el('div', { class: 'ns-axis' }, percentages),
-		el('div', { class: 'ns-time-axis' }, [el('span', {}, '-60s'), el('span', {}, _('Now'))]),
+		el('div', { class: 'ns-time-axis' }, [el('span', {}, _('−60s')), el('span', {}, _('Now'))]),
 		tip,
 	]);
 
 	var empty = el('div', { class: 'ns-chart-wrap ns-chart-empty' });
-	var node = el('div', {}, [empty, wrap]);
+	var note = el('span', { class: 'ns-muted' });
+	var peakLabel = el('span'), peakMark = el('div', { class: 'ns-peak' }, peakLabel);
+	plot.appendChild(peakMark);
+	var series = [
+		{ key: 'rx', field: 'wan_rx_kbps', label: _('WAN downlink'), color: 'blue' },
+		{ key: 'tx', field: 'wan_tx_kbps', label: _('WAN uplink'), color: 'teal' },
+		{ key: 'bulkDl', field: 'bulk_rate_dl_kbps', label: _('Bulk bucket'), color: 'warn', dashed: true },
+		{ key: 'btDl', field: 'bt_rate_dl_kbps', label: _('BT bucket'), color: 'err', dashed: true },
+		{ key: 'suppress', field: 'suppress_level', label: _('Suppression (right axis)'), color: 'purple' },
+	];
+	var legend = el('div', { class: 'ns-legend' }, series.map(function (item) {
+		item.value = el('b', { class: 'ns-mono' });
+		return el('span', {}, [el('i', { class: 'ns-swatch' + (item.dashed ? ' ns-swatch-dashed' : ''), style: 'color:var(--ns-' + item.color + ')' }), item.label, item.value]);
+	}));
+	var node = el('div', {}, [empty, wrap, legend]);
 	function sampleX(i) {
-		return W * (1 - (endTime - hist[i].stamp) / 60000);
+		return timeX(hist[i], W);
 	}
 
 	function addPath(attrs) {
@@ -362,28 +445,28 @@ function buildTrendChart() {
 		svg.appendChild(path);
 		return path;
 	}
-	var game = addPath({ fill: 'rgba(124,58,237,0.14)' });
-	var area = addPath({ fill: 'rgba(37,99,235,0.10)' });
-	var rx = addPath({ fill: 'none', stroke: '#2563eb', 'stroke-width': 2 });
-	var tx = addPath({ fill: 'none', stroke: '#0d9488', 'stroke-width': 1.8 });
-	var bulk = addPath({ fill: 'none', stroke: '#d97706', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
-	var suppress = addPath({ fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.8 });
+	var game = addPath({ fill: 'var(--ns-purple)', 'fill-opacity': 0.12 });
+	var area = addPath({ fill: 'var(--ns-blue)', 'fill-opacity': 0.15 });
+	var suppression = addPath({ fill: 'var(--ns-purple)', 'fill-opacity': 0.2 });
+	series.forEach(function (item) {
+		item.path = addPath({ fill: 'none', stroke: 'var(--ns-' + item.color + ')',
+			'stroke-width': item.key === 'rx' ? 2 : 1.6, 'stroke-dasharray': item.dashed ? '5 3' : 'none' });
+	});
 
-	function pathFor(key, max, fill) {
-		var path = '', start;
-		hist.forEach(function (pt, i) {
-			var x = sampleX(i).toFixed(1);
-			var y = (H * (1 - Math.min(pt[key], max) / max)).toFixed(1);
-			var first = i === 0 || pt.gap;
-			if (first) start = x;
-			path += (first ? 'M' : 'L') + x + ',' + y;
-			if (fill && (i + 1 === hist.length || hist[i + 1].gap))
-				path += 'V' + H + 'H' + start + 'Z';
+	function update(data) {
+		var cfg = state.data.config || {};
+		var limit = Number(cfg.enabled) && cfg.dl_kbps > 0 ? cfg.dl_kbps / 1000 : 0;
+		var max = hist.reduce(function (highest, pt) {
+			return Math.max(highest, pt.rx, pt.tx, pt.bulkDl, pt.btDl || 0);
+		}, 0);
+		max = limit && max <= limit ? limit : Math.max(10, Math.ceil(max / 10) * 10);
+		note.textContent = !limit ? _('Adaptive throughput axis') : max === limit
+			? _('Axis fixed to download limit: %s').format(mbps(cfg.dl_kbps))
+			: _('Download limit %s · axis extended to %s').format(mbps(cfg.dl_kbps), mbps(max * 1000));
+		series.forEach(function (item) {
+			var value = sqmActive(data) ? data.sqm[item.field] : null;
+			item.value.textContent = item.key === 'suppress' ? percent(value) : fmtMbps(value);
 		});
-		return path;
-	}
-
-	function update() {
 		// Both the SVG and its paths stay mounted while the window scrolls.
 		wrap.style.display = hist.length < 2 ? 'none' : '';
 		empty.style.display = hist.length < 2 ? '' : 'none';
@@ -393,11 +476,8 @@ function buildTrendChart() {
 			onLeave();
 			return;
 		}
-		endTime = trendTime();
-		var max = 10;
 		var bands = '';
 		hist.forEach(function (pt, i) {
-			max = Math.max(max, pt.rx, pt.tx, pt.bulkDl);
 			if (pt.game) {
 				var x = sampleX(i);
 				var left = i && !pt.gap ? (x + sampleX(i - 1)) / 2 : x;
@@ -405,26 +485,31 @@ function buildTrendChart() {
 				bands += 'M' + left.toFixed(1) + ',0H' + right.toFixed(1) + 'V' + H + 'H' + left.toFixed(1) + 'Z';
 			}
 		});
-		max = Math.ceil(max / 10) * 10;
-		var cfg = state.data.config || {};
-		var limit = Number(cfg.enabled) ? Number(cfg.dl_kbps) / 1000 : 0;
 		var load = limit * Number(cfg.load_thresh_pct) / 100;
-		if (limit > max || load > max) max = Math.max(limit, load || 0) * 1.05;
 		limitLine(limit, max, _('Limit %sM').format(limit));
 		loadLine(load, max, _('Load threshold %s').format(cfg.load_thresh_pct + '%'));
-		rates.forEach(function (rate, i) { rate.textContent = Math.round(max * (4 - i) / 4) + 'M'; });
+		rates.forEach(function (rate, index) {
+			rate.textContent = Number((max * (4 - index) / 4).toFixed(5)) + 'M';
+		});
 		game.setAttribute('d', bands);
-		area.setAttribute('d', pathFor('rx', max, true));
-		rx.setAttribute('d', pathFor('rx', max));
-		tx.setAttribute('d', pathFor('tx', max));
-		bulk.setAttribute('d', pathFor('bulkDl', max));
-		suppress.setAttribute('d', pathFor('suppress', 100));
+		area.setAttribute('d', seriesPath('rx', max, W, H, true));
+		suppression.setAttribute('d', seriesPath('suppress', 100, W, H, true));
+		series.forEach(function (item) {
+			item.path.setAttribute('d', seriesPath(item.key, item.key === 'suppress' ? 100 : max, W, H));
+		});
+		var peak = peakSample('rx'), left = timeX(peak, 100), top = 100 * (1 - peak.rx / max);
+		peakMark.style.left = left + '%';
+		peakMark.style.top = top + '%';
+		peakLabel.style.left = left < 50 ? '4px' : 'auto';
+		peakLabel.style.right = left < 50 ? 'auto' : '4px';
+		peakLabel.style.top = top < 20 ? '4px' : '-16px';
+		peakLabel.textContent = _('60s peak %s').format(fmtMbps(peak.rx * 1000));
 		if (pointerX != null) showTip(pointerX);
 	}
 
 	var crosshair = svgEl('line', {
 		x1: 0, y1: 0, x2: 0, y2: H,
-		stroke: '#94a3b8', 'stroke-width': '1', 'stroke-dasharray': '2 3', visibility: 'hidden'
+		stroke: 'var(--ns-muted)', 'stroke-width': '1', 'stroke-dasharray': '2 3', visibility: 'hidden'
 	});
 	svg.appendChild(crosshair);
 
@@ -445,13 +530,13 @@ function buildTrendChart() {
 		crosshair.setAttribute('x1', hx);
 		crosshair.setAttribute('x2', hx);
 		crosshair.setAttribute('visibility', 'visible');
-		dom.content(tip, [
-			el('div', { style: 'color:#94a3b8' }, pt.ts + (pt.game ? (' · ' + _('Game Protection')) : '')),
-			el('div', {}, 'RX: ' + pt.rx.toFixed(1) + 'M · TX: ' + pt.tx.toFixed(1) + 'M'),
-			el('div', {}, 'Bulk: ' + pt.bulkDl.toFixed(1) + 'M · ' + _('Suppress') + ': ' + pt.suppress + '%'),
-		]);
+		dom.content(tip, [el('div', {}, pt.ts + (pt.game ? ' · ' + _('Game Protection') : ''))].concat(series.map(function (item) {
+			var value = pt[item.key];
+			return el('div', {}, item.label + ': ' + (item.key === 'suppress' ? percent(value) :
+				fmtMbps(Number.isFinite(value) ? value * 1000 : null)));
+		})));
 		tip.style.display = 'block';
-		tip.style.left = Math.min(Math.max(8, cx - r.left + 12), Math.max(8, r.width - 175)) + 'px';
+		tip.style.left = Math.min(Math.max(8, cx - r.left + 12), Math.max(8, r.width - tip.offsetWidth - 8)) + 'px';
 		tip.style.top = '10px';
 	}
 	function onLeave() {
@@ -466,7 +551,395 @@ function buildTrendChart() {
 	wrap.addEventListener('touchcancel', onLeave);
 	wrap.addEventListener('mouseleave', onLeave);
 
-	return { node: node, update: update };
+	return { node: node, update: update, note: note };
+}
+
+function buildSpark(key) {
+	var svg = svgEl('svg', { viewBox: '0 -2 160 34', preserveAspectRatio: 'none' });
+	var line = svgEl('path');
+	svg.appendChild(line);
+	var placeholder = el('span', {}, '—');
+	return { node: el('div', { class: 'ns-spark', 'aria-hidden': 'true' }, [placeholder, svg]), update: function () {
+		var peak = peakSample(key);
+		var path = peak && seriesPath(key, peak[key] || 1, 160, 30);
+		placeholder.hidden = !!path && path.indexOf('L') !== -1;
+		svg.style.display = placeholder.hidden ? '' : 'none';
+		line.setAttribute('d', path || '');
+	} };
+}
+
+function buildGauge() {
+	var svg = svgEl('svg', { class: 'ns-gauge', viewBox: '0 0 124 66', 'aria-hidden': 'true' });
+	var arc = 'M12 60 A50 50 0 0 1 112 60';
+	var fill = svgEl('path', { class: 'ns-gauge-level', d: arc, pathLength: 100, 'stroke-dasharray': '100 100' });
+	var label = svgEl('text', { x: 62, y: 57 });
+	svg.appendChild(svgEl('path', { d: arc }));
+	svg.appendChild(fill);
+	svg.appendChild(label);
+	return { node: svg, update: function (level) {
+		var strength = Number.isFinite(level) ? clampPct(level) : null;
+		fill.style.visibility = strength > 0 ? 'visible' : 'hidden';
+		fill.style.strokeDashoffset = 100 - (strength || 0);
+		label.textContent = _('Suppress %s').format(percent(strength));
+	} };
+}
+
+function bucketCap(cfg, direction, kind, profile) {
+	var limit = cfg[direction + '_kbps'], share = cfg[kind + '_pct_' + profile];
+	return limit > 0 && Number.isFinite(share) ? limit * share / 100 : null;
+}
+
+function buildKpis() {
+	function kpi(title, accent, graphic, cap) {
+		var badge = el('span'), value = el('span'), sub = el('small');
+		var node = el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:var(--ns-' + accent + ')' }, [
+			el('div', { class: 'ns-kpi-head' }, [el('h3', {}, title), badge]),
+			el('strong', { class: 'ns-mono' }, cap ? [value, cap] : value), sub, graphic.node,
+		]);
+		return { node: node, update: function (main, detail, chip, level) {
+			value.textContent = main;
+			sub.textContent = detail;
+			badge.hidden = !chip;
+			badge.textContent = chip || '';
+			graphic.update(level);
+		} };
+	}
+	var engine = kpi(_('Engine State'), 'ok', buildGauge());
+	var down = kpi(_('WAN downlink'), 'blue', buildSpark('rx'));
+	var up = kpi(_('WAN uplink / game flows'), 'teal', buildSpark('tx'));
+	var cap = el('span', { class: 'ns-kpi-cap', title: _('Idle cap') });
+	var bulk = kpi(_('Dynamic bulk bucket'), 'warn', buildSpark('bulkDl'), cap);
+	return { node: el('div', { class: 'ns-strip' }, [engine.node, down.node, up.node, bulk.node]), update: function (data, flows) {
+		var active = sqmActive(data), sqm = data.sqm || {}, cfg = data.config || {};
+		var level = active ? sqm.suppress_level : null;
+		var stateSummary = !active ? _('Bypassed') : (sqm.game_active ? _('Game Priority') : (sqm.congested ? _('Shaping Active') : _('Idle Full Speed')));
+		var stateSub = active ? schedLabel(sqm.sched_mode) + ' · ' + _('WRED') + ' ' + (sqm.wred_en ? _('Enabled') : _('Disabled')) +
+			' · ' + _('Suppress') + ': ' + percent(level) : _('Enable SQM to activate QDMA hardware shaping and 8-queue QoS.');
+		engine.node.style.setProperty('--ns-accent', !active ? 'var(--ns-muted)' : sqm.game_active ? 'var(--ns-purple)' : 'var(--ns-ok)');
+		engine.update(stateSummary, stateSub, null, level);
+		var peak = peakSample('rx');
+		down.update(fmtMbps(sqm.wan_rx_kbps), _('60s peak %s').format(fmtMbps(peak && peak.rx * 1000)) + ' · ' +
+			_('Download limit') + ' ' + mbps(cfg.dl_kbps > 0 ? cfg.dl_kbps : null),
+			cfg.dl_kbps > 0 && Number.isFinite(sqm.wan_rx_kbps) ? _('Line utilization %s').format(percent(100 * sqm.wan_rx_kbps / cfg.dl_kbps)) : null);
+		up.update(fmtMbps(sqm.wan_tx_kbps), _('Q7 entries: %s').format(reading(flows.values[7])) + ' · ' +
+			_('Auto-Demote') + ' ' + reading(sqm.auto_demoted_flows), _('Game flows: %s').format(reading(sqm.game_flows)));
+		var idleCap = bucketCap(cfg, 'dl', 'bulk', 'idle');
+		cap.textContent = ' / ' + mbps(idleCap);
+		bulk.update(mbps(active ? sqm.bulk_rate_dl_kbps : null, idleCap !== null),
+			_('BT bucket') + ' ' + ratePair(active ? sqm.bt_rate_dl_kbps : null, bucketCap(cfg, 'dl', 'bt', 'idle')) +
+			' · ' + _('Rev-Sync') + ' ' + reading(sqm.foe_rev_synced) +
+			(data.wed_active === false ? '' : ' · ' + _('WED Safe') + ' ' + reading(sqm.wed_qid_skipped)),
+			_('FOE rewrites: %s').format(reading(sqm.foe_rewrites_ok)));
+	} };
+}
+
+function buildBuckets() {
+	var note = el('span', { class: 'ns-muted' }, _('Bar = current limit · markers = idle / game caps'));
+	var empty = el('div', { class: 'ns-muted ns-empty' }, _('No active SQM rate buckets.'));
+	var body = el('div', { class: 'ns-buckets' });
+	function bullet(label, kind, direction) {
+		var value = el('span', { class: 'ns-mono' }), fill = el('div', { class: 'ns-bullet-fill' });
+		var idle = el('span', { class: 'ns-marker', role: 'img' }), game = el('span', { class: 'ns-marker ns-marker-game', role: 'img' });
+		var track = el('div', { class: 'ns-bullet-track' }, [fill, idle, game]);
+		body.appendChild(el('div', { style: '--ns-accent:var(--ns-' + (kind === 'bulk' ? 'warn' : 'err') + ')' }, [
+			el('div', { class: 'ns-bullet-head' }, [el('b', {}, label), value]), track,
+		]));
+		function marker(node, cfg, profile, text) {
+			var share = cfg[kind + '_pct_' + profile];
+			node.hidden = !Number.isFinite(share);
+			if (node.hidden) return;
+			node.style.left = clampPct(share) + '%';
+			node.title = text + ': ' + mbps(bucketCap(cfg, direction, kind, profile)) + ' (' + percent(share) + ')';
+			node.setAttribute('aria-label', node.title);
+		}
+		return function (sqm, cfg) {
+			var limit = cfg[direction + '_kbps'], current = sqm[kind + '_rate_' + direction + '_kbps'];
+			var share = limit > 0 && Number.isFinite(current) ? 100 * current / limit : null;
+			value.textContent = ratePair(current, limit > 0 ? limit : null) + ' (' + percent(share) + ')';
+			track.hidden = !(limit > 0);
+			fill.style.width = (share === null ? 0 : clampPct(share)) + '%';
+			marker(idle, cfg, 'idle', _('Idle cap'));
+			marker(game, cfg, 'game', _('Game cap'));
+		};
+	}
+	var rows = [
+		bullet(_('Bulk DL Meter (Q1)'), 'bulk', 'dl'), bullet(_('BT DL Meter (Q0)'), 'bt', 'dl'),
+		bullet(_('Bulk uplink'), 'bulk', 'ul'), bullet(_('BT uplink'), 'bt', 'ul'),
+	];
+	var scale = el('p', { class: 'ns-fullscale' });
+	body.appendChild(el('div', {}, [el('div', { class: 'ns-scale' }, [0, 25, 50, 75, 100].map(function (tick) {
+		return el('span', {}, percent(tick));
+	})), scale]));
+	return { node: el('div', { class: 'ns-card' }, [cardHead(_('Rate bucket utilization'), note), empty, body]), update: function (data) {
+		body.hidden = !sqmActive(data);
+		empty.hidden = !body.hidden;
+		if (body.hidden) return;
+		var cfg = data.config || {};
+		rows.forEach(function (row) { row(data.sqm, cfg); });
+		scale.textContent = _('Full scale: down %s · up %s').format(mbps(cfg.dl_kbps > 0 ? cfg.dl_kbps : null), mbps(cfg.ul_kbps > 0 ? cfg.ul_kbps : null));
+	} };
+}
+
+function restoreEvents() {
+	var now = trendTime();
+	try {
+		var saved = JSON.parse(sessionStorage.getItem(eventKey));
+		state.events = Array.isArray(saved) ? saved.filter(function (item) {
+			return item && Number.isFinite(item.stamp) && item.stamp <= now && now - item.stamp <= 120000 &&
+				Number.isFinite(item.reason) && Number.isFinite(item.level) && ['ok', 'warn', 'purple'].includes(item.color);
+		}).slice(0, 20) : [];
+	} catch (err) { state.events = []; }
+}
+
+function recordAdjustment(data, stamp) {
+	if (state.paused) return;
+	var sqm = data.sqm || {};
+	if (!sqmActive(data) || !Number.isFinite(sqm.last_adjust_reason) || !Number.isFinite(sqm.suppress_level) ||
+	    sqm.congested == null || sqm.game_active == null) {
+		state.lastAdjustment = null;
+		return;
+	}
+	var item = { stamp: stamp, reason: sqm.last_adjust_reason, level: sqm.suppress_level, bulk: sqm.bulk_rate_dl_kbps,
+		congested: !!sqm.congested, game: !!sqm.game_active };
+	var last = state.lastAdjustment;
+	if (last) {
+		item.gameChanged = item.game !== last.game;
+		item.congestionChanged = item.congested !== last.congested;
+		if (item.reason === last.reason && !item.gameChanged && !item.congestionChanged && Math.abs(item.level - last.level) < 10) return;
+		if (item.gameChanged || (item.reason === 2 && item.reason !== last.reason)) item.color = 'purple';
+		else if (item.congestionChanged) item.color = item.congested ? 'warn' : 'ok';
+		else if (item.level < last.level || item.reason === 5) item.color = 'ok';
+		else item.color = item.congested || item.level > 0 || item.reason === 3 || item.reason === 4 ? 'warn' : 'ok';
+		state.events.unshift(item);
+		if (state.events.length > 20) state.events.pop();
+		storeSeries(eventKey, state.events);
+	}
+	state.lastAdjustment = item;
+}
+
+function buildEventFeed() {
+	var empty = el('div', { class: 'ns-muted ns-empty' });
+	var list = el('div', { class: 'ns-feed' });
+	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+	function endFade(ev) { ev.currentTarget.classList.remove('ns-event-new'); }
+	function row(item, fresh) {
+		var labels = [reasonLabel(item.reason)];
+		if (item.congestionChanged && !(item.congested && item.reason === 3))
+			labels.push(item.congested ? _('Link Congestion') : _('Congestion cleared'));
+		if (item.gameChanged) labels.push(item.game ? _('Game flows active') : _('Game flows idle'));
+		return el('div', { class: 'ns-event' + (fresh && !reduce.matches ? ' ns-event-new' : ''),
+			animationend: endFade, animationcancel: endFade }, [
+			el('time', { class: 'ns-mono', datetime: new Date(item.stamp).toISOString() }, timeLabel(item.stamp)),
+			el('span', { style: 'color:var(--ns-' + item.color + ')' }, labels.join(' · ') + ' → ' +
+				_('Suppress %s').format(percent(item.level)) + ' · ' + _('Bulk bucket') + ' ' + fmtMbps(item.bulk)),
+		]);
+	}
+	state.events.forEach(function (item) { list.appendChild(row(item, false)); });
+	var latest = state.events[0];
+	return { node: el('div', { class: 'ns-card' }, [
+		cardHead(_('Rate adjustments'), el('span', { class: 'ns-muted' }, _('Latest 20 changes'))), empty, list,
+	]), update: function (data) {
+		empty.hidden = !!state.events.length;
+		if (!empty.hidden) {
+			var reason = (data.sqm || {}).last_adjust_reason;
+			empty.textContent = _('No recent adjustments · current reason: %s').format(reason == null ? '—' : reasonLabel(reason));
+		} else if (latest !== state.events[0]) {
+			latest = state.events[0];
+			list.insertBefore(row(latest, true), list.firstChild);
+			if (list.children.length > 20) list.removeChild(list.lastChild);
+		}
+	} };
+}
+
+function recordQueueHits(data, stamp) {
+	var hits = queueCounters((data.sqm || {}).class_hits);
+	var previous = state.hitSample;
+	state.hitSample = !state.paused && sqmActive(data) && hits.total !== null ? { stamp: stamp, values: hits.values } : null;
+	state.hitRates = null;
+	if (!previous || !state.hitSample || stamp <= previous.stamp) return;
+	var deltas = hits.values.map(function (current, index) { return (current - previous.values[index]) >>> 0; });
+	if (deltas.some(function (delta) { return delta > 0x80000000; })) return;
+	state.hitRates = deltas.map(function (delta) { return delta * 1000 / (stamp - previous.stamp); });
+}
+
+function buildLanePlot(canvas) {
+	var ctx = canvas.getContext('2d');
+	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+	var media = [reduce, window.matchMedia('(prefers-color-scheme: dark)')];
+	var lanes = QUEUES.map(function () { return { share: null, particles: [], credit: 0 }; });
+	var width = 0, height = 0, trackColor, muted, frame = null, lastFrame = null, suspended = false, disposed = false;
+	function stop() {
+		if (frame !== null) window.cancelAnimationFrame(frame);
+		frame = lastFrame = null;
+		lanes.forEach(function (lane) { lane.particles.length = 0; lane.credit = 0; });
+	}
+	function canMove() {
+		return !disposed && !suspended && ctx && width && height && canvas.isConnected &&
+			document.visibilityState === 'visible' && !state.paused && !reduce.matches &&
+			state.hitRates && state.hitRates.some(function (rate) { return rate > 0; });
+	}
+	function bar(top, length, color, alpha) {
+		if (!(length > 0)) return;
+		ctx.fillStyle = color;
+		ctx.globalAlpha = alpha;
+		ctx.beginPath();
+		if (ctx.roundRect) ctx.roundRect(0, top, length, 14, 7);
+		else ctx.rect(0, top, length, 14);
+		ctx.fill();
+		ctx.globalAlpha = 1;
+	}
+	function paint(seconds) {
+		if (!ctx || !width || !height || !canvas.isConnected) return;
+		ctx.clearRect(0, 0, width, height);
+		var total = lanes.reduce(function (sum, lane) { return sum + lane.particles.length; }, 0);
+		lanes.forEach(function (lane, index) {
+			var center = (index + 0.5) * height / lanes.length;
+			bar(center - 7, width, trackColor, 1);
+			bar(center - 7, width * lane.share, lane.color, 0.28);
+			if (lane.share === null) {
+				ctx.fillStyle = muted;
+				ctx.textAlign = 'center';
+				ctx.textBaseline = 'middle';
+				ctx.fillText('—', width / 2, center);
+			}
+			var rate = state.hitRates && state.hitRates[QUEUES[index].idx];
+			var dots = lane.particles;
+			if (!(rate > 0)) {
+				total -= dots.length;
+				dots.length = 0;
+				lane.credit = 0;
+				return;
+			}
+			for (var pos = dots.length - 1; pos >= 0; pos--) {
+				dots[pos] += seconds * 0.5;
+				if (dots[pos] >= 1) { dots.splice(pos, 1); total--; }
+			}
+			lane.credit += seconds * Math.min(28, 3.5 * Math.log1p(rate));
+			var count = Math.min(Math.floor(lane.credit), 45 - dots.length, 300 - total);
+			lane.credit %= 1;
+			total += count;
+			while (count-- > 0) dots.push(0);
+			ctx.fillStyle = lane.color;
+			dots.forEach(function (progress) {
+				ctx.beginPath();
+				ctx.arc(3 + progress * Math.max(0, width - 6), center, 2.5, 0, 2 * Math.PI);
+				ctx.fill();
+			});
+		});
+	}
+	function animate(now) {
+		frame = null;
+		if (!canMove()) { stop(); paint(0); return; }
+		paint(lastFrame === null ? 0 : Math.min(0.1, (now - lastFrame) / 1000));
+		lastFrame = now;
+		frame = window.requestAnimationFrame(animate);
+	}
+	function sync() {
+		if (disposed) return;
+		if (!canMove()) { stop(); paint(0); }
+		else if (frame === null) frame = window.requestAnimationFrame(animate);
+	}
+	function resize() {
+		if (disposed || !ctx || !canvas.isConnected) { stop(); return; }
+		var bounds = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+		width = bounds.width;
+		height = bounds.height;
+		if (canvas.width !== Math.round(width * dpr)) canvas.width = Math.round(width * dpr);
+		if (canvas.height !== Math.round(height * dpr)) canvas.height = Math.round(height * dpr);
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		var style = window.getComputedStyle(canvas);
+		trackColor = style.getPropertyValue('--ns-track').trim();
+		muted = style.getPropertyValue('--ns-muted').trim();
+		lanes.forEach(function (lane, index) { lane.color = style.getPropertyValue(QUEUES[index].color).trim(); });
+		sync();
+	}
+	var observer = window.ResizeObserver ? new ResizeObserver(resize) : null;
+	if (observer) observer.observe(canvas);
+	else window.addEventListener('resize', resize);
+	document.addEventListener('visibilitychange', sync);
+	media.forEach(function (query) {
+		if (query.addEventListener) query.addEventListener('change', resize);
+		else query.addListener(resize);
+	});
+	return {
+		update: function (flows) {
+			lanes.forEach(function (lane, index) {
+				lane.share = flows.total === null ? null : flows.total ? flows.values[QUEUES[index].idx] / flows.total : 0;
+			});
+			resize();
+		},
+		resize: resize,
+		suspend: function (value) { suspended = value; sync(); },
+		dispose: function () {
+			disposed = true;
+			stop();
+			if (observer) observer.disconnect();
+			else window.removeEventListener('resize', resize);
+			document.removeEventListener('visibilitychange', sync);
+			media.forEach(function (query) {
+				if (query.removeEventListener) query.removeEventListener('change', resize);
+				else query.removeListener(resize);
+			});
+		},
+	};
+}
+
+function buildQueueCard() {
+	var canvas = el('canvas', { role: 'img', 'aria-label': _('Current entries') });
+	var plot = buildLanePlot(canvas);
+	var lanes = el('div', { class: 'ns-lanes' }, el('div', { class: 'ns-lane-stage' }, canvas));
+	var wred = el('span', { class: 'ns-chip' }, _('WRED'));
+	var note = el('div', { class: 'ns-group' }, [
+		el('span', { class: 'ns-muted' }, _('SP/WRR scheduling · particles = classification hits · bar = share of current entries')), wred,
+	]);
+	function qname(queue) {
+		return el('span', { class: 'ns-qname' }, [
+			el('i', { class: 'ns-qdot', style: 'background:var(' + queue.color + ')' }), queue.tag,
+		]);
+	}
+	var body = el('tbody');
+	var rows = QUEUES.map(function (queue, index) {
+		var mode = el('small'), entries = el('b'), rate = el('small'), total = el('b');
+		var style = 'grid-row:' + (index + 1);
+		lanes.appendChild(el('div', { class: 'ns-lane-name', style: style }, [qname(queue), mode]));
+		lanes.appendChild(el('div', { class: 'ns-lane-stat ns-mono', style: style }, [entries, rate]));
+		lanes.appendChild(el('div', { class: 'ns-lane-total ns-mono', style: style }, [total, el('small', {}, _('Cumulative hits'))]));
+		return function (data, flows, hits) {
+			var sqm = data.sqm || {};
+			var sched = sqm.sched_mode != null ? sqm.sched_mode : (data.config || {}).sched_mode;
+			var hybrid = sched === 2 || sched === 'sp2wrr6';
+			mode.textContent = hybrid ? (queue.idx >= 6 ? _('SP') : _('WRR')) : sched == null ? '—' : schedLabel(sched);
+			if (queue.idx <= 1) mode.textContent += ' · ' + _('Limit %s').format(mbps(sqmActive(data)
+				? sqm[queue.idx === 1 ? 'bulk_rate_dl_kbps' : 'bt_rate_dl_kbps'] : null));
+			entries.textContent = _('%s entries').format(reading(flows.values[queue.idx]));
+			var perSecond = state.hitRates && state.hitRates[queue.idx];
+			rate.textContent = _('Hits: %s/s').format(perSecond == null ? '—' :
+				perSecond > 0 && perSecond < 0.01 ? '<0.01' : Number(perSecond.toFixed(2)));
+			total.textContent = reading(hits.values[queue.idx]);
+		};
+	});
+	var details = el('details', { class: 'ns-details' }, [
+		el('summary', {}, _('Table view')),
+		el('table', { class: 'ns-queues', 'aria-label': _('8-Queue Hardware Distribution') }, [
+			el('thead', {}, el('tr', {}, [_('Queue'), _('Current entries'), _('Cumulative hits')].map(function (label) {
+				return el('th', { scope: 'col' }, label);
+			}))), body,
+		]),
+		el('div', { class: 'ns-muted' }, _('Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column.')),
+	]);
+	return { node: el('div', { class: 'ns-card' }, [cardHead(_('Live 8-queue scheduling'), note, 9), lanes, details]), plot: plot,
+		update: function (data, flows) {
+			var sqm = data.sqm || {}, hits = queueCounters(sqm.class_hits);
+			wred.hidden = !sqm.wred_en;
+			rows.forEach(function (row) { row(data, flows, hits); });
+			canvas.setAttribute('aria-label', _('Current entries') + ': ' + QUEUES.map(function (queue) {
+				return queue.tag + ': ' + reading(flows.values[queue.idx]);
+			}).join(', '));
+			dom.content(body, QUEUES.map(function (queue) {
+				return el('tr', {}, [el('th', { scope: 'row' }, qname(queue)), queueCell(flows, queue), queueCell(hits, queue)]);
+			}));
+			plot.update(flows);
+		} };
 }
 
 function writeConfig(cfg, switchKey, submitted) {
@@ -826,7 +1299,7 @@ function render() {
 		}
 	}
 
-	var nodes = [];
+	state.root.classList.toggle('ns-paused', state.paused);
 
 	// Header
 	dom.content(state.header, [
@@ -851,6 +1324,8 @@ function render() {
 				click: function () {
 					state.paused = !state.paused;
 					state.sampleGap = true;
+					state.hitSample = state.hitRates = state.lastAdjustment = null;
+					state.refreshId++;
 					render();
 					if (!state.paused) refresh(true);
 				},
@@ -864,111 +1339,21 @@ function render() {
 	]);
 	renderSettings();
 
-	if (!available) {
-		nodes.push(el('div', { class: 'ns-notice' },
-			(d.issue ? document.createTextNode(diagnostics.describe({ error: d.issue, detail: d.detail })) : _('ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running.'))));
-		dom.content(state.panels, nodes);
-		state.grid.style.display = state.history.length >= 2 ? '' : 'none';
-		state.queueCard.style.display = 'none';
-		state.regs.style.display = 'none';
-		return;
-	}
-
-	if (!running) {
-		nodes.push(el('div', { class: 'ns-notice' },
-			_('The NPU Audit engine is stopped. Enabling SQM starts NPU Cores 4/5/6 automatically.')));
-	}
-
-	var f = state.form || {};
-
-	// 4 KPI Cards
-	var stateSummary = !active ? _('Bypassed') : (sqm.game_active ? _('Game Priority') : (sqm.congested ? _('Shaping Active') : _('Idle Full Speed')));
-	var stateSub = active
-		? (schedLabel(sqm.sched_mode) + ' · WRED ' + (sqm.wred_en ? _('Enabled') : _('Disabled')) + ' · ' + _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%')
-		: _('Enable SQM to activate QDMA hardware shaping and 8-queue QoS.');
-
-	nodes.push(el('div', { class: 'ns-strip' }, [
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:' + (sqm.game_active ? '#7c3aed' : (active ? '#16a34a' : '#64748b')) }, [
-			el('h3', {}, _('Engine State')),
-			el('strong', {}, stateSummary),
-			el('small', {}, stateSub),
-		]),
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#d97706' }, [
-			el('h3', {}, _('Dynamic Bulk / BT Meters')),
-			el('strong', { class: 'ns-mono' }, active ? (fmtMbps(sqm.bulk_rate_ul_kbps) + ' / ' + fmtMbps(sqm.bulk_rate_dl_kbps)) : '—'),
-			el('small', { class: 'ns-mono' }, _('BT') + ': ' + (active ? (fmtMbps(sqm.bt_rate_ul_kbps) + ' / ' + fmtMbps(sqm.bt_rate_dl_kbps)) : '—') +
-				' · ' + _('Writes') + ': ' + (sqm.meter_writes_ok || 0)),
-		]),
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#2563eb' }, [
-			el('h3', {}, _('Hardware FOE Rewrites')),
-			el('strong', { class: 'ns-mono' }, String(sqm.foe_rewrites_ok || 0)),
-			el('small', { class: 'ns-mono' }, _('Rev-Sync') + ': ' + (sqm.foe_rev_synced || 0) +
-				' · ' + _('Auto-Demote') + ': ' + (sqm.auto_demoted_flows || 0) +
-				(d.wed_active === false ? '' : ' · ' + _('WED Safe') + ': ' + (sqm.wed_qid_skipped || 0))),
-		]),
-		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#0d9488' }, [
-			el('h3', {}, _('WAN Load & Game Flows')),
-			el('strong', { class: 'ns-mono' }, fmtMbps(sqm.wan_tx_kbps) + ' ↑ / ' + fmtMbps(sqm.wan_rx_kbps) + ' ↓'),
-			el('small', { class: 'ns-mono' }, _('Active Game Flows') + ': ' + (sqm.game_flows || 0) +
-				' · ' + _('Reason') + ': ' + reasonLabel(sqm.last_adjust_reason)),
-		]),
-	]));
+	state.notice.hidden = available && running;
+	if (!state.notice.hidden) state.notice.textContent = available
+		? _('The NPU Audit engine is stopped. Enabling SQM starts NPU Cores 4/5/6 automatically.')
+		: d.issue ? diagnostics.describe({ error: d.issue, detail: d.detail })
+		: _('ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running.');
+	state.kpis.node.hidden = state.queueCard.hidden = state.lowerGrid.hidden = state.regs.hidden = !available;
+	state.grid.hidden = !available && state.history.length < 2;
+	state.grid.classList.toggle('ns-history-only', !available);
+	if (!available) { state.queues.plot.resize(); return; }
 
 	var flows = queueCounters(sqm.class_flows);
-	var hits = queueCounters(sqm.class_hits);
-	var qRows = QUEUES.map(function (q) {
-		return el('tr', {}, [
-			el('th', { scope: 'row' }, el('span', { class: 'ns-qname' }, [
-				el('span', { class: 'ns-qdot', style: 'background:' + q.color }), q.tag,
-			])),
-			queueCell(flows, q),
-			queueCell(hits, q),
-		]);
-	});
-
-	var dlCapKbps = Math.max(1000, Number((d.config && d.config.dl_kbps) || (f.dl_mbps * 1000) || 1000000));
-	var bulkDlKbps = Number(sqm.bulk_rate_dl_kbps || 0);
-	var btDlKbps = Number(sqm.bt_rate_dl_kbps || 0);
-	var bulkPct = active ? Math.min(100, Math.round((bulkDlKbps * 100) / dlCapKbps)) : 0;
-	var btPct = active ? Math.min(100, Math.round((btDlKbps * 100) / dlCapKbps)) : 0;
-
-	dom.content(state.panels, nodes);
-	state.grid.style.display = '';
-	state.queueCard.style.display = '';
-	state.regs.style.display = '';
-	dom.content(state.queueCard, [
-		el('div', { class: 'ns-card-hdr' }, [
-			el('h3', { class: 'ns-title' }, _('8-Queue Hardware Distribution')),
-			el('span', { class: 'ns-chip ns-mono' }, (flows.total === null ? '—' : flows.total) + ' ' + _('flow entries')),
-		]),
-		el('table', { class: 'ns-queues', 'aria-label': _('8-Queue Hardware Distribution') }, [
-			el('thead', {}, el('tr', {}, [_('Queue'), _('Current entries'), _('Cumulative hits')].map(function (label) {
-				return el('th', { scope: 'col' }, label);
-			}))),
-			el('tbody', {}, qRows),
-		]),
-		el('div', { class: 'ns-muted' }, _('Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column.')),
-		el('div', { class: 'ns-meter-box' }, [
-			el('div', {}, [
-				el('div', { class: 'ns-meter-head' }, [
-					el('strong', {}, _('Bulk DL Meter (Q1)')),
-					el('span', { class: 'ns-mono', style: 'color:#d97706' }, active ? (fmtMbps(bulkDlKbps) + ' (' + bulkPct + '%)') : '—'),
-				]),
-				el('div', { class: 'ns-qtrack' }, [
-					el('div', { class: 'ns-qfill', style: 'width:' + bulkPct + '%;background:#d97706' }),
-				]),
-			]),
-			el('div', {}, [
-				el('div', { class: 'ns-meter-head' }, [
-					el('strong', {}, _('BT DL Meter (Q0)')),
-					el('span', { class: 'ns-mono', style: 'color:#dc2626' }, active ? (fmtMbps(btDlKbps) + ' (' + btPct + '%)') : '—'),
-				]),
-				el('div', { class: 'ns-qtrack' }, [
-					el('div', { class: 'ns-qfill', style: 'width:' + btPct + '%;background:#dc2626' }),
-				]),
-			]),
-		]),
-	]);
+	state.kpis.update(d, flows);
+	state.queues.update(d, flows);
+	state.buckets.update(d);
+	state.feed.update(d);
 
 	// Hardware QDMA Registers & Diagnostics Card
 	var regsText = (d.qos_regs || '').split('|').filter(Boolean).join('\n');
@@ -976,20 +1361,21 @@ function render() {
 		el('div', { class: 'ns-card-hdr' }, [
 			el('h3', { class: 'ns-title' }, _('QDMA Hardware QoS Registers')),
 			el('span', { class: 'ns-muted ns-mono' },
-				_('FOE Fail') + ': ' + (sqm.foe_rewrites_fail || 0) +
-				' · ' + _('FOE Restored') + ': ' + (sqm.foe_restored || 0) +
-				' · ' + _('Meter Fail') + ': ' + (sqm.meter_writes_fail || 0)),
+				_('FOE Fail') + ': ' + reading(sqm.foe_rewrites_fail) +
+				' · ' + _('FOE Restored') + ': ' + reading(sqm.foe_restored) +
+				' · ' + _('Writes') + ': ' + reading(sqm.meter_writes_ok) +
+				' · ' + _('Meter Fail') + ': ' + reading(sqm.meter_writes_fail)),
 		]),
 		el('div', { class: 'ns-regs' }, regsText || _('(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)')),
 	]);
 }
 
-function updateTrend(data) {
-	pushHistory(data);
-	state.chart.update();
-	var sqm = data.sqm;
-	state.trendBadge.textContent = _('Suppress') + ': ' +
-		(sqmActive(data) && Number.isFinite(sqm.suppress_level) ? sqm.suppress_level + '%' : '—');
+function sampleTelemetry(data) {
+	state.sampleTime = trendTime();
+	pushHistory(data, state.sampleTime);
+	recordQueueHits(data, state.sampleTime);
+	recordAdjustment(data, state.sampleTime);
+	state.chart.update(data);
 }
 
 function refresh(force) {
@@ -1000,11 +1386,12 @@ function refresh(force) {
 		state.connectionNotice.hidden = true;
 		state.data = res || {};
 		syncFormFromConfig(state.data.config, state.savedForm);
-		updateTrend(state.data);
+		sampleTelemetry(state.data);
 		render();
 	}).catch(function (err) {
 		if (id !== state.refreshId || (state.paused && !force)) return;
-		updateTrend({});
+		sampleTelemetry({});
+		render();
 		state.connectionNotice.textContent = diagnostics.describe({ error: 'transport', detail: err && err.message });
 		state.connectionNotice.hidden = false;
 	});
@@ -1022,49 +1409,93 @@ function setPollRate(rate) {
 	refresh(true);
 }
 
+function watchView(root, plot) {
+	var mounted = false;
+	var observer = new MutationObserver(check);
+	function check(changes) {
+		if (!root.isConnected) {
+			if (mounted) dispose();
+			return;
+		}
+		if (!mounted || changes.some(function (change) { return change.type === 'childList'; })) {
+			observer.disconnect();
+			for (var parent = root.parentElement; parent; parent = parent.parentElement)
+				observer.observe(parent, { childList: true, attributes: true, attributeFilter: ['class', 'style', 'data-darkmode', 'data-argon-mode'] });
+		}
+		if (!mounted) {
+			mounted = true;
+			poll.add(pollRefresh, state.pollRate);
+		}
+		plot.resize();
+	}
+	function hide(ev) {
+		if (!ev.persisted) { dispose(); return; }
+		storeSeries(trendKey, state.history);
+		state.refreshId++;
+		state.sampleGap = true;
+		state.hitSample = state.hitRates = state.lastAdjustment = null;
+		plot.suspend(true);
+	}
+	function show() { plot.suspend(false); plot.resize(); }
+	function dispose() {
+		storeSeries(trendKey, state.history);
+		observer.disconnect();
+		plot.dispose();
+		poll.remove(pollRefresh);
+		state.refreshId++;
+		window.removeEventListener('pagehide', hide);
+		window.removeEventListener('pageshow', show);
+		state.dispose = null;
+	}
+	window.addEventListener('pagehide', hide);
+	window.addEventListener('pageshow', show);
+	observer.observe(document.documentElement, { childList: true, subtree: true });
+	check([]);
+	return dispose;
+}
+
 return view.extend({
 	load: function () {
 		return callSqmStatus().catch(function (err) { return { issue: 'transport', detail: err && err.message }; });
 	},
 	render: function (initial) {
+		if (state.dispose) state.dispose();
 		state.data = initial || {};
 		state.dirty = false;
 		state.drawer = null;
 		state.form = null;
 		state.savedForm = null;
 		restoreHistory();
+		restoreEvents();
+		state.hitSample = state.hitRates = state.lastAdjustment = null;
 		state.sampleGap = state.history.length > 0;
 		state.refreshId++;
 		syncFormFromConfig(state.data.config);
 		var style = E('style', {}, CSS);
-		state.connectionNotice = E('p', { class: 'ns-notice', hidden: '' });
+		state.connectionNotice = el('div', { class: 'ns-notice', hidden: '' });
+		state.notice = el('div', { class: 'ns-notice' });
 		state.chart = buildTrendChart();
-		state.trendBadge = el('span', { class: 'ns-chip ns-mono' });
 		var trendCard = el('div', { class: 'ns-card' }, [
-			el('div', { class: 'ns-card-hdr' }, [
-				el('h3', { class: 'ns-title' }, _('Live Throughput & Suppression Trend (60s)')),
-				state.trendBadge,
-			]),
+			cardHead(_('Throughput, rate buckets and suppression (60s)'), state.chart.note, 10),
 			state.chart.node,
-			el('div', { class: 'ns-legend' }, [
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#2563eb' }), _('WAN RX (Mbps)') ]),
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#0d9488' }), _('WAN TX (Mbps)') ]),
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#d97706' }), _('Bulk DL Meter (Mbps)') ]),
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#7c3aed' }), _('Suppress Level (%)') ]),
-			]),
 		]);
 		state.header = el('div', { class: 'ns-header' });
 		state.settings = buildSettings();
-		state.panels = el('div', { class: 'ns-panels' });
-		state.queueCard = el('div', { class: 'ns-card' });
+		state.kpis = buildKpis();
+		state.queues = buildQueueCard();
+		state.queueCard = state.queues.node;
 		state.grid = el('div', { class: 'ns-grid' }, [state.queueCard, trendCard]);
+		state.buckets = buildBuckets();
+		state.feed = buildEventFeed();
+		state.lowerGrid = el('div', { class: 'ns-grid' }, [state.buckets.node, state.feed.node]);
 		state.regs = el('div', { class: 'ns-card' });
-		state.root = el('div', { class: 'ns-root cbi-map' }, [state.header, state.settings.node, state.panels, state.grid, state.regs]);
-		updateTrend(state.data);
+		state.root = el('div', { class: 'ns-root cbi-map' }, [
+			state.header, state.settings.node, state.connectionNotice, state.notice, state.kpis.node, state.grid, state.lowerGrid, state.regs,
+		]);
+		sampleTelemetry(state.data);
 		render();
-
-		poll.add(pollRefresh, state.pollRate);
-		return E('div', {}, [ style, state.connectionNotice, state.root ]);
+		state.dispose = watchView(state.root, state.queues.plot);
+		return E('div', {}, [ style, state.root ]);
 	},
 	handleSave: null,
 	handleSaveApply: null,

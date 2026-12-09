@@ -2895,3 +2895,134 @@ msgstr "告警标签"
 #, javascript-format
 msgid "Remote addresses (%s)"
 msgstr "远端地址（%s）"
+
+#, javascript-format
+msgid "%s kbps"
+msgstr "%s kbps"
+
+msgid "WAN downlink"
+msgstr "WAN 下行"
+
+msgid "WAN uplink"
+msgstr "WAN 上行"
+
+msgid "Bulk bucket"
+msgstr "Bulk 桶"
+
+msgid "BT bucket"
+msgstr "BT 桶"
+
+msgid "Suppression (right axis)"
+msgstr "压制强度（右轴）"
+
+msgid "Adaptive throughput axis"
+msgstr "吞吐纵轴自适应"
+
+#, javascript-format
+msgid "Axis fixed to download limit: %s"
+msgstr "纵轴固定为下行限速 %s"
+
+#, javascript-format
+msgid "Download limit %s · axis extended to %s"
+msgstr "下行限速 %s · 纵轴已扩展至 %s"
+
+#, javascript-format
+msgid "60s peak %s"
+msgstr "60 秒峰值 %s"
+
+#, javascript-format
+msgid "Suppress %s"
+msgstr "压制 %s"
+
+msgid "WAN uplink / game flows"
+msgstr "WAN 上行 / 游戏流"
+
+msgid "Dynamic bulk bucket"
+msgstr "大流动态限速桶"
+
+#, javascript-format
+msgid "Line utilization %s"
+msgstr "线速占用 %s"
+
+#, javascript-format
+msgid "Q7 entries: %s"
+msgstr "Q7 当前条目数：%s"
+
+#, javascript-format
+msgid "Game flows: %s"
+msgstr "游戏流 %s"
+
+#, javascript-format
+msgid "FOE rewrites: %s"
+msgstr "FOE 改写 %s"
+
+msgid "Bar = current limit · markers = idle / game caps"
+msgstr "色条 = 当前限速 · 竖线 = 空闲 / 游戏上限"
+
+msgid "No active SQM rate buckets."
+msgstr "SQM 未激活，暂无限速桶数据。"
+
+msgid "Idle cap"
+msgstr "空闲上限"
+
+msgid "Game cap"
+msgstr "游戏上限"
+
+msgid "Bulk uplink"
+msgstr "Bulk 上行"
+
+msgid "BT uplink"
+msgstr "BT 上行"
+
+msgid "Rate bucket utilization"
+msgstr "限速桶占用"
+
+#, javascript-format
+msgid "Full scale: down %s · up %s"
+msgstr "满量程：下行 %s · 上行 %s"
+
+msgid "Congestion cleared"
+msgstr "拥塞解除"
+
+msgid "Rate adjustments"
+msgstr "调速事件"
+
+msgid "Latest 20 changes"
+msgstr "最近 20 条变化"
+
+#, javascript-format
+msgid "No recent adjustments · current reason: %s"
+msgstr "近期无调速 · 当前原因：%s"
+
+msgid "WRED"
+msgstr "WRED"
+
+msgid "SP/WRR scheduling · particles = classification hits · bar = share of current entries"
+msgstr "SP/WRR 调度 · 粒子 = 分类命中 · 条长 = 当前条目占比"
+
+msgid "SP"
+msgstr "SP"
+
+msgid "WRR"
+msgstr "WRR"
+
+#, javascript-format
+msgid "Limit %s"
+msgstr "限速 %s"
+
+#, javascript-format
+msgid "%s entries"
+msgstr "%s 条"
+
+#, javascript-format
+msgid "Hits: %s/s"
+msgstr "命中 %s/s"
+
+msgid "Table view"
+msgstr "表格视图"
+
+msgid "Live 8-queue scheduling"
+msgstr "8 队列实时调度"
+
+msgid "Throughput, rate buckets and suppression (60s)"
+msgstr "吞吐、限速桶与压制强度（60 秒）"
