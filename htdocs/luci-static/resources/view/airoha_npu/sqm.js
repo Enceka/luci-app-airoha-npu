@@ -37,7 +37,7 @@ var callSqmConfig = rpc.declare({
 
 var CSS = [
 	'.ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#fff));--ns-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--ns-track:var(--surface-contrast,var(--surface-active,var(--background-color-medium,#e2e8f0)));--ns-fg:var(--text-color-highest,#172033);--ns-muted:var(--text-color-medium,#64748b);--ns-border:var(--border-color,#cbd5e1);--ns-border-low:var(--border-muted,var(--border-color-low,#e2e8f0));--ns-primary:var(--primary-color-high,#2563eb);--ns-ok:#16a34a;--ns-warn:#d97706;--ns-err:#dc2626;--ns-purple:#7c3aed;--ns-ctrl-h:34px;--ns-ctrl-h-sm:30px;display:flex;flex-direction:column;gap:12px;color:var(--ns-fg);container-type:inline-size;width:100%;max-width:100%}',
-	'.ns-root *{box-sizing:border-box}',
+	'.ns-root *{box-sizing:border-box}.ns-panels{display:contents}',
 	'.ns-card{background:var(--ns-bg);border:1px solid var(--ns-border);border-radius:10px;padding:14px 16px;min-width:0;box-shadow:0 4px 16px rgba(15,23,42,.04);display:flex;flex-direction:column;gap:10px}',
 	'.ns-header,.ns-toolbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}',
 	'.ns-card-hdr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding-bottom:9px;border-bottom:1px solid var(--ns-border-low)}',
@@ -129,6 +129,8 @@ var state = {
 	paused: false,
 	pollRate: 2,
 	history: [],
+	sampleGap: false,
+	refreshId: 0,
 	form: null,
 	advOpen: false,
 };
@@ -193,44 +195,67 @@ function sqmActive(data) {
 	return !!(data.running && sqm && sqm.available && sqm.active && sqm.enabled);
 }
 
+// Use the same clock across page loads without letting wall-clock corrections
+// evict the current window while the view is open.
+function trendTime() {
+	return performance.timeOrigin + performance.now();
+}
+
+var trendKey = 'airoha-npu.sqm-trend:' + location.pathname;
+window.addEventListener('pagehide', function () {
+	try {
+		sessionStorage.setItem(trendKey, JSON.stringify(state.history));
+	} catch (e) { /* The live chart also works with browser storage disabled. */ }
+});
+
+function restoreHistory() {
+	if (state.history.length) return;
+	try {
+		var samples = JSON.parse(sessionStorage.getItem(trendKey));
+		var now = trendTime();
+		if (Array.isArray(samples)) {
+			state.history = samples.filter(function (pt) {
+				return pt && Number.isFinite(pt.stamp) && pt.stamp <= now && now - pt.stamp <= 60000 &&
+					/^\d{2}:\d{2}:\d{2}$/.test(pt.ts) && [pt.rx, pt.tx, pt.bulkDl, pt.suppress].every(Number.isFinite);
+			});
+		}
+	} catch (e) { /* No usable history for this tab. */ }
+}
+
 function pushHistory(data) {
-	if (!sqmActive(data)) {
-		state.history = [];
+	var sqm = data.sqm;
+	var stamp = trendTime();
+	while (state.history.length && stamp - state.history[0].stamp > 60000)
+		state.history.shift();
+
+	if (!sqmActive(data) || ![sqm.wan_tx_kbps, sqm.wan_rx_kbps, sqm.bulk_rate_dl_kbps,
+		sqm.suppress_level].every(Number.isFinite)) {
+		if (data.available && data.config && Number(data.config.enabled) === 0 &&
+		    sqm && sqm.enabled === false)
+			state.history.length = 0;
+		state.sampleGap = true;
 		return;
 	}
-	var sqm = data.sqm;
 	var now = new Date();
 	var ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
 		.map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':');
-	var stamp = Date.now();
-	while (state.history.length && stamp - state.history[0].stamp > 60000)
-		state.history.shift();
 	state.history.push({
+		gap: state.sampleGap,
 		stamp: stamp,
 		ts: ts,
-		tx: Number(sqm.wan_tx_kbps || 0) / 1000,
-		rx: Number(sqm.wan_rx_kbps || 0) / 1000,
-		bulkUl: Number(sqm.bulk_rate_ul_kbps || 0) / 1000,
-		bulkDl: Number(sqm.bulk_rate_dl_kbps || 0) / 1000,
-		suppress: Number(sqm.suppress_level || 0),
+		tx: sqm.wan_tx_kbps / 1000,
+		rx: sqm.wan_rx_kbps / 1000,
+		bulkDl: sqm.bulk_rate_dl_kbps / 1000,
+		suppress: sqm.suppress_level,
 		game: !!sqm.game_active,
-		rtt: Number(sqm.rtt_ms || 0),
 	});
+	state.sampleGap = false;
 }
 
 function buildTrendChart() {
-	var hist = state.history.slice();
-	if (hist.length < 2) {
-		return el('div', { class: 'ns-chart-wrap ns-chart-empty' },
-			sqmActive(state.data) ? _('Collecting NPU telemetry...') : _('Enable SQM to see live traffic.'));
-	}
-	// Only the plot uses normalized coordinates. Labels stay in the CSS grid.
 	var W = 1000, H = 100;
-	var maxMbps = 10;
-	hist.forEach(function (pt) {
-		maxMbps = Math.max(maxMbps, pt.tx, pt.rx, pt.bulkUl, pt.bulkDl);
-	});
-	maxMbps = Math.ceil(maxMbps / 10) * 10;
+	var hist = state.history;
+	var endTime, pointerX;
 
 	var ns = 'http://www.w3.org/2000/svg';
 	var svg = document.createElementNS(ns, 'svg');
@@ -248,7 +273,7 @@ function buildTrendChart() {
 	for (var g = 0; g <= 4; g++) {
 		var y = 25 * g;
 		svg.appendChild(svgEl('line', { x1: 0, y1: y, x2: W, y2: y, class: 'ns-chart-grid' }));
-		rates.push(el('span', {}, Math.round(maxMbps * (4 - g) / 4) + 'M'));
+		rates.push(el('span'));
 		percentages.push(el('span', {}, (100 - y) + '%'));
 	}
 
@@ -261,42 +286,70 @@ function buildTrendChart() {
 		tip,
 	]);
 
-	var endTime = hist[hist.length - 1].stamp;
+	var empty = el('div', { class: 'ns-chart-wrap ns-chart-empty' });
+	var node = el('div', {}, [empty, wrap]);
 	function sampleX(i) {
 		return W * (1 - (endTime - hist[i].stamp) / 60000);
 	}
 
-	hist.forEach(function (pt, i) {
-		if (pt.game) {
-			var center = sampleX(i);
-			var bx = i > 0 ? (sampleX(i - 1) + center) / 2 : center;
-			var right = i + 1 < hist.length ? (center + sampleX(i + 1)) / 2 : center;
-			svg.appendChild(svgEl('rect', {
-				x: bx, y: 0,
-				width: Math.max(1, right - bx), height: H,
-				fill: 'rgba(124,58,237,0.14)',
-			}));
-		}
-	});
+	function addPath(attrs) {
+		var path = svgEl('path', attrs);
+		svg.appendChild(path);
+		return path;
+	}
+	var game = addPath({ fill: 'rgba(124,58,237,0.14)' });
+	var area = addPath({ fill: 'rgba(37,99,235,0.10)' });
+	var rx = addPath({ fill: 'none', stroke: '#2563eb', 'stroke-width': 2 });
+	var tx = addPath({ fill: 'none', stroke: '#0d9488', 'stroke-width': 1.8 });
+	var bulk = addPath({ fill: 'none', stroke: '#d97706', 'stroke-width': 1.6, 'stroke-dasharray': '4 3' });
+	var suppress = addPath({ fill: 'none', stroke: '#7c3aed', 'stroke-width': 1.8 });
 
-	function pathFor(getter, maxVal) {
-		return hist.map(function (pt, i) {
+	function pathFor(key, max, fill) {
+		var path = '', start;
+		hist.forEach(function (pt, i) {
 			var x = sampleX(i).toFixed(1);
-			var y = (H * (1 - Math.min(getter(pt), maxVal) / maxVal)).toFixed(1);
-			return (i === 0 ? 'M' : 'L') + x + ',' + y;
-		}).join(' ');
+			var y = (H * (1 - Math.min(pt[key], max) / max)).toFixed(1);
+			var first = i === 0 || pt.gap;
+			if (first) start = x;
+			path += (first ? 'M' : 'L') + x + ',' + y;
+			if (fill && (i + 1 === hist.length || hist[i + 1].gap))
+				path += 'V' + H + 'H' + start + 'Z';
+		});
+		return path;
 	}
 
-	var rxPath = pathFor(function (p) { return p.rx; }, maxMbps);
-	var lastX = sampleX(hist.length - 1).toFixed(1);
-	svg.appendChild(svgEl('path', {
-		d: rxPath + ' L' + lastX + ',' + H + ' L' + sampleX(0).toFixed(1) + ',' + H + ' Z',
-		fill: 'rgba(37,99,235,0.10)',
-	}));
-	svg.appendChild(svgEl('path', { d: rxPath, fill: 'none', stroke: '#2563eb', 'stroke-width': '2' }));
-	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.tx; }, maxMbps), fill: 'none', stroke: '#0d9488', 'stroke-width': '1.8' }));
-	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.bulkDl; }, maxMbps), fill: 'none', stroke: '#d97706', 'stroke-width': '1.6', 'stroke-dasharray': '4 3' }));
-	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.suppress; }, 100), fill: 'none', stroke: '#7c3aed', 'stroke-width': '1.8' }));
+	function update() {
+		// Both the SVG and its paths stay mounted while the window scrolls.
+		wrap.style.display = hist.length < 2 ? 'none' : '';
+		empty.style.display = hist.length < 2 ? '' : 'none';
+		if (hist.length < 2) {
+			empty.textContent = state.data.config && Number(state.data.config.enabled) === 0 && !sqmActive(state.data)
+				? _('Enable SQM to see live traffic.') : _('Collecting NPU telemetry...');
+			onLeave();
+			return;
+		}
+		endTime = trendTime();
+		var max = 10;
+		var bands = '';
+		hist.forEach(function (pt, i) {
+			max = Math.max(max, pt.rx, pt.tx, pt.bulkDl);
+			if (pt.game) {
+				var x = sampleX(i);
+				var left = i && !pt.gap ? (x + sampleX(i - 1)) / 2 : x;
+				var right = i + 1 < hist.length && !hist[i + 1].gap ? (x + sampleX(i + 1)) / 2 : x;
+				bands += 'M' + left.toFixed(1) + ',0H' + right.toFixed(1) + 'V' + H + 'H' + left.toFixed(1) + 'Z';
+			}
+		});
+		max = Math.ceil(max / 10) * 10;
+		rates.forEach(function (rate, i) { rate.textContent = Math.round(max * (4 - i) / 4) + 'M'; });
+		game.setAttribute('d', bands);
+		area.setAttribute('d', pathFor('rx', max, true));
+		rx.setAttribute('d', pathFor('rx', max));
+		tx.setAttribute('d', pathFor('tx', max));
+		bulk.setAttribute('d', pathFor('bulkDl', max));
+		suppress.setAttribute('d', pathFor('suppress', 100));
+		if (pointerX != null) showTip(pointerX);
+	}
 
 	var crosshair = svgEl('line', {
 		x1: 0, y1: 0, x2: 0, y2: H,
@@ -305,8 +358,11 @@ function buildTrendChart() {
 	svg.appendChild(crosshair);
 
 	function onPointer(ev) {
+		pointerX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+		showTip(pointerX);
+	}
+	function showTip(cx) {
 		var r = wrap.getBoundingClientRect();
-		var cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
 		var plot = svg.getBoundingClientRect();
 		var relX = ((cx - plot.left) / Math.max(1, plot.width)) * W;
 		var idx = 0;
@@ -328,6 +384,7 @@ function buildTrendChart() {
 		tip.style.top = '10px';
 	}
 	function onLeave() {
+		pointerX = null;
 		crosshair.setAttribute('visibility', 'hidden');
 		tip.style.display = 'none';
 	}
@@ -338,7 +395,7 @@ function buildTrendChart() {
 	wrap.addEventListener('touchcancel', onLeave);
 	wrap.addEventListener('mouseleave', onLeave);
 
-	return wrap;
+	return { node: node, update: update };
 }
 
 function applyConfig() {
@@ -518,7 +575,12 @@ function render() {
 			el('button', {
 				class: 'ns-btn',
 				type: 'button',
-				click: function () { state.paused = !state.paused; render(); },
+				click: function () {
+					state.paused = !state.paused;
+					state.sampleGap = true;
+					render();
+					if (!state.paused) refresh(true);
+				},
 			}, state.paused ? _('Resume') : _('Pause')),
 			el('button', {
 				class: 'ns-btn',
@@ -531,7 +593,10 @@ function render() {
 	if (!available) {
 		nodes.push(el('div', { class: 'ns-notice' },
 			(d.issue ? document.createTextNode(diagnostics.describe({ error: d.issue, detail: d.detail })) : _('ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running.'))));
-		dom.content(state.root, nodes);
+		dom.content(state.panels, nodes);
+		state.grid.style.display = state.history.length >= 2 ? '' : 'none';
+		state.queueCard.style.display = 'none';
+		state.regs.style.display = 'none';
 		return;
 	}
 
@@ -678,52 +743,41 @@ function render() {
 	var bulkPct = active ? Math.min(100, Math.round((bulkDlKbps * 100) / dlCapKbps)) : 0;
 	var btPct = active ? Math.min(100, Math.round((btDlKbps * 100) / dlCapKbps)) : 0;
 
-	nodes.push(el('div', { class: 'ns-grid' }, [
-		el('div', { class: 'ns-card' }, [
-			el('div', { class: 'ns-card-hdr' }, [
-				el('h3', { class: 'ns-title' }, _('8-Queue Hardware Distribution')),
-				el('span', { class: 'ns-chip ns-mono' }, totalFlows + ' ' + _('active flows')),
-			]),
-			el('div', { class: 'ns-qlist' }, qRows),
-			el('div', { class: 'ns-meter-box' }, [
-				el('div', {}, [
-					el('div', { class: 'ns-meter-head' }, [
-						el('strong', {}, _('Bulk DL Meter (Q1)')),
-						el('span', { class: 'ns-mono', style: 'color:#d97706' }, active ? (fmtMbps(bulkDlKbps) + ' (' + bulkPct + '%)') : '—'),
-					]),
-					el('div', { class: 'ns-qtrack' }, [
-						el('div', { class: 'ns-qfill', style: 'width:' + bulkPct + '%;background:#d97706' }),
-					]),
+	dom.content(state.panels, nodes);
+	state.grid.style.display = '';
+	state.queueCard.style.display = '';
+	state.regs.style.display = '';
+	dom.content(state.queueCard, [
+		el('div', { class: 'ns-card-hdr' }, [
+			el('h3', { class: 'ns-title' }, _('8-Queue Hardware Distribution')),
+			el('span', { class: 'ns-chip ns-mono' }, totalFlows + ' ' + _('active flows')),
+		]),
+		el('div', { class: 'ns-qlist' }, qRows),
+		el('div', { class: 'ns-meter-box' }, [
+			el('div', {}, [
+				el('div', { class: 'ns-meter-head' }, [
+					el('strong', {}, _('Bulk DL Meter (Q1)')),
+					el('span', { class: 'ns-mono', style: 'color:#d97706' }, active ? (fmtMbps(bulkDlKbps) + ' (' + bulkPct + '%)') : '—'),
 				]),
-				el('div', {}, [
-					el('div', { class: 'ns-meter-head' }, [
-						el('strong', {}, _('BT DL Meter (Q0)')),
-						el('span', { class: 'ns-mono', style: 'color:#dc2626' }, active ? (fmtMbps(btDlKbps) + ' (' + btPct + '%)') : '—'),
-					]),
-					el('div', { class: 'ns-qtrack' }, [
-						el('div', { class: 'ns-qfill', style: 'width:' + btPct + '%;background:#dc2626' }),
-					]),
+				el('div', { class: 'ns-qtrack' }, [
+					el('div', { class: 'ns-qfill', style: 'width:' + bulkPct + '%;background:#d97706' }),
+				]),
+			]),
+			el('div', {}, [
+				el('div', { class: 'ns-meter-head' }, [
+					el('strong', {}, _('BT DL Meter (Q0)')),
+					el('span', { class: 'ns-mono', style: 'color:#dc2626' }, active ? (fmtMbps(btDlKbps) + ' (' + btPct + '%)') : '—'),
+				]),
+				el('div', { class: 'ns-qtrack' }, [
+					el('div', { class: 'ns-qfill', style: 'width:' + btPct + '%;background:#dc2626' }),
 				]),
 			]),
 		]),
-		el('div', { class: 'ns-card' }, [
-			el('div', { class: 'ns-card-hdr' }, [
-				el('h3', { class: 'ns-title' }, _('Live Throughput & Suppression Trend (60s)')),
-				el('span', { class: 'ns-chip ns-mono' }, _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%'),
-			]),
-			buildTrendChart(),
-			el('div', { class: 'ns-legend' }, [
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#2563eb' }), _('WAN RX (Mbps)') ]),
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#0d9488' }), _('WAN TX (Mbps)') ]),
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#d97706' }), _('Bulk DL Meter (Mbps)') ]),
-				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#7c3aed' }), _('Suppress Level (%)') ]),
-			]),
-		]),
-	]));
+	]);
 
 	// Hardware QDMA Registers & Diagnostics Card
 	var regsText = (d.qos_regs || '').split('|').filter(Boolean).join('\n');
-	nodes.push(el('div', { class: 'ns-card' }, [
+	dom.content(state.regs, [
 		el('div', { class: 'ns-card-hdr' }, [
 			el('h3', { class: 'ns-title' }, _('QDMA Hardware QoS Registers')),
 			el('span', { class: 'ns-muted ns-mono' },
@@ -732,25 +786,35 @@ function render() {
 				' · ' + _('Meter Fail') + ': ' + (sqm.meter_writes_fail || 0)),
 		]),
 		el('div', { class: 'ns-regs' }, regsText || _('(debugfs /sys/kernel/debug/ppe/npu_sqm_qos unavailable)')),
-	]));
+	]);
+}
 
-	dom.content(state.root, nodes);
+function updateTrend(data) {
+	pushHistory(data);
+	state.chart.update();
+	var sqm = data.sqm;
+	state.trendBadge.textContent = _('Suppress') + ': ' +
+		(sqmActive(data) && Number.isFinite(sqm.suppress_level) ? sqm.suppress_level + '%' : '—');
 }
 
 function refresh(force) {
 	if (state.paused && !force) return Promise.resolve();
+	var id = ++state.refreshId;
 	return callSqmStatus().then(function (res) {
+		if (id !== state.refreshId || (state.paused && !force)) return;
 		state.connectionNotice.hidden = true;
 		state.data = res || {};
 		if (!state.dirty || !state.form)
 			syncFormFromConfig(state.data.config);
-		pushHistory(state.data);
+		updateTrend(state.data);
 		// Avoid stealing focus while user is typing in an input
 		var ae = document.activeElement;
 		if (state.root && ae && state.root.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && !force)
 			return;
 		render();
 	}).catch(function (err) {
+		if (id !== state.refreshId || (state.paused && !force)) return;
+		updateTrend({});
 		state.connectionNotice.textContent = diagnostics.describe({ error: 'transport', detail: err && err.message });
 		state.connectionNotice.hidden = false;
 	});
@@ -775,13 +839,33 @@ return view.extend({
 	render: function (initial) {
 		state.data = initial || {};
 		state.dirty = false;
-		state.history = [];
+		restoreHistory();
+		state.sampleGap = state.history.length > 0;
+		state.refreshId++;
 		syncFormFromConfig(state.data.config);
-		pushHistory(state.data);
-
 		var style = E('style', {}, CSS);
 		state.connectionNotice = E('p', { class: 'ns-notice', role: 'status', hidden: '' });
-		state.root = E('div', { class: 'ns-root cbi-map' });
+		state.chart = buildTrendChart();
+		state.trendBadge = el('span', { class: 'ns-chip ns-mono' });
+		var trendCard = el('div', { class: 'ns-card' }, [
+			el('div', { class: 'ns-card-hdr' }, [
+				el('h3', { class: 'ns-title' }, _('Live Throughput & Suppression Trend (60s)')),
+				state.trendBadge,
+			]),
+			state.chart.node,
+			el('div', { class: 'ns-legend' }, [
+				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#2563eb' }), _('WAN RX (Mbps)') ]),
+				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#0d9488' }), _('WAN TX (Mbps)') ]),
+				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#d97706' }), _('Bulk DL Meter (Mbps)') ]),
+				el('span', {}, [ el('i', { class: 'ns-swatch', style: 'background:#7c3aed' }), _('Suppress Level (%)') ]),
+			]),
+		]);
+		state.panels = el('div', { class: 'ns-panels' });
+		state.queueCard = el('div', { class: 'ns-card' });
+		state.grid = el('div', { class: 'ns-grid' }, [state.queueCard, trendCard]);
+		state.regs = el('div', { class: 'ns-card' });
+		state.root = el('div', { class: 'ns-root cbi-map' }, [state.panels, state.grid, state.regs]);
+		updateTrend(state.data);
 		render();
 
 		poll.add(pollRefresh, state.pollRate);
