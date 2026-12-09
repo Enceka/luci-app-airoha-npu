@@ -1259,7 +1259,7 @@ msgstr "暂无终端行为流向"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js
 msgid "Client to application Sankey"
-msgstr "终端 ↔ 应用/分类 行为流向桑基图"
+msgstr "终端 → 应用流向图"
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js
 msgid "LAN client"
@@ -2865,3 +2865,33 @@ msgstr "每秒事件数"
 #, javascript-format
 msgid "%s · %s · %s events"
 msgstr "%s · %s · %s 条"
+
+msgid "Real-time event stream"
+msgstr "实时事件流"
+
+#, javascript-format
+msgid "%s new events"
+msgstr "新增 %s 条事件"
+
+msgid "Other clients"
+msgstr "其他终端"
+
+msgid "Select a client to filter the preview or an app to open its logs."
+msgstr "点击终端筛选实时事件流，点击应用查看日志。"
+
+#, javascript-format
+msgid "%s → %s · %s hits"
+msgstr "%s → %s · %s 次"
+
+msgid "New events per poll (40s)"
+msgstr "每轮新增事件（40 秒）"
+
+msgid "Application mix"
+msgstr "应用构成"
+
+msgid "Alert tags"
+msgstr "告警标签"
+
+#, javascript-format
+msgid "Remote addresses (%s)"
+msgstr "远端地址（%s）"
