@@ -266,6 +266,7 @@ function applyConfig() {
 		invalid.reportValidity();
 		return;
 	}
+	var submitted = Object.assign({}, f);
 	state.saving = true;
 	render();
 	callSqmConfig(
@@ -289,7 +290,10 @@ function applyConfig() {
 	).then(function (res) {
 		state.saving = false;
 		if (res && res.ok) {
-			state.dirty = false;
+			state.dirty = Object.keys(submitted).some(function (key) {
+				return state.form[key] !== submitted[key];
+			});
+			render();
 			ui.addNotification(null, E('p', {}, _('NPU Hardware SQM settings applied.')), 'info');
 			return refresh(true);
 		} else {
