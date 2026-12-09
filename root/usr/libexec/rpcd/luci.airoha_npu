@@ -2571,10 +2571,16 @@ set_sqm_config() {
 	if [ "$enabled" = 1 ]; then
 		issue=$(sqm_prerequisite)
 		[ -z "$issue" ] || { oaf_error "$issue"; return; }
+		running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
+		case "$running" in true|false) ;; *) oaf_error audit_state_mismatch; return ;; esac
 	else
 		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
 	fi
 	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
+	if [ "$enabled" = 1 ]; then
+		{ uci -q get airoha_npu_audit.global >/dev/null || uci -q set airoha_npu_audit.global=audit; } &&
+			uci -q set airoha_npu_audit.global.enabled=1 || { oaf_error "config write failed"; return; }
+	fi
 	uci -q get airoha_npu_audit.sqm >/dev/null 2>&1 || uci -q set airoha_npu_audit.sqm=sqm
 	if ! { uci -q set airoha_npu_audit.sqm.enabled="$enabled" &&
 		uci -q set airoha_npu_audit.sqm.ul_kbps="$ul" &&
@@ -2597,17 +2603,12 @@ set_sqm_config() {
 		echo '{"ok":false,"error":"config write failed"}'; return
 	fi
 	if [ "$enabled" = 1 ]; then
-		running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
-		case "$running" in true|false) ;; *) oaf_error audit_state_mismatch; return ;; esac
 		if [ "$running" = false ]; then
-			uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
-			uci -q set airoha_npu_audit.global.enabled=1 && uci -q commit airoha_npu_audit || { oaf_error "config write failed"; return; }
 			# The init script applies the saved SQM settings as part of start.
 			audit_action audit_start_failed /etc/init.d/airoha-npu-audit start || return 0
 			running=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@.running')
 			[ "$running" = true ] || { oaf_error audit_state_mismatch; return; }
 			[ "$("$OAF_CLI" sqm-status --json 2>/dev/null | jsonfilter -q -e '@.enabled')" = true ] || { oaf_error sqm_status_failed; return; }
-			audit_action "enable failed" /etc/init.d/airoha-npu-audit enable || return 0
 		else
 			audit_action "sqm-apply failed" "$OAF_CLI" sqm-apply \
 				--ul-kbps "$ul" --dl-kbps "$dl" \
@@ -2619,6 +2620,8 @@ set_sqm_config() {
 				--auto-demote "$auto_demote" --demote-age-ms "$demote_age" \
 				--rtt-base-ms "$rtt_base" --rtt-thresh-ms "$rtt_thresh" || return 0
 		fi
+		/etc/init.d/airoha-npu-audit enabled ||
+			audit_action "enable failed" /etc/init.d/airoha-npu-audit enable || return 0
 	else
 		audit_action "sqm-stop failed" "$OAF_CLI" sqm-stop || return 0
 	fi

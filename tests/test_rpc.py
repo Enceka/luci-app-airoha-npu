@@ -180,6 +180,7 @@ esac
         write("tmp/bad_sqm")
         expect("getSqmStatus", {}, available=False, issue="sqm_status_failed")
         (r / "tmp/bad_sqm").unlink()
+        saved_before = call("getSqmStatus")["config"]
         write("tmp/bad_status")
         expect(
             "getAuditSnapshot",
@@ -196,6 +197,8 @@ esac
             issue="audit_state_mismatch",
         )
         expect("setSqmConfig", {"enabled": 1}, error="audit_state_mismatch")
+        check("unreadable state preserves saved SQM settings",
+              call("getSqmStatus")["config"], saved_before)
         (r / "tmp/bad_status").unlink()
         write("tmp/fail")
         expect("setSqmConfig", {"enabled": 1}, error="ppe_not_ready", saved=True)
@@ -336,6 +339,19 @@ esac
             call("readOafFile", target="db", offset=0, length=8),
             {"exists": False},
         )
+        shell("/etc/init.d/airoha-npu-audit disable")
+        shell("uci set airoha_npu_audit.global.enabled=0 && uci commit airoha_npu_audit")
+        write("tmp/on")
+        write("tmp/calls")
+        expect("setSqmConfig", {"enabled": 1}, ok=True)
+        check("live apply preserves the running auditor",
+              "start" in (r / "tmp/calls").read_text().splitlines(), False)
+        check("enable init on live apply", cmd("/etc/init.d/airoha-npu-audit", "enabled").returncode, 0)
+        (r / "tmp/on").unlink()
+        write("tmp/calls")
+        shell("/etc/init.d/airoha-npu-audit boot")
+        check("boot restores audit and SQM", (r / "tmp/calls").read_text().splitlines(),
+              ["start", "sqm-apply"])
         # A WED debugfs directory can predate the radio, and the radio can
         # disappear after the NPU has populated its boot-time metadata cache.
         write("proc/device-tree/compatible", "airoha,an7581\0")
