@@ -2425,10 +2425,10 @@ set_audit_rules() (
 	else
 		printf "config audit 'global'\n" > "$tmp/airoha_npu_audit" || { oaf_error 'config write failed'; return; }
 	fi
-	while uci -c "$tmp" -P "$tmp/delta" -q get 'airoha_npu_audit.@rule[0]' >/dev/null; do
-		uci -c "$tmp" -P "$tmp/delta" -q delete 'airoha_npu_audit.@rule[0]' || { oaf_error 'config write failed'; return; }
+	while uci -c "$tmp" -t "$tmp/delta" -q get 'airoha_npu_audit.@rule[0]' >/dev/null; do
+		uci -c "$tmp" -t "$tmp/delta" -q delete 'airoha_npu_audit.@rule[0]' || { oaf_error 'config write failed'; return; }
 	done
-	uci -c "$tmp" -P "$tmp/delta" -q commit airoha_npu_audit || { oaf_error 'config write failed'; return; }
+	uci -c "$tmp" -t "$tmp/delta" -q commit airoha_npu_audit || { oaf_error 'config write failed'; return; }
 	rules_tmp=$(mktemp /var/run/airoha-npu-audit.rules.XXXXXX) || { echo '{"ok":false,"error":"rules file failed"}'; return; }
 	for index in $keys; do
 		json_select "$index"; json_get_vars enabled type severity value; json_select ..
