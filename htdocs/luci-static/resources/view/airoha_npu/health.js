@@ -81,7 +81,7 @@ return view.extend({
 		}
 		var nodes = [
 			E('link', { rel: 'stylesheet', href: L.resource('airoha_npu/health.css') }),
-			E('header', { class: 'nd-header' }, [
+			E('div', { class: 'nd-header' }, [
 				E('div', {}, heading), E('div', { class: 'nd-actions' }, actions)
 			])
 		];

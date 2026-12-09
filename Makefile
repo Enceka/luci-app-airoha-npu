@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 LUCI_NAME:=luci-app-airoha-npu
 
 PKG_VERSION:=1.4.0
-PKG_RELEASE:=13
+PKG_RELEASE:=14
 
 # csstidy removes the container queries used by the diagnostics view.
 LUCI_MINIFY_CSS:=0
