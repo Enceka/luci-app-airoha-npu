@@ -2417,24 +2417,18 @@ set_audit_rules() (
 	done
 	umask 077
 	tmp=$(mktemp -d /etc/config/.airoha-audit.XXXXXX) || { echo '{"ok":false,"error":"temporary config failed"}'; return; }
-	trap 'rm -rf "$tmp"; [ -z "$rules_tmp" ] || rm -f "$rules_tmp"; rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
+	trap 'rm -rf "$tmp"; [ -z "$rules_tmp" ] || rm -f "$rules_tmp"' EXIT
 	mkdir "$tmp/delta" || { echo '{"ok":false,"error":"temporary delta failed"}'; return; }
-	{
-		printf "config audit 'global'\n"
-		printf "\toption enabled '%s'\n" "$(uci -q get airoha_npu_audit.global.enabled 2>/dev/null || echo 0)"
-		printf "\toption dpi_mode '%s'\n" "$(uci -q get airoha_npu_audit.global.dpi_mode 2>/dev/null || echo 1)"
-		printf "\toption port_scan_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.port_scan_thresh 2>/dev/null || echo 20)"
-		printf "\toption fanout_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.fanout_thresh 2>/dev/null || echo 30)"
-		printf "\toption flow_flood_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null || echo 128)"
-		printf "\toption max_sample_pkts '%s'\n" "$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null || echo 8)"
-		if uci -q get airoha_npu_audit.sqm >/dev/null 2>&1; then
-			printf "\nconfig sqm 'sqm'\n"
-			for skey in enabled ul_kbps dl_kbps wan_port sched_mode wred bucket_kib bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game load_thresh_pct game_hold_ms auto_demote demote_age_ms rtt_base_ms rtt_thresh_ms; do
-				sval=$(uci -q get "airoha_npu_audit.sqm.$skey" 2>/dev/null)
-				[ -n "$sval" ] && printf "\toption %s '%s'\n" "$skey" "$sval"
-			done
-		fi
-	} > "$tmp/airoha_npu_audit" || { echo '{"ok":false,"error":"config write failed"}'; return; }
+	# Stage the entire package and replace only its rule sections.
+	if [ -f /etc/config/airoha_npu_audit ]; then
+		cp /etc/config/airoha_npu_audit "$tmp/airoha_npu_audit" || { oaf_error 'config write failed'; return; }
+	else
+		printf "config audit 'global'\n" > "$tmp/airoha_npu_audit" || { oaf_error 'config write failed'; return; }
+	fi
+	while uci -c "$tmp" -P "$tmp/delta" -q get 'airoha_npu_audit.@rule[0]' >/dev/null; do
+		uci -c "$tmp" -P "$tmp/delta" -q delete 'airoha_npu_audit.@rule[0]' || { oaf_error 'config write failed'; return; }
+	done
+	uci -c "$tmp" -P "$tmp/delta" -q commit airoha_npu_audit || { oaf_error 'config write failed'; return; }
 	rules_tmp=$(mktemp /var/run/airoha-npu-audit.rules.XXXXXX) || { echo '{"ok":false,"error":"rules file failed"}'; return; }
 	for index in $keys; do
 		json_select "$index"; json_get_vars enabled type severity value; json_select ..
@@ -2444,7 +2438,6 @@ set_audit_rules() (
 			printf '%s %s %s\n' "$type" "$severity" "$value" >> "$rules_tmp" || { echo '{"ok":false,"error":"rules file write failed"}'; return; }
 		fi
 	done
-	uci -c "$tmp" -P "$tmp/delta" -q commit airoha_npu_audit >/dev/null 2>&1 || true
 	if ! mv -f "$tmp/airoha_npu_audit" /etc/config/airoha_npu_audit; then
 		echo '{"ok":false,"error":"config commit failed"}'; return
 	fi
