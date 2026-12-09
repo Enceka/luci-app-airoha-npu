@@ -80,13 +80,14 @@ var CSS = [
 	'.ns-details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ns-primary);user-select:none}',
 	'.ns-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}.ns-history-only>.ns-card:last-child{grid-column:1/-1}.ns-module{display:inline-grid;place-items:center;margin-inline-end:7px;width:18px;height:18px;border-radius:50%;background:var(--ns-blue);color:var(--ns-bg);font-size:11px;vertical-align:middle}',
 	'.ns-root table.ns-queues{width:100%;table-layout:fixed;border-collapse:collapse;margin:0;font-size:12px;color:var(--ns-fg)}',
-	'.ns-root table.ns-queues th,.ns-root table.ns-queues td{width:33.333%;padding:5px 4px;text-align:end;vertical-align:middle;border:0;border-bottom:1px solid var(--ns-border-low);overflow-wrap:anywhere}',
+	'.ns-root table.ns-queues th,.ns-root table.ns-queues td{padding:5px 4px;text-align:end;vertical-align:middle;border:0;border-bottom:1px solid var(--ns-border-low);overflow-wrap:anywhere}',
 	'.ns-queues thead th{color:var(--ns-muted);font-size:11px}.ns-root table.ns-queues th:first-child{text-align:start}',
 	'.ns-qname{display:flex;align-items:center;gap:5px}.ns-qcount{display:block;font-size:12px;line-height:1.4}.ns-queues .ns-qtrack{height:4px;margin-top:2px}',
 	'.ns-qdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
 	'.ns-qtrack{height:7px;border-radius:999px;background:var(--ns-track);overflow:hidden}',
 	'.ns-qfill{height:100%;border-radius:999px;transition:width .25s ease}',
 	'.ns-lanes{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(30px,1.5fr) minmax(0,1fr) minmax(0,.9fr);grid-template-rows:repeat(8,minmax(37px,1fr));align-items:center;gap:0 6px;font-size:12px;line-height:1.25;overflow-wrap:anywhere}.ns-lanes small{display:block;color:var(--ns-muted);font-size:10px}.ns-lane-name{grid-column:1}.ns-lane-name small{margin-inline-start:13px}.ns-lane-stat,.ns-lane-total{text-align:end}.ns-lane-stat{grid-column:3}.ns-lane-total{grid-column:4}.ns-lane-stage{position:relative;align-self:stretch;grid-column:2;grid-row:1/span 8;min-width:0}.ns-lane-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}',
+	'.ns-lanes .ns-drop,.ns-queues .ns-drop{color:var(--ns-err)}',
 	'.ns-buckets{display:grid;gap:12px}.ns-bullet-head,.ns-scale{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;font-size:12px}.ns-bullet-head span{color:var(--ns-accent)}.ns-bullet-track{position:relative;height:9px;margin:7px 4px 0;border-radius:6px;background:var(--ns-track)}.ns-bullet-fill{height:100%;border-radius:inherit;background:var(--ns-accent)}.ns-marker{position:absolute;top:-4px;height:12px;width:8px;transform:translateX(-50%)}.ns-marker:before{content:"";display:block;height:100%;margin:auto;width:0;border-left:2px solid var(--ns-fg)}.ns-marker-game{top:2px}.ns-marker-game:before{border-left:2px dashed var(--ns-purple)}.ns-scale{color:var(--ns-muted);font-size:10px}.ns-fullscale{margin:0;font-size:11px;color:var(--ns-muted)}',
 	'.ns-feed{max-height:230px;overflow:auto;overscroll-behavior:contain}.ns-event{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--ns-border-low);font-size:12px;overflow-wrap:anywhere}.ns-event time{color:var(--ns-muted);flex:none}.ns-event-new{animation:nsFadeIn .3s ease-out}@keyframes nsFadeIn{from{opacity:0}to{opacity:1}}.ns-empty{margin:auto;padding:24px 0;text-align:center}',
 	'.ns-chart-wrap{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:16px 8px 6px;width:100%;height:278px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
@@ -126,6 +127,8 @@ var QUEUES = [
 	{ idx: 0, tag: 'Q0 · @bt',   color: '--ns-err' },
 ];
 
+var QUEUE_DIRS = { dl: _('Downlink'), ul: _('Uplink') };
+
 var PRESETS = {
 	game: { label: _('Gaming'), values: { bulk_pct_idle: 90, bulk_pct_game: 45, bt_pct_idle: 60, bt_pct_game: 15, sched_mode: 'sp2wrr6', wred: 1, auto_demote: 1 } },
 	balanced: { label: _('Balanced'), values: { bulk_pct_idle: 95, bulk_pct_game: 55, bt_pct_idle: 70, bt_pct_game: 25, sched_mode: 'sp2wrr6', wred: 1, auto_demote: 1 } },
@@ -143,6 +146,9 @@ var state = {
 	events: [],
 	hitSample: null,
 	hitRates: null,
+	queueSamples: {},
+	queueRates: {},
+	queueDir: 'dl',
 	lastAdjustment: null,
 	sampleGap: false,
 	refreshId: 0,
@@ -151,12 +157,16 @@ var state = {
 	pendingSwitch: null,
 };
 
+function isUint32(value) {
+	return Number.isInteger(value) && value >= 0 && value <= 0xffffffff;
+}
+
 // Each bar uses the total of its own column. Keep partial readings visible,
 // but only calculate shares when all eight counters are available.
 function queueCounters(raw) {
 	var values = Array.from({ length: QUEUES.length }, function (_, idx) {
 		var v = Array.isArray(raw) ? raw[idx] : null;
-		return Number.isInteger(v) && v >= 0 && v <= 0xffffffff ? v : null;
+		return isUint32(v) ? v : null;
 	});
 	return {
 		values: values,
@@ -762,21 +772,84 @@ function recordQueueHits(data, stamp) {
 	state.hitRates = deltas.map(function (delta) { return delta * 1000 / (stamp - previous.stamp); });
 }
 
+function resetQueueCounters() {
+	state.queueSamples = {};
+	state.queueRates = {};
+}
+
+function resetLiveSamples() {
+	state.hitSample = state.hitRates = state.lastAdjustment = null;
+	resetQueueCounters();
+}
+
+function queueVector(raw) {
+	if (!Array.isArray(raw) || raw.length !== QUEUES.length) return null;
+	var values = Array.from(raw);
+	return values.every(isUint32) ? values : null;
+}
+
+function readQueueSamples(data, stamp) {
+	var blocks = (data.sqm || {}).queues, samples = {};
+	if (!sqmActive(data) || !Array.isArray(blocks)) return samples;
+	Object.keys(QUEUE_DIRS).forEach(function (dir) {
+		var matches = blocks.filter(function (block) { return block && block.dir === dir; });
+		if (matches.length !== 1) return;
+		var block = matches[0];
+		if (!isUint32(block.qdma) || !isUint32(block.chan)) return;
+		var tx = queueVector(block.tx), drop = queueVector(block.drop);
+		if (!tx || !drop) return;
+		samples[dir] = { stamp: stamp, qdma: block.qdma, chan: block.chan, tx: tx, drop: drop };
+	});
+	return samples;
+}
+
+function recordQueueCounters(data, stamp) {
+	var previous = state.queueSamples;
+	resetQueueCounters();
+	if (state.paused || !Number.isFinite(stamp)) return;
+	state.queueSamples = readQueueSamples(data, stamp);
+	Object.keys(state.queueSamples).forEach(function (dir) {
+		var current = state.queueSamples[dir], last = previous[dir];
+		if (!last || last.qdma !== current.qdma || last.chan !== current.chan || stamp <= last.stamp) return;
+		var dt = stamp - last.stamp, rates = [];
+		for (var index = 0; index < current.tx.length; index++) {
+			var sent = (current.tx[index] - last.tx[index]) >>> 0, lost = (current.drop[index] - last.drop[index]) >>> 0;
+			if (sent > 0x80000000 || lost > 0x80000000) return;
+			rates.push({ tx: sent * 1000 / dt, drop: lost * 1000 / dt,
+				ratio: sent + lost ? Math.min(1, Math.max(0, lost / (sent + lost))) : null });
+		}
+		state.queueRates[dir] = rates;
+	});
+}
+
+function fmtQueueNumber(value) {
+	if (value >= 1000000) return _('%sM').format(Number((value / 1000000).toFixed(1)));
+	if (value >= 1000) return _('%sk').format(Number((value / 1000).toFixed(1)));
+	return value > 0 && value < 0.01 ? '<0.01' : String(Number(value.toFixed(2)));
+}
+
 function buildLanePlot(canvas) {
 	var ctx = canvas.getContext('2d');
 	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 	var media = [reduce, window.matchMedia('(prefers-color-scheme: dark)')];
-	var lanes = QUEUES.map(function () { return { share: null, particles: [], credit: 0 }; });
-	var width = 0, height = 0, trackColor, muted, frame = null, lastFrame = null, suspended = false, disposed = false;
+	var lanes = QUEUES.map(function () { return { share: null, particles: [], spawnRate: 0, credit: 0, dropCredit: 0, dropAge: 1, dropPulse: null }; });
+	var gate = 0.72, fall = 0.22, source = null, gateLabel = null;
+	var width = 0, height = 0, trackColor, muted, errorColor, frame = null, lastFrame = null, suspended = false, disposed = false;
+	function clearLane(lane) {
+		lane.particles.length = 0;
+		lane.credit = lane.dropCredit = 0;
+		lane.dropAge = 1;
+		lane.dropPulse = null;
+	}
 	function stop() {
 		if (frame !== null) window.cancelAnimationFrame(frame);
 		frame = lastFrame = null;
-		lanes.forEach(function (lane) { lane.particles.length = 0; lane.credit = 0; });
+		lanes.forEach(clearLane);
 	}
 	function canMove() {
 		return !disposed && !suspended && ctx && width && height && canvas.isConnected &&
 			document.visibilityState === 'visible' && !state.paused && !reduce.matches &&
-			state.hitRates && state.hitRates.some(function (rate) { return rate > 0; });
+			lanes.some(function (lane) { return lane.spawnRate > 0 || lane.particles.length || lane.dropPulse !== null; });
 	}
 	function bar(top, length, color, alpha) {
 		if (!(length > 0)) return;
@@ -788,12 +861,41 @@ function buildLanePlot(canvas) {
 		ctx.fill();
 		ctx.globalAlpha = 1;
 	}
-	function paint(seconds) {
+	function paintGate(gateX) {
+		ctx.strokeStyle = muted;
+		ctx.setLineDash([3, 3]);
+		ctx.beginPath();
+		ctx.moveTo(gateX, 11);
+		ctx.lineTo(gateX, height);
+		ctx.stroke();
+		ctx.setLineDash([]);
+		ctx.fillStyle = muted;
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'top';
+		var half = Math.min(width, ctx.measureText(gateLabel).width) / 2;
+		ctx.fillText(gateLabel, Math.max(half, Math.min(width - half, gateX)), 0, width);
+	}
+	function markDrop(lane) {
+		lane.dropCredit = Math.max(0, lane.dropCredit - 1);
+		lane.dropAge = 0;
+	}
+	function paintDot(progress, dropped, color, center, length, rowHeight) {
+		var falling = dropped && progress >= gate;
+		var descent = falling ? (progress - gate) / fall : 0;
+		ctx.fillStyle = falling ? errorColor : color;
+		ctx.globalAlpha = 1 - descent;
+		ctx.beginPath();
+		ctx.arc(3 + (falling ? gate : progress) * length, center + descent * descent * rowHeight * 0.42, 2.5, 0, 2 * Math.PI);
+		ctx.fill();
+	}
+	function paint(seconds, elapsed) {
 		if (!ctx || !width || !height || !canvas.isConnected) return;
 		ctx.clearRect(0, 0, width, height);
+		var length = Math.max(0, width - 6), gateX = 3 + gate * length, rowHeight = height / lanes.length;
 		var total = lanes.reduce(function (sum, lane) { return sum + lane.particles.length; }, 0);
+		var reservedPulse = gateLabel ? 1 : 0, laneLimit = 45 - reservedPulse, limit = 300 - lanes.length * reservedPulse;
 		lanes.forEach(function (lane, index) {
-			var center = (index + 0.5) * height / lanes.length;
+			var center = (index + 0.5) * rowHeight;
 			bar(center - 7, width, trackColor, 1);
 			bar(center - 7, width * lane.share, lane.color, 0.28);
 			if (lane.share === null) {
@@ -802,35 +904,55 @@ function buildLanePlot(canvas) {
 				ctx.textBaseline = 'middle';
 				ctx.fillText('—', width / 2, center);
 			}
-			var rate = state.hitRates && state.hitRates[QUEUES[index].idx];
-			var dots = lane.particles;
-			if (!(rate > 0)) {
-				total -= dots.length;
-				dots.length = 0;
-				lane.credit = 0;
-				return;
-			}
+		});
+		if (gateLabel) paintGate(gateX);
+		lanes.forEach(function (lane, index) {
+			var dots = lane.particles, center = (index + 0.5) * rowHeight;
+			var color = gateLabel && QUEUES[index].color === '--ns-err' ? muted : lane.color;
+			if (seconds && lane.ratio > 0) lane.dropAge += elapsed;
 			for (var pos = dots.length - 1; pos >= 0; pos--) {
-				dots[pos] += seconds * 0.5;
-				if (dots[pos] >= 1) { dots.splice(pos, 1); total--; }
+				var dot = dots[pos], beforeGate = dot.progress < gate;
+				dot.progress += seconds * 0.5;
+				if (beforeGate && dot.progress >= gate && lane.ratio > 0) {
+					lane.dropCredit += lane.ratio;
+					if (lane.dropCredit >= 1 || lane.dropAge >= 1) {
+						dot.dropped = true;
+						markDrop(lane);
+					}
+				}
+				if (dot.progress >= (dot.dropped ? gate + fall : 1)) { dots.splice(pos, 1); total--; }
 			}
-			lane.credit += seconds * Math.min(28, 3.5 * Math.log1p(rate));
-			var count = Math.min(Math.floor(lane.credit), 45 - dots.length, 300 - total);
+			if (seconds && lane.dropPulse !== null) {
+				lane.dropPulse += elapsed * 0.5;
+				if (lane.dropPulse >= gate + fall) lane.dropPulse = null;
+			}
+			if (seconds && lane.ratio > 0 && lane.dropAge >= 1 && lane.dropPulse === null) {
+				lane.dropPulse = gate;
+				markDrop(lane);
+			}
+			if (!seconds && lane.ratio > 0) {
+				ctx.fillStyle = errorColor;
+				ctx.globalAlpha = 0.25 + 0.75 * lane.ratio;
+				ctx.fillRect(gateX - 1.5, center - 7, 3, 14);
+				ctx.globalAlpha = 1;
+			}
+			lane.credit += seconds * lane.spawnRate;
+			var count = Math.min(Math.floor(lane.credit), laneLimit - dots.length, limit - total);
 			lane.credit %= 1;
 			total += count;
-			while (count-- > 0) dots.push(0);
-			ctx.fillStyle = lane.color;
-			dots.forEach(function (progress) {
-				ctx.beginPath();
-				ctx.arc(3 + progress * Math.max(0, width - 6), center, 2.5, 0, 2 * Math.PI);
-				ctx.fill();
+			while (count-- > 0) dots.push({ progress: 0, dropped: false });
+			dots.forEach(function (dot) {
+				paintDot(dot.progress, dot.dropped, color, center, length, rowHeight);
 			});
+			if (lane.dropPulse !== null) paintDot(lane.dropPulse, true, color, center, length, rowHeight);
+			ctx.globalAlpha = 1;
 		});
 	}
 	function animate(now) {
 		frame = null;
 		if (!canMove()) { stop(); paint(0); return; }
-		paint(lastFrame === null ? 0 : Math.min(0.1, (now - lastFrame) / 1000));
+		var elapsed = lastFrame === null ? 0 : Math.max(0, (now - lastFrame) / 1000);
+		paint(Math.min(0.1, elapsed), elapsed);
 		lastFrame = now;
 		frame = window.requestAnimationFrame(animate);
 	}
@@ -850,6 +972,7 @@ function buildLanePlot(canvas) {
 		var style = window.getComputedStyle(canvas);
 		trackColor = style.getPropertyValue('--ns-track').trim();
 		muted = style.getPropertyValue('--ns-muted').trim();
+		errorColor = style.getPropertyValue('--ns-err').trim();
 		lanes.forEach(function (lane, index) { lane.color = style.getPropertyValue(QUEUES[index].color).trim(); });
 		sync();
 	}
@@ -862,9 +985,19 @@ function buildLanePlot(canvas) {
 		else query.addListener(resize);
 	});
 	return {
-		update: function (flows) {
+		update: function (flows, dir, rates, wred) {
+			var nextSource = rates ? dir : null;
+			if (source !== nextSource) stop();
+			source = nextSource;
+			gateLabel = rates ? (wred ? _('WRED') : _('Tail drop')) : null;
 			lanes.forEach(function (lane, index) {
-				lane.share = flows.total === null ? null : flows.total ? flows.values[QUEUES[index].idx] / flows.total : 0;
+				var idx = QUEUES[index].idx, counter = rates && rates[idx];
+				var pps = counter ? counter.tx : state.hitRates && state.hitRates[idx];
+				lane.share = flows.total === null ? null : flows.total ? flows.values[idx] / flows.total : 0;
+				lane.ratio = counter && counter.ratio;
+				lane.spawnRate = Math.max(lane.ratio > 0 ? 1 : 0, Math.min(28, 3.5 * Math.log1p(pps || 0)));
+				if (!(lane.ratio > 0)) { lane.dropAge = 1; lane.dropCredit = 0; }
+				if (!rates && !lane.spawnRate) clearLane(lane);
 			});
 			resize();
 		},
@@ -889,57 +1022,103 @@ function buildQueueCard() {
 	var plot = buildLanePlot(canvas);
 	var lanes = el('div', { class: 'ns-lanes' }, el('div', { class: 'ns-lane-stage' }, canvas));
 	var wred = el('span', { class: 'ns-chip' }, _('WRED'));
-	var note = el('div', { class: 'ns-group' }, [
-		el('span', { class: 'ns-muted' }, _('SP/WRR scheduling · particles = classification hits · bar = share of current entries')), wred,
-	]);
+	var note = el('span', { class: 'ns-muted' });
+	var shownData, directions = [], shownRates = {};
+	var selector = el('div', { class: 'ns-presets', role: 'group', 'aria-label': _('Queue direction'), hidden: '' },
+		Object.keys(QUEUE_DIRS).map(function (dir) {
+			return el('button', { type: 'button', class: 'ns-btn', 'data-dir': dir, 'aria-pressed': String(dir === state.queueDir),
+				click: function () {
+					if (dir === state.queueDir) return;
+					state.queueDir = dir;
+					update(shownData, queueCounters(shownData.sqm.class_flows));
+				},
+			}, QUEUE_DIRS[dir]);
+		}));
+	var singleDir = el('span', { class: 'ns-chip', hidden: '' });
 	function qname(queue) {
 		return el('span', { class: 'ns-qname' }, [
 			el('i', { class: 'ns-qdot', style: 'background:var(' + queue.color + ')' }), queue.tag,
 		]);
 	}
-	var body = el('tbody');
+	var head = el('tr'), body = el('tbody');
 	var rows = QUEUES.map(function (queue, index) {
-		var mode = el('small'), entries = el('b'), rate = el('small'), total = el('b');
+		var mode = el('small'), stat = el('b'), rate = el('small'), total = el('b'), caption = el('small');
 		var style = 'grid-row:' + (index + 1);
 		lanes.appendChild(el('div', { class: 'ns-lane-name', style: style }, [qname(queue), mode]));
-		lanes.appendChild(el('div', { class: 'ns-lane-stat ns-mono', style: style }, [entries, rate]));
-		lanes.appendChild(el('div', { class: 'ns-lane-total ns-mono', style: style }, [total, el('small', {}, _('Cumulative hits'))]));
-		return function (data, flows, hits) {
+		lanes.appendChild(el('div', { class: 'ns-lane-stat ns-mono', style: style }, [stat, rate]));
+		lanes.appendChild(el('div', { class: 'ns-lane-total ns-mono', style: style }, [total, caption]));
+		return function (data, flows, hits, rates, dir) {
 			var sqm = data.sqm || {};
 			var sched = sqm.sched_mode != null ? sqm.sched_mode : (data.config || {}).sched_mode;
 			var hybrid = sched === 2 || sched === 'sp2wrr6';
+			var counter = rates && rates[queue.idx];
 			mode.textContent = hybrid ? (queue.idx >= 6 ? _('SP') : _('WRR')) : sched == null ? '—' : schedLabel(sched);
 			if (queue.idx <= 1) mode.textContent += ' · ' + _('Limit %s').format(mbps(sqmActive(data)
-				? sqm[queue.idx === 1 ? 'bulk_rate_dl_kbps' : 'bt_rate_dl_kbps'] : null));
-			entries.textContent = _('%s entries').format(reading(flows.values[queue.idx]));
+				? sqm[(queue.idx === 1 ? 'bulk_rate_' : 'bt_rate_') + dir + '_kbps'] : null));
+			var entries = reading(flows.values[queue.idx]), label = queue.tag + ': ' + entries;
+			rate.classList.toggle('ns-drop', !!counter && counter.drop > 0);
+			if (counter) {
+				stat.textContent = _('TX %s pps').format(fmtQueueNumber(counter.tx));
+				rate.textContent = _('Drops %s/s').format(fmtQueueNumber(counter.drop));
+				total.textContent = counter.ratio === null ? '—' : _('%s%% dropped').format(fmtQueueNumber(100 * counter.ratio));
+				caption.textContent = _('Drop ratio');
+				return label + ' · ' + stat.textContent + ' · ' + rate.textContent;
+			}
+			stat.textContent = _('%s entries').format(entries);
 			var perSecond = state.hitRates && state.hitRates[queue.idx];
 			rate.textContent = _('Hits: %s/s').format(perSecond == null ? '—' :
 				perSecond > 0 && perSecond < 0.01 ? '<0.01' : Number(perSecond.toFixed(2)));
 			total.textContent = reading(hits.values[queue.idx]);
+			caption.textContent = _('Cumulative hits');
+			return label;
 		};
 	});
 	var details = el('details', { class: 'ns-details' }, [
 		el('summary', {}, _('Table view')),
 		el('table', { class: 'ns-queues', 'aria-label': _('8-Queue Hardware Distribution') }, [
-			el('thead', {}, el('tr', {}, [_('Queue'), _('Current entries'), _('Cumulative hits')].map(function (label) {
-				return el('th', { scope: 'col' }, label);
-			}))), body,
+			el('thead', {}, head), body,
 		]),
 		el('div', { class: 'ns-muted' }, _('Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column.')),
 	]);
-	return { node: el('div', { class: 'ns-card' }, [cardHead(_('Live 8-queue scheduling'), note, 9), lanes, details]), plot: plot,
-		update: function (data, flows) {
-			var sqm = data.sqm || {}, hits = queueCounters(sqm.class_hits);
-			wred.hidden = !sqm.wred_en;
-			rows.forEach(function (row) { row(data, flows, hits); });
-			canvas.setAttribute('aria-label', _('Current entries') + ': ' + QUEUES.map(function (queue) {
-				return queue.tag + ': ' + reading(flows.values[queue.idx]);
-			}).join(', '));
-			dom.content(body, QUEUES.map(function (queue) {
-				return el('tr', {}, [el('th', { scope: 'row' }, qname(queue)), queueCell(flows, queue), queueCell(hits, queue)]);
-			}));
-			plot.update(flows);
-		} };
+	function update(data, flows) {
+		var sqm = data.sqm || {}, hits = queueCounters(sqm.class_hits);
+		if (!state.paused || shownData !== data) {
+			shownData = data;
+			directions = Object.keys(state.paused ? readQueueSamples(data, state.sampleTime) : state.queueSamples);
+			shownRates = state.queueRates;
+		}
+		if (directions.length === 1) state.queueDir = directions[0];
+		var dir = directions.length ? state.queueDir : 'dl', rates = shownRates[dir];
+		selector.hidden = directions.length < 2;
+		selector.querySelectorAll('button').forEach(function (button) {
+			button.setAttribute('aria-pressed', String(button.dataset.dir === dir));
+		});
+		singleDir.hidden = directions.length !== 1;
+		singleDir.textContent = QUEUE_DIRS[dir];
+		wred.hidden = !sqm.wred_en;
+		note.textContent = rates ? _('Particles = dequeued packets · red = dropped at WRED · bar = share of current entries') :
+			_('SP/WRR scheduling · particles = classification hits · bar = share of current entries');
+		canvas.setAttribute('aria-label', (rates ? QUEUE_DIRS[dir] + ' · ' : '') + _('Current entries') + ': ' +
+			rows.map(function (row) { return row(data, flows, hits, rates, dir); }).join(', '));
+		if (head.children.length !== (rates ? 5 : 3)) {
+			var columns = [_('Queue'), _('Current entries'), _('Cumulative hits')];
+			if (rates) columns.push(_('TX pps'), _('Drops/s'));
+			dom.content(head, columns.map(function (label) { return el('th', { scope: 'col' }, label); }));
+		}
+		dom.content(body, QUEUES.map(function (queue) {
+			var cells = [el('th', { scope: 'row' }, qname(queue)), queueCell(flows, queue), queueCell(hits, queue)];
+			if (rates) {
+				var counter = rates[queue.idx];
+				cells.push(el('td', { class: 'ns-mono' }, fmtQueueNumber(counter.tx)),
+					el('td', { class: 'ns-mono' + (counter.drop > 0 ? ' ns-drop' : '') }, fmtQueueNumber(counter.drop)));
+			}
+			return el('tr', {}, cells);
+		}));
+		plot.update(flows, dir, rates, sqm.wred_en);
+	}
+	return { node: el('div', { class: 'ns-card' }, [
+		cardHead(_('Live 8-queue scheduling'), el('div', { class: 'ns-group' }, [selector, singleDir, note, wred]), 9), lanes, details,
+	]), plot: plot, update: update };
 }
 
 function writeConfig(cfg, switchKey, submitted) {
@@ -955,6 +1134,7 @@ function writeConfig(cfg, switchKey, submitted) {
 			ui.addNotification(null, E('p', {}, [document.createTextNode(diagnostics.describe(res))]), 'error');
 		}
 		if (res && (res.ok || res.saved)) {
+			resetQueueCounters();
 			state.data.config = cfg;
 			syncFormFromConfig(cfg, submitted || state.savedForm);
 			return refresh(true);
@@ -1324,7 +1504,7 @@ function render() {
 				click: function () {
 					state.paused = !state.paused;
 					state.sampleGap = true;
-					state.hitSample = state.hitRates = state.lastAdjustment = null;
+					resetLiveSamples();
 					state.refreshId++;
 					render();
 					if (!state.paused) refresh(true);
@@ -1374,6 +1554,7 @@ function sampleTelemetry(data) {
 	state.sampleTime = trendTime();
 	pushHistory(data, state.sampleTime);
 	recordQueueHits(data, state.sampleTime);
+	recordQueueCounters(data, state.sampleTime);
 	recordAdjustment(data, state.sampleTime);
 	state.chart.update(data);
 }
@@ -1433,10 +1614,15 @@ function watchView(root, plot) {
 		storeSeries(trendKey, state.history);
 		state.refreshId++;
 		state.sampleGap = true;
-		state.hitSample = state.hitRates = state.lastAdjustment = null;
+		resetLiveSamples();
 		plot.suspend(true);
 	}
-	function show() { plot.suspend(false); plot.resize(); }
+	function show(ev) {
+		if (ev.persisted && state.data.available)
+			state.queues.update(state.data, queueCounters((state.data.sqm || {}).class_flows));
+		plot.suspend(false);
+		plot.resize();
+	}
 	function dispose() {
 		storeSeries(trendKey, state.history);
 		observer.disconnect();
@@ -1467,7 +1653,7 @@ return view.extend({
 		state.savedForm = null;
 		restoreHistory();
 		restoreEvents();
-		state.hitSample = state.hitRates = state.lastAdjustment = null;
+		resetLiveSamples();
 		state.sampleGap = state.history.length > 0;
 		state.refreshId++;
 		syncFormFromConfig(state.data.config);

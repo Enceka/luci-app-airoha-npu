@@ -3000,6 +3000,50 @@ msgstr "WRED"
 msgid "SP/WRR scheduling · particles = classification hits · bar = share of current entries"
 msgstr "SP/WRR 调度 · 粒子 = 分类命中 · 条长 = 当前条目占比"
 
+msgid "Queue direction"
+msgstr "队列方向"
+
+msgid "Downlink"
+msgstr "下行"
+
+msgid "Uplink"
+msgstr "上行"
+
+msgid "Particles = dequeued packets · red = dropped at WRED · bar = share of current entries"
+msgstr "粒子 = 出队包 · 红色 = WRED 丢弃 · 条长 = 当前条目占比"
+
+msgid "Tail drop"
+msgstr "队尾丢弃"
+
+#, javascript-format
+msgid "TX %s pps"
+msgstr "出队 %s 包/秒"
+
+#, javascript-format
+msgid "Drops %s/s"
+msgstr "丢弃 %s 包/秒"
+
+#, javascript-format
+msgid "%s%% dropped"
+msgstr "丢弃 %s%%"
+
+msgid "Drop ratio"
+msgstr "丢包率"
+
+msgid "TX pps"
+msgstr "出队（包/秒）"
+
+msgid "Drops/s"
+msgstr "丢弃（包/秒）"
+
+#, javascript-format
+msgid "%sk"
+msgstr "%sk"
+
+#, javascript-format
+msgid "%sM"
+msgstr "%sM"
+
 msgid "SP"
 msgstr "SP"
 
