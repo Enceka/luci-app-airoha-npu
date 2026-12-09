@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Run LuCI RPC checks in a disposable copy of an AArch64 OpenWrt build root.
+
+Usage on the AArch64 Linux build host:
+    sudo python3 tests/test_rpc.py /path/to/build_dir/target-.../root-airoha
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+
+def run_checks(r):
+    def write(p, s="", mode=None):
+        f = r / p.lstrip("/")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(s)
+        if mode:
+            f.chmod(mode)
+
+    def cmd(*args):
+        return subprocess.run(
+            ["chroot", str(r), *args], text=True, capture_output=True, timeout=12
+        )
+
+    def call(method, **data):
+        p = cmd(
+            "/bin/ubus", "-t", "8", "call", "luci.airoha_npu", method, json.dumps(data)
+        )
+        if p.returncode:
+            return {"ubus_error": p.stderr.strip()}
+        return json.loads(p.stdout)
+
+    def shell(command):
+        p = cmd("/bin/sh", "-c", command)
+        if p.returncode:
+            raise RuntimeError((command, p.stderr))
+        return p.stdout.strip()
+
+    errors = []
+    count = 0
+
+    def check(label, actual, want):
+        nonlocal count
+        count += 1
+        if isinstance(want, dict):
+            ok = all(k in actual and actual[k] == v for k, v in want.items())
+        else:
+            ok = actual == want
+        if not ok:
+            errors.append((label, str(actual)[:250], want))
+
+    def expect(m, d, **wanted):
+        check(m + " " + str(d)[:75], call(m, **d), wanted)
+
+    write("proc/mounts", "debugfs /sys/kernel/debug debugfs rw 0 0\n")
+    write("sys/kernel/debug/airoha_npu_aux/shm")
+    write("sys/kernel/debug/ppe/audit_dpi_mode")
+    write("sys/kernel/debug/ppe/npu_sqm_qos")
+    write("proc/meminfo", "MemTotal: 500000 kB\n")
+    (r / "usr/sbin/airoha-npu-audit").rename(r / "usr/sbin/audit-real")
+    write(
+        "usr/sbin/airoha-npu-audit",
+        """#!/bin/sh
+printf "%s\\n" "$1" >> /tmp/calls
+case "$1" in
+status) [ -f /tmp/bad_status ] && exit 1
+ if [ -f /tmp/on ]; then echo '{"running":true}'; else echo '{"running":false}'; fi ;;
+snapshot) if [ -f /tmp/bad_status ]; then exit 1; fi
+ if [ -f /tmp/on ]; then echo '{"available":true,"running":true}'; else echo '{"available":true,"running":false}'; fi ;;
+sqm-status) if [ -f /tmp/bad_sqm ]; then echo garbage; else echo '{"available":true,"enabled":true}'; fi ;;
+start) if [ -f /tmp/fail ]; then echo "PPE did not initialize" >&2; exit 1; fi; touch /tmp/on ;;
+stop) rm -f /tmp/on ;;
+sqm-stop|sqm-apply|rules-load|oaf-load|oaf-clear) [ -f "/tmp/fail-$1" ] && { echo "$1: device busy" >&2; exit 1; }; echo '{"ok":true}';;
+compile-db) exec /usr/sbin/audit-real "$@" ;;
+esac
+""",
+        0o755,
+    )
+    for p in ["proc.real", "proc/self", "var/run/ubus", "var/lock", "etc/rc.d"]:
+        (r / p).mkdir(parents=True, exist_ok=True)
+    os.symlink("/proc.real/self/fd", r / "proc/self/fd")
+    subprocess.run(
+        ["mount", "-t", "proc", "-o", "ro", "proc", str(r / "proc.real")], check=True
+    )
+    daemons = []
+    try:
+        for args in [["/sbin/ubusd"], ["/sbin/rpcd"]]:
+            daemons.append(
+                subprocess.Popen(
+                    ["chroot", str(r), *args],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+            )
+            time.sleep(0.25)
+        for _ in range(50):
+            sig = cmd("/bin/ubus", "-v", "list", "luci.airoha_npu").stdout
+            if "setSqmConfig" in sig:
+                break
+            time.sleep(0.1)
+        assert "setSqmConfig" in sig, sig
+        for method, field, typ in [
+            ("setMaxFreq", "freq", "Integer"),
+            ("setMinFreq", "freq", "Integer"),
+            ("setOverclock", "freq_mhz", "Integer"),
+            ("setQdmaPool", "desc", "Integer"),
+            ("setAuditConfig", "enabled", "Integer"),
+            ("setAuditRules", "rules", "Array"),
+            ("getStatus", "skip_ppe_counts", "Boolean"),
+        ]:
+            line = next(x for x in sig.splitlines() if '"' + method + '"' in x)
+            check(
+                method + " ubus signature",
+                '"' + field + '":"' + typ + '"' in line,
+                True,
+            )
+        for k in [
+            "getStatus",
+            "getPpeEntries",
+            "getFrameEngine",
+            "getAuditSnapshot",
+            "getSqmStatus",
+        ]:
+            check("read " + k, not ({"ubus_error", "error"} & call(k).keys()), True)
+        expect("setAuditConfig", {"enabled": 1}, ok=True, running=True)
+        expect("setAuditConfig", {"enabled": 0}, ok=True, running=False)
+        for key, lo, hi in [
+            ("dpi_mode", 0, 2),
+            ("port_scan_thresh", 5, 255),
+            ("fanout_thresh", 5, 255),
+            ("flow_flood_thresh", 16, 4096),
+            ("max_sample_pkts", 1, 63),
+        ]:
+            for x in [lo - 1, lo, hi, hi + 1]:
+                expect("setAuditConfig", {key: x, "enabled": 0}, ok=lo <= x <= hi)
+        for key, lo, hi in [
+            ("ul_kbps", 0, 10000000),
+            ("dl_kbps", 0, 10000000),
+            ("bucket_kib", 16, 1024),
+            ("bulk_pct_idle", 10, 100),
+            ("bulk_pct_game", 10, 100),
+            ("bt_pct_idle", 5, 100),
+            ("bt_pct_game", 5, 100),
+            ("load_thresh_pct", 10, 100),
+            ("game_hold_ms", 500, 30000),
+            ("auto_demote", 0, 1),
+            ("demote_age_ms", 500, 30000),
+            ("rtt_base_ms", 1, 500),
+            ("rtt_thresh_ms", 1, 500),
+            ("wred", 0, 1),
+        ]:
+            for x in [lo - 1, lo, hi, hi + 1]:
+                expect("setSqmConfig", {key: x, "enabled": 0}, ok=lo <= x <= hi)
+        for x in [0, 1, 2, 3, 4, 9]:
+            expect("setSqmConfig", {"enabled": 0, "wan_port": x}, ok=x in [1, 2, 3, 9])
+        for x in ["sp", "wrr", "sp2wrr6", "other"]:
+            expect("setSqmConfig", {"enabled": 0, "sched_mode": x}, ok=x != "other")
+        for p, e in [
+            ("usr/sbin/airoha-npu-audit", "audit_cli_missing"),
+            ("etc/init.d/airoha-npu-audit", "audit_service_missing"),
+            ("lib/firmware/airoha/npu_audit.bin", "audit_firmware_missing"),
+            ("sys/kernel/debug/airoha_npu_aux/shm", "audit_hooks_missing"),
+            ("sys/kernel/debug/ppe/npu_sqm_qos", "sqm_hook_missing"),
+        ]:
+            f = r / p
+            other = f.with_name(f.name + ".off")
+            f.rename(other)
+            expect("getSqmStatus", {}, available=False, issue=e)
+            expect("setSqmConfig", {"enabled": 1}, error=e)
+            other.rename(f)
+        write("proc/mounts", "")
+        expect("getSqmStatus", {}, issue="debugfs_missing")
+        write("proc/mounts", "debugfs /sys/kernel/debug debugfs rw 0 0\n")
+        write("tmp/bad_sqm")
+        expect("getSqmStatus", {}, available=False, issue="sqm_status_failed")
+        (r / "tmp/bad_sqm").unlink()
+        write("tmp/bad_status")
+        expect(
+            "getAuditSnapshot",
+            {},
+            available=False,
+            running=None,
+            issue="audit_state_mismatch",
+        )
+        expect(
+            "getSqmStatus",
+            {},
+            available=False,
+            running=None,
+            issue="audit_state_mismatch",
+        )
+        expect("setSqmConfig", {"enabled": 1}, error="audit_state_mismatch")
+        (r / "tmp/bad_status").unlink()
+        write("tmp/fail")
+        expect("setSqmConfig", {"enabled": 1}, error="ppe_not_ready", saved=True)
+        (r / "tmp/fail").unlink()
+        write("tmp/calls")
+        expect("setSqmConfig", {"enabled": 1}, ok=True)
+        check(
+            "cold apply once",
+            (r / "tmp/calls").read_text().splitlines().count("sqm-apply"),
+            1,
+        )
+        expect("setSqmConfig", {"enabled": 1, "dl_kbps": 123456}, ok=True)
+        check(
+            "persist exact bandwidth", call("getSqmStatus")["config"]["dl_kbps"], 123456
+        )
+        write("tmp/fail-sqm-apply")
+        expect("setSqmConfig", {"enabled": 1}, error="sqm-apply failed", saved=True)
+        (r / "tmp/fail-sqm-apply").unlink()
+        write("tmp/fail-sqm-stop")
+        expect("setSqmConfig", {"enabled": 0}, error="sqm-stop failed")
+        (r / "tmp/fail-sqm-stop").unlink()
+        lock = r / "var/lock/luci-airoha-audit"
+        lock.mkdir()
+        for m in [
+            "setAuditConfig",
+            "setAuditRules",
+            "setSqmConfig",
+            "compileOafDb",
+            "uploadOafFile",
+            "clearOafRules",
+        ]:
+            expect(m, {}, error="audit configuration busy")
+        lock.rmdir()
+        rule = {"enabled": 1, "type": "port", "severity": "high", "value": "443"}
+        for k, v in [
+            ("enabled", 3),
+            ("severity", "x"),
+            ("type", "x"),
+            ("value", "65536"),
+        ]:
+            expect("setAuditRules", {"rules": [dict(rule, **{k: v})]}, ok=False)
+        expect("setAuditRules", {"rules": [rule] * 65}, error="maximum 64 rules")
+        expect("setAuditRules", {"rules": [rule] * 64}, count=64, ok=True)
+        shell(
+            "uci set airoha_npu_audit.global.fixture=keep && uci commit airoha_npu_audit"
+        )
+        expect("setAuditRules", {"rules": [rule]}, ok=True, hot_reloaded=True)
+        check(
+            "keep unrelated options",
+            cmd("uci", "-q", "get", "airoha_npu_audit.global.fixture").stdout.strip(),
+            "keep",
+        )
+        check("keep SQM bandwidth", call("getSqmStatus")["config"]["dl_kbps"], 123456)
+        write("tmp/fail-rules-load")
+        expect(
+            "setAuditRules",
+            {"rules": [rule]},
+            error="rules saved but hot reload failed",
+        )
+        (r / "tmp/fail-rules-load").unlink()
+        expect("setAuditRules", {"rules": []}, ok=True, count=0)
+        expect(
+            "readOafFile", {"target": "cfg", "offset": 0, "length": 30}, exists=False
+        )
+        expect("compileOafDb", {}, ok=False)
+
+        def upload(mode, hexdata="", target="cfg"):
+            return call("uploadOafFile", target=target, mode=mode, hex=hexdata)
+
+        for h in ["z1", "1"]:
+            check("bad hex", upload("start", h), {"error": "invalid hex"})
+        check(
+            "missing staging",
+            upload("append", "aa"),
+            {"error": "no upload in progress"},
+        )
+        check("start upload", upload("start", "2320"), {"size": 2})
+        check("append", upload("append", "74657374"), {"size": 6})
+        check("commit", upload("commit", "0a"), {"ok": True})
+        expect(
+            "readOafFile",
+            {"target": "cfg", "offset": 2, "length": 3},
+            hex="746573",
+            eof=False,
+        )
+        expect(
+            "readOafFile",
+            {"target": "cfg", "offset": 100, "length": 3},
+            hex="",
+            eof=True,
+        )
+        expect("compileOafDb", {}, ok=True)
+        check("stage invalid db", upload("start", "424144", "db"), {"ok": True})
+        check("invalid db", upload("commit", "", "db"), {"error": "invalid oaf.db"})
+        expect("clearOafRules", {"target": "cfg"}, ok=True)
+        expect(
+            "readOafFile", {"target": "db", "offset": 0, "length": 4}, hex="4f414644"
+        )
+        expect("clearOafRules", {"target": "all"}, ok=True)
+        for p, val in [
+            ("scaling_available_governors", "performance schedutil"),
+            ("scaling_available_frequencies", "500000 1000000 1400000"),
+            ("scaling_min_freq", "500000"),
+            ("scaling_max_freq", "1400000"),
+            ("scaling_governor", "schedutil"),
+        ]:
+            write("sys/devices/system/cpu/cpufreq/policy0/" + p, val + "\n")
+        expect("setGovernor", {"governor": "performance"}, result="ok")
+        expect(
+            "setGovernor", {"governor": "unknown"}, error="invalid governor: unknown"
+        )
+        expect("setMaxFreq", {"freq": 1000000}, result="ok")
+        expect(
+            "setMinFreq",
+            {"freq": 1400000},
+            error="min frequency 1400000 is above the current maximum 1000000",
+        )
+        expect("setMinFreq", {"freq": 500000}, result="ok")
+        expect("setOverclock", {"freq_mhz": 1}, error="frequency must be 500-1600 MHz")
+        expect("resetCpuFreq", {}, result="ok")
+        expect("setQdmaPool", {"desc": 1024}, ok=False)
+        expect("setQdmaPool", {"desc": 4096}, ok=True, reboot_required=True)
+        write("sys/devices/platform/soc/1fb50000.ethernet/qdma_hfwd_desc", "2048\n")
+        expect(
+            "setQdmaPool", {"desc": 4096}, ok=True, active_desc=4096, applied_live=True
+        )
+        phase = r / "tmp/on"
+        phase.unlink(missing_ok=True)
+        expect("setAuditRules", {"rules": [rule]}, ok=True, hot_reloaded=False)
+        expect("setSqmConfig", {"enabled": 1, "sched_mode": "sp"}, ok=True)
+        expect("setSqmConfig", {"enabled": 1, "sched_mode": "wrr"}, ok=True)
+        expect("setSqmConfig", {"enabled": 1, "sched_mode": "sp2wrr6"}, ok=True)
+        expect("setSqmConfig", {"enabled": 0}, ok=True)
+        readback = call("getAuditSnapshot").get("uci_rules")
+        check("rule round trip", readback, [rule])
+        check(
+            "db clear final",
+            call("readOafFile", target="db", offset=0, length=8),
+            {"exists": False},
+        )
+        print("TOTAL", count, "FAILURES", len(errors))
+        for e in errors:
+            print("FAIL", e)
+        if errors:
+            raise SystemExit(1)
+    finally:
+        for proc in reversed(daemons):
+            proc.terminate()
+            proc.wait(timeout=5)
+        subprocess.run(["umount", str(r / "proc.real")], check=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "rootfs", type=Path, help="OpenWrt build root with the Airoha audit package"
+    )
+    args = parser.parse_args()
+    image = args.rootfs.resolve()
+    if image == Path("/") or not (image / "usr/sbin/airoha-npu-audit").is_file():
+        parser.error("expected an OpenWrt staging root containing airoha-npu-audit")
+    if os.geteuid() != 0:
+        parser.error("run on the build host as root for chroot and mount namespaces")
+    if "LUCI_NPU_TEST_NAMESPACE" not in os.environ:
+        os.environ["LUCI_NPU_TEST_NAMESPACE"] = "1"
+        os.execvp(
+            "unshare",
+            [
+                "unshare",
+                "--mount",
+                "--pid",
+                "--fork",
+                sys.executable,
+                __file__,
+                str(image),
+            ],
+        )
+    with tempfile.TemporaryDirectory(prefix="luci-npu-regression.") as temp:
+        r = Path(temp) / "root"
+        shutil.copytree(image, r, symlinks=True)
+        plugin = (
+            Path(__file__).resolve().parents[1]
+            / "root/usr/libexec/rpcd/luci.airoha_npu"
+        )
+        shutil.copy2(plugin, r / "usr/libexec/rpcd/luci.airoha_npu")
+        (r / "dev/null").touch()
+        run_checks(r)
+
+
+if __name__ == "__main__":
+    main()
