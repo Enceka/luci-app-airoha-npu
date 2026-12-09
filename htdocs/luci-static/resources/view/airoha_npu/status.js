@@ -3,6 +3,7 @@
 'require poll';
 'require rpc';
 'require ui';
+'require airoha_npu.diagnostics as diagnostics';
 
 var callNpuStatus = rpc.declare({ object: 'luci.airoha_npu', method: 'getStatus', params: ['skip_ppe_counts'] });
 var callPpeEntries = rpc.declare({ object: 'luci.airoha_npu', method: 'getPpeEntries' });
@@ -1191,17 +1192,14 @@ function renderOcControls(soc, ocMin, ocMax) {
 	ocMax = parseInt(ocMax, 10) || 1600;
 	var inp = E('input', {
 		'id': 'anpu-oc-input', 'type': 'number', 'min': String(ocMin), 'max': String(ocMax),
-		'step': '50', 'value': String(Math.min(OC_TESTED_MHZ, ocMax)),
+		'required': '', 'step': '50', 'value': String(Math.min(OC_TESTED_MHZ, ocMax)),
 		'class': 'cbi-input-text anpu-oc-inp anpu-mono'
 	});
 	var btn = E('button', {
 		'type': 'button', 'class': 'anpu-btn anpu-btn-on',
 		'click': function() {
-			var f = parseInt(inp.value, 10);
-			if (isNaN(f) || f < ocMin || f > ocMax) {
-				ui.addNotification(null, E('p', {}, _('The frequency must be between %d and %d MHz').format(ocMin, ocMax)), 'error');
-				return;
-			}
+			if (!inp.reportValidity()) return;
+			var f = inp.valueAsNumber;
 			if (f > OC_TESTED_MHZ) confirmHighFreq(f).then(function(ok) { if (ok) applyOverclock(btn, f); });
 			else applyOverclock(btn, f);
 		}
@@ -2435,11 +2433,17 @@ return view.extend({
 										var btn = document.getElementById('anpu-qdma-apply');
 										btn.disabled = true;
 										callSetQdmaPool(parseInt(sel.value, 10)).then(function(r) {
-											if (r && r.reboot_required)
+											if (!r || !r.ok) {
+												ui.addNotification(null, E('p', {}, document.createTextNode(diagnostics.describe(r))), 'error');
+												return;
+											}
+											if (r.reboot_required)
 												ui.addNotification(null, E('p', {}, _('Saved. Reboot to apply the new QDMA pool.')), 'info');
 											else
 												ui.addNotification(null, E('p', {}, _('QDMA pool applied.')), 'info');
 											return refreshCpuNow();
+										}).catch(function() {
+											ui.addNotification(null, E('p', {}, document.createTextNode(diagnostics.describe({ error: 'transport' }))), 'error');
 										}).finally(function() {
 											btn.disabled = false;
 										});
