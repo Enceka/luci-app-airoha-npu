@@ -1134,9 +1134,6 @@ msgstr "NPU 流量审计"
 #~ msgid "Live L7 Domain Stream"
 #~ msgstr "实时 L7 域名流"
 
-#~ msgid "All"
-#~ msgstr "全部"
-
 #~ msgid "Client Behavior & Core 6 Risk Profiles"
 #~ msgstr "客户端行为与核心 6 风险画像"
 
@@ -1158,22 +1155,12 @@ msgstr "NPU 流量审计"
 #~ msgid "Save & Hot-Reload Rules"
 #~ msgstr "保存并热重载规则"
 
-#~ msgid "Bound only (BND)"
-#~ msgstr "仅显示已绑定 (BND)"
-
 #~ msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
 #~ msgstr "仅统计经由 CDM 通道的流量，硬件内部 PPE/WED 直通转发不计入此比例"
 
 #, javascript-format
 #~ msgid "Errors: %d"
 #~ msgstr "错误：%d"
-
-#~ msgid "Filter IP / port / MAC / type..."
-#~ msgstr "筛选 IP / 端口 / MAC / 类型..."
-
-#, javascript-format
-#~ msgid "Frame Engine register view is not enabled on this SoC (%s)"
-#~ msgstr "当前芯片平台（%s）未启用帧转发引擎寄存器视图"
 
 #~ msgid "Frame Engine status unavailable"
 #~ msgstr "无法获取帧转发引擎状态"
@@ -1186,223 +1173,15 @@ msgstr "NPU 流量审计"
 #~ msgid "HW Offload: %s%% (live) · total %s%%"
 #~ msgstr "硬件卸载：%s%%（实时）· 累计 %s%%"
 
-#~ msgid "Intra-BSS Wi-Fi Offload"
-#~ msgstr "同 BSS 无线直通卸载"
-
 #, javascript-format
 #~ msgid "Min Free: %d"
 #~ msgstr "最低空闲：%d"
 
-#~ msgid "Packets / Bytes"
-#~ msgstr "包数 / 流量"
-
-#~ msgid "STALL"
-#~ msgstr "停滞"
-
-#, javascript-format
-#~ msgid "Showing %d / %d (Bound %d, Total %d)"
-#~ msgstr "显示 %d / %d（已绑定 %d，总计 %d）"
-
-#~ msgid "Unbound IPv6 candidate slot"
-#~ msgstr "未绑定的 IPv6 候选槽位"
-
-#~ msgid "orig"
-#~ msgstr "原MAC"
-
-#~ msgid "preserve original source MAC"
-#~ msgstr "保持原始源 MAC"
-
 #~ msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
 #~ msgstr "授予 Airoha 芯片状态访问权限（NPU + CPU + 超频）"
 
-#~ msgid "OK"
-#~ msgstr "正常"
-
 #~ msgid "Wi-Fi TDMA / NPU Ring"
 #~ msgstr "Wi-Fi TDMA / NPU 环"
-
-#~ msgid "resolved via IPv6 neighbor table"
-#~ msgstr "通过 IPv6 邻居表解析"
-
-#~ msgid "WRED On"
-#~ msgstr "WRED 已启用"
-
-#~ msgid "WRED Off"
-#~ msgstr "WRED 已关闭"
-
-#, javascript-format
-#~ msgid "%d cores"
-#~ msgstr "%d 核"
-
-#, javascript-format
-#~ msgid "%d online clients"
-#~ msgstr "%d 台在线终端"
-
-#~ msgid "Access"
-#~ msgstr "接入方式"
-
-#~ msgid "All Healthy"
-#~ msgstr "全部正常"
-
-#~ msgid "Buffer %"
-#~ msgstr "缓冲水位 (%)"
-
-#~ msgid "CPU Path"
-#~ msgstr "CPU 慢路径"
-
-#~ msgid "CPU Slow Lane"
-#~ msgstr "CPU 慢车道"
-
-#~ msgid "CPU SoftIRQ"
-#~ msgstr "CPU 软中断"
-
-#~ msgid ""
-#~ "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/"
-#~ "NPU, or CPU."
-#~ msgstr ""
-#~ "点击任意终端可单独高亮其经由 PPE、Wi-Fi WED/NPU 或 CPU 的完整转发路径。"
-
-#~ msgid "Client Flow View"
-#~ msgstr "终端流量走向"
-
-#~ msgid "Client Live Traffic"
-#~ msgstr "终端实时流量"
-
-#~ msgid "Client Traffic Path"
-#~ msgstr "终端流量走向"
-
-#~ msgid "Congestion / Drops"
-#~ msgstr "拥塞 / 丢包"
-
-#, javascript-format
-#~ msgid "Drops: %s"
-#~ msgstr "丢包：%s"
-
-#~ msgid "Fair"
-#~ msgstr "一般"
-
-#~ msgid "First packet / fallback"
-#~ msgstr "首包建链 / 未卸载回落"
-
-#~ msgid "Flows / Bytes"
-#~ msgstr "流数 / 累计流量"
-
-#~ msgid "Free"
-#~ msgstr "空闲"
-
-#~ msgid "Good"
-#~ msgstr "良好"
-
-#~ msgid "HW"
-#~ msgstr "硬件"
-
-#~ msgid "HW Forward"
-#~ msgstr "硬件转发"
-
-#~ msgid "Hardware Offload"
-#~ msgstr "硬件卸载"
-
-#~ msgid ""
-#~ "Hardware counters read directly from AN7581 Frame Engine registers and "
-#~ "sysfs 64-bit MIBs."
-#~ msgstr "硬件计数直接来自 AN7581 帧转发引擎寄存器与 sysfs 64 位 MIB。"
-
-#~ msgid "Idle"
-#~ msgstr "待机"
-
-#~ msgid "Intra-BSS"
-#~ msgstr "同 BSS"
-
-#~ msgid "Intra-BSS Offload"
-#~ msgstr "同 BSS 直通"
-
-#, javascript-format
-#~ msgid "Intra-BSS: %d"
-#~ msgstr "同 BSS 直通：%d"
-
-#~ msgid "LAN"
-#~ msgstr "局域网"
-
-#~ msgid "LAN / Intra-BSS"
-#~ msgstr "内网 / 同 BSS 直通"
-
-#~ msgid "Live"
-#~ msgstr "实时"
-
-#~ msgid "Live Down / Up"
-#~ msgstr "实时下行 / 上行"
-
-#~ msgid "Live Forwarding Path"
-#~ msgstr "实时转发通路"
-
-#~ msgid "Live Rate"
-#~ msgstr "实时速率"
-
-#~ msgid "Local direct switching"
-#~ msgstr "芯片内直通 · 不经外网"
-
-#~ msgid "NPU Device"
-#~ msgstr "NPU 设备"
-
-#~ msgid "No clients"
-#~ msgstr "无终端"
-
-#~ msgid "No matching online clients"
-#~ msgstr "无匹配的在线终端"
-
-#~ msgid "Offload Path"
-#~ msgstr "卸载通路"
-
-#~ msgid "PPE Fast Lane"
-#~ msgstr "PPE 硬件快车道"
-
-#~ msgid "PPE Hardware"
-#~ msgstr "PPE 硬件直通"
-
-#~ msgid "Packet Rate"
-#~ msgstr "包速率 (Kpps)"
-
-#~ msgid "Pause"
-#~ msgstr "暂停"
-
-#~ msgid "Paused"
-#~ msgstr "已暂停"
-
-#, javascript-format
-#~ msgid "Peak: %s %s"
-#~ msgstr "峰值：%s %s"
-
-#~ msgid "Poor"
-#~ msgstr "较差"
-
-#~ msgid "Real-Time Forwarding Trend"
-#~ msgstr "实时转发趋势"
-
-#~ msgid "Resume"
-#~ msgstr "继续"
-
-#~ msgid "SoC Port View"
-#~ msgstr "芯片端口视图"
-
-#~ msgid "SoftIRQ"
-#~ msgstr "软中断"
-
-#~ msgid ""
-#~ "Switch between end-to-end client traffic flow and hardware GDM/CDM "
-#~ "architecture."
-#~ msgstr "支持在端到端终端流量走向与硬件 GDM/CDM 端口架构视图之间一键切换。"
-
-#~ msgid "Throughput"
-#~ msgstr "吞吐 (Mbps)"
-
-#~ msgid "Throughput / Offload"
-#~ msgstr "总吞吐 / 卸载率"
-
-#~ msgid "WAN / Upstream"
-#~ msgstr "外网 / 上游"
-
-#~ msgid "Wired"
-#~ msgstr "有线"
 
 
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js

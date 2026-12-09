@@ -1147,9 +1147,6 @@ msgstr "Auditoría de tráfico NPU"
 #~ msgid "Live L7 Domain Stream"
 #~ msgstr "Flujo de dominios L7 en vivo"
 
-#~ msgid "All"
-#~ msgstr "Todos"
-
 #~ msgid "Client Behavior & Core 6 Risk Profiles"
 #~ msgstr "Comportamiento de clientes y perfiles de riesgo del núcleo 6"
 
@@ -1171,26 +1168,6 @@ msgstr "Auditoría de tráfico NPU"
 #~ msgid "Save & Hot-Reload Rules"
 #~ msgstr "Guardar y recargar reglas"
 
-#, fuzzy
-#~ msgid "Fair"
-#~ msgstr ""
-#~ "#-#-#-#-#  airoha-npu.po  #-#-#-#-#\n"
-#~ "Tolerable\n"
-#~ "#-#-#-#-#  airoha-npu.po  #-#-#-#-#\n"
-#~ "Regular"
-
-#~ msgid "Good"
-#~ msgstr "Bueno"
-
-#~ msgid "Idle"
-#~ msgstr "Inactivo"
-
-#~ msgid "Poor"
-#~ msgstr "Malo"
-
-#~ msgid "Bound only (BND)"
-#~ msgstr "Solo enlazados (BND)"
-
 #~ msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
 #~ msgstr ""
 #~ "Solo canal CDM; el desvío directo PPE/WED por hardware no se contabiliza "
@@ -1199,15 +1176,6 @@ msgstr "Auditoría de tráfico NPU"
 #, javascript-format
 #~ msgid "Errors: %d"
 #~ msgstr "Errores: %d"
-
-#~ msgid "Filter IP / port / MAC / type..."
-#~ msgstr "Filtrar IP / puerto / MAC / tipo..."
-
-#, javascript-format
-#~ msgid "Frame Engine register view is not enabled on this SoC (%s)"
-#~ msgstr ""
-#~ "La vista de registros del motor de tramas no está habilitada en este SoC "
-#~ "(%s)"
 
 #~ msgid "Frame Engine status unavailable"
 #~ msgstr "Estado del motor de tramas no disponible"
@@ -1220,214 +1188,12 @@ msgstr "Auditoría de tráfico NPU"
 #~ msgid "HW Offload: %s%% (live) · total %s%%"
 #~ msgstr "Descarga HW: %s%% (en vivo) · total %s%%"
 
-#~ msgid "Intra-BSS Wi-Fi Offload"
-#~ msgstr "Descarga Wi-Fi intra-BSS"
-
 #, javascript-format
 #~ msgid "Min Free: %d"
 #~ msgstr "Mín. libre: %d"
 
-#~ msgid "Packets / Bytes"
-#~ msgstr "Paquetes / Bytes"
-
-#~ msgid "STALL"
-#~ msgstr "BLOQUEO"
-
-#, javascript-format
-#~ msgid "Showing %d / %d (Bound %d, Total %d)"
-#~ msgstr "Mostrando %d / %d (Enlazados %d, Total %d)"
-
-#~ msgid "Unbound IPv6 candidate slot"
-#~ msgstr "Ranura candidata IPv6 sin enlazar"
-
-#~ msgid "orig"
-#~ msgstr "orig"
-
-#~ msgid "preserve original source MAC"
-#~ msgstr "conservar MAC de origen original"
-
-#~ msgid "OK"
-#~ msgstr "Normal"
-
 #~ msgid "Wi-Fi TDMA / NPU Ring"
 #~ msgstr "Anillo Wi-Fi TDMA / NPU"
-
-#~ msgid "resolved via IPv6 neighbor table"
-#~ msgstr "resuelto mediante la tabla de vecinos IPv6"
-
-#~ msgid "WRED On"
-#~ msgstr "WRED activo"
-
-#~ msgid "WRED Off"
-#~ msgstr "WRED inactivo"
-
-#, javascript-format
-#~ msgid "%d clients"
-#~ msgstr "%d clientes"
-
-#, javascript-format
-#~ msgid "%d cores"
-#~ msgstr "%d núcleos"
-
-#, javascript-format
-#~ msgid "%d online clients"
-#~ msgstr "%d clientes en línea"
-
-#~ msgid "Access"
-#~ msgstr "Acceso"
-
-#~ msgid "All Healthy"
-#~ msgstr "Todo normal"
-
-#~ msgid "Buffer %"
-#~ msgstr "Búfer (%)"
-
-#~ msgid "CPU Path"
-#~ msgstr "Ruta CPU"
-
-#~ msgid "CPU Slow Lane"
-#~ msgstr "Ruta lenta CPU"
-
-#~ msgid "CPU SoftIRQ"
-#~ msgstr "SoftIRQ CPU"
-
-#~ msgid ""
-#~ "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/"
-#~ "NPU, or CPU."
-#~ msgstr ""
-#~ "Haga clic en un cliente para resaltar su ruta de reenvío por PPE, Wi-Fi "
-#~ "WED/NPU o CPU."
-
-#~ msgid "Client Flow View"
-#~ msgstr "Flujo de clientes"
-
-#~ msgid "Client Live Traffic"
-#~ msgstr "Tráfico en vivo de clientes"
-
-#~ msgid "Client Traffic Path"
-#~ msgstr "Ruta de tráfico de clientes"
-
-#~ msgid "Congestion / Drops"
-#~ msgstr "Congestión / Descartes"
-
-#, javascript-format
-#~ msgid "Drops: %s"
-#~ msgstr "Descartes: %s"
-
-#~ msgid "First packet / fallback"
-#~ msgstr "Primer paquete / respaldo"
-
-#~ msgid "Flows / Bytes"
-#~ msgstr "Flujos / Bytes"
-
-#~ msgid "Free"
-#~ msgstr "Libre"
-
-#~ msgid "HW"
-#~ msgstr "HW"
-
-#~ msgid "HW Forward"
-#~ msgstr "Reenvío HW"
-
-#~ msgid "Hardware Offload"
-#~ msgstr "Descarga HW"
-
-#~ msgid ""
-#~ "Hardware counters read directly from AN7581 Frame Engine registers and "
-#~ "sysfs 64-bit MIBs."
-#~ msgstr ""
-#~ "Contadores leídos directamente de los registros del motor de tramas "
-#~ "AN7581 y MIBs de 64 bits."
-
-#~ msgid "Intra-BSS"
-#~ msgstr "Intra-BSS"
-
-#~ msgid "Intra-BSS Offload"
-#~ msgstr "Descarga Intra-BSS"
-
-#, javascript-format
-#~ msgid "Intra-BSS: %d"
-#~ msgstr "Intra-BSS: %d"
-
-#~ msgid "LAN"
-#~ msgstr "LAN"
-
-#~ msgid "LAN / Intra-BSS"
-#~ msgstr "LAN / Intra-BSS"
-
-#~ msgid "Live"
-#~ msgstr "En vivo"
-
-#~ msgid "Live Down / Up"
-#~ msgstr "Bajada / Subida"
-
-#~ msgid "Live Forwarding Path"
-#~ msgstr "Ruta de reenvío en vivo"
-
-#~ msgid "Live Rate"
-#~ msgstr "Tasa en vivo"
-
-#~ msgid "Local direct switching"
-#~ msgstr "Conmutación local directa"
-
-#~ msgid "NPU Device"
-#~ msgstr "Dispositivo NPU"
-
-#~ msgid "No matching online clients"
-#~ msgstr "Sin clientes en línea coincidentes"
-
-#~ msgid "Offload Path"
-#~ msgstr "Ruta de descarga"
-
-#~ msgid "PPE Fast Lane"
-#~ msgstr "Vía rápida PPE"
-
-#~ msgid "PPE Hardware"
-#~ msgstr "PPE Hardware"
-
-#~ msgid "Packet Rate"
-#~ msgstr "Tasa de paquetes"
-
-#~ msgid "Pause"
-#~ msgstr "Pausar"
-
-#~ msgid "Paused"
-#~ msgstr "Pausado"
-
-#, javascript-format
-#~ msgid "Peak: %s %s"
-#~ msgstr "Pico: %s %s"
-
-#~ msgid "Real-Time Forwarding Trend"
-#~ msgstr "Tendencia de reenvío en tiempo real"
-
-#~ msgid "Resume"
-#~ msgstr "Reanudar"
-
-#~ msgid "SoC Port View"
-#~ msgstr "Vista de puertos SoC"
-
-#~ msgid "SoftIRQ"
-#~ msgstr "SoftIRQ"
-
-#~ msgid ""
-#~ "Switch between end-to-end client traffic flow and hardware GDM/CDM "
-#~ "architecture."
-#~ msgstr ""
-#~ "Cambie entre el flujo de clientes de extremo a extremo y la arquitectura "
-#~ "de puertos GDM/CDM."
-
-#~ msgid "Throughput"
-#~ msgstr "Rendimiento"
-
-#~ msgid "Throughput / Offload"
-#~ msgstr "Rendimiento / Descarga"
-
-#~ msgid "WAN / Upstream"
-#~ msgstr "WAN / Salida"
-
-#~ msgid "Wired"
-#~ msgstr "Cableado"
 
 #~ msgid "%d sta"
 #~ msgstr "%d estaciones"
