@@ -72,6 +72,49 @@ var css = [
 	'@container (max-width:480px){.na-preview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-preview table,.na-preview tbody{display:block}.na-preview tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-preview tr:last-child,.na-root .na-preview .na-table td{border-bottom:0}.na-preview td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:10px}.na-preview td[colspan]{grid-column:1/-1}}@media(prefers-reduced-motion:reduce){.na-arrow .na-flow{animation:none}}',
 	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{width:100%;max-width:100%}.na-root .na-throughput-legend .na-legend-item{min-height:0}.na-root .na-status{line-height:1.35}.na-overview-card .na-empty{padding:10px}.na-device-head .na-link .na-muted{color:var(--na-muted)}@container (max-width:520px){.na-pipeline-card{padding:7px 10px}.na-pipeline-card .na-chart-head{margin-bottom:4px}.na-stage{padding:3px 6px}.na-core-grid{margin-top:4px}.na-core strong,.na-stage strong{line-height:1.2}}',
 	'.na-root .na-link,.na-root .na-tabs [aria-selected="true"],.na-root .na-segmented [aria-pressed="true"]{color:var(--link-color,var(--na-primary))}',
+	'.na-root{--na-ctrl-h:34px;--na-ctrl-h-sm:30px}',
+	'.na-root .na-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 11px!important;margin:0!important;border-radius:7px!important;font-size:12px!important;font-weight:600;line-height:1!important;box-shadow:none!important}',
+	'.na-root .na-toolbar input,.na-root .na-toolbar select{height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;border-radius:7px!important;font-size:12px!important;padding:0 9px!important;margin:0!important}',
+	'.na-root .na-control-card{padding:14px 16px;display:flex;flex-direction:column;gap:12px}',
+	'.na-root .na-control-hdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding-bottom:9px;border-bottom:1px solid var(--na-border)}',
+	'.na-root .na-controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;margin-top:0}',
+	'.na-root .na-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.5px;font-weight:600;color:var(--na-muted);line-height:1.35}',
+	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{height:var(--na-ctrl-h)!important;min-height:var(--na-ctrl-h)!important;width:100%!important;padding:0 10px!important;border-radius:7px!important;font-size:12.5px!important;margin:0!important}',
+	'.na-switch-box{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--na-ctrl-h);padding:0 10px;border-radius:7px;border:1px solid var(--na-border);background:var(--na-sub);font-size:12px;font-weight:600;color:var(--na-fg);cursor:pointer;user-select:none}',
+	'.na-switch-box:hover{border-color:var(--na-primary)}',
+	'.na-root .na-switch-box{position:relative}',
+	'.na-root .na-switch{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden;clip-path:inset(50%);opacity:0}',
+	'.na-switch-track{position:relative;width:34px;height:19px;flex:0 0 34px;background:var(--na-border);border:1px solid var(--na-border);border-radius:999px;pointer-events:none}',
+	'.na-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}',
+	'.na-switch:checked + .na-switch-track{background:#16a34a;border-color:#16a34a}',
+	'.na-switch:checked + .na-switch-track::after{transform:translateX(15px)}',
+	'.na-switch:focus-visible + .na-switch-track{outline:2px solid var(--na-primary);outline-offset:2px}',
+	'.na-root .na-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:4px;background:var(--na-bg);border:1px solid var(--na-border);border-radius:10px;box-shadow:0 4px 14px rgba(15,23,42,.04)}',
+	'.na-root .na-tabs::-webkit-scrollbar{display:none}',
+	'.na-root .na-tabs .na-btn{border:0!important;border-radius:7px!important;height:var(--na-ctrl-h)!important;min-height:var(--na-ctrl-h)!important;padding:0 14px!important;background:transparent!important;color:var(--na-muted)!important;flex-shrink:0}',
+	'.na-root .na-tabs .na-btn:hover{background:var(--na-sub)!important;color:var(--na-fg)!important}',
+	'.na-root .na-tabs [aria-selected="true"]{background:var(--na-primary)!important;color:#fff!important;font-weight:700}',
+	'.na-proto-pills{display:flex;flex-wrap:wrap;gap:4px;padding:3px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:8px}',
+	'.na-proto-pills .na-btn{height:28px!important;min-height:28px!important;border:0!important;background:transparent!important;color:var(--na-muted)!important;border-radius:6px!important;padding:0 9px!important}',
+	'.na-proto-pills .na-btn[aria-pressed="true"]{background:var(--na-primary)!important;color:#fff!important}',
+	'.na-ranking-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
+	'.na-ranking-card{min-width:0}',
+	'.na-rank-row{grid-template-columns:minmax(150px,1.2fr) minmax(90px,1.8fr) auto!important}',
+	'.na-rank-name{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}',
+	'.na-rank-name small{color:var(--na-muted);font-size:10px;overflow:hidden;text-overflow:ellipsis}',
+	'.na-rank-row .na-bar-count{min-width:72px}',
+	'.na-file-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid var(--na-border)}.na-file-row:last-child{border-bottom:0}.na-file-row .na-file-actions{padding:0}.na-file-info{min-width:0;overflow-wrap:anywhere}.na-root .na-rule-editor{width:100%;min-height:128px;box-sizing:border-box;border:1px solid var(--na-border);border-radius:8px;padding:10px;font-family:ui-monospace,monospace}',
+	'.na-root .na-danger{border-color:#ef4444!important;color:#ef4444!important}.na-root .na-rule-value{width:100%;min-width:120px;box-sizing:border-box}.na-rule-switch{display:inline-flex;position:relative;align-items:center;cursor:pointer;min-height:28px}',
+	'.na-tab-count{padding:2px 6px;border-radius:999px;background:var(--na-border);color:var(--na-fg);font-size:10px;font-variant-numeric:tabular-nums}.na-root .na-tabs .na-btn{display:inline-flex;align-items:center;gap:6px}',
+	'.na-root .na-rule-table table{min-width:600px}.na-rule-row td:nth-child(5),.na-rule-row td:last-child{text-align:right}',
+	'@container (max-width:600px){.na-root .na-rule-table table,.na-rule-table tbody{display:block;min-width:0}.na-rule-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-rule-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-rule-table td{border:0;white-space:normal}.na-rule-table td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:11px}.na-rule-table td:nth-child(4){grid-column:1/-1;grid-row:3}.na-rule-table select{max-width:100%}}',
+	'.na-rank-name{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}',
+	'.na-rank-name small{color:var(--na-muted);font-size:10px;overflow:hidden;text-overflow:ellipsis}',
+	'.na-rank-row{grid-template-columns:minmax(150px,1.2fr) minmax(90px,1.8fr) auto!important}',
+	'@container (max-width:680px){.na-ranking-grid{grid-template-columns:1fr}.na-rank-row{grid-template-columns:minmax(110px,1fr) minmax(50px,1fr) auto!important}}',
+	'@container (max-width:920px){.na-root .na-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.na-root .na-grid{grid-template-columns:1fr}}',
+	'@container (max-width:600px){.na-root{--na-ctrl-h:38px;--na-ctrl-h-sm:34px}.na-root .na-card,.na-root .na-control-card{padding:12px}.na-root .na-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.na-root .na-toolbar-group{width:100%}.na-root .na-toolbar input,.na-root .na-toolbar select{flex:1 1 130px}}',
+	'@container (max-width:390px){.na-root .na-controls{grid-template-columns:1fr}}',
 ].join('');
 
 var state = {
@@ -93,6 +136,8 @@ var state = {
 	paused: false,
 	fileBusy: false,
 	cfgDirty: false,
+	cfgLoaded: false,
+	cfgLoadAttempted: false,
 	fileRevision: 0,
 	history: [],
 	counters: {},
@@ -309,6 +354,7 @@ function statusBadge(value) {
 function protocolLabel(value) {
 	var labels = {
 		QUIC: _('QUIC'),
+		UDP: 'UDP',
 		TLS_SNI: _('TLS SNI'),
 		QUIC_SNI: _('QUIC SNI'),
 		QUIC_INIT: _('QUIC Initial'),
@@ -418,7 +464,10 @@ function updateControls(config) {
 	if (controls && controls.contains(document.activeElement)) return;
 	config = config || {};
 	var enabled = find('na-enabled');
-	if (enabled) enabled.checked = n(config.enabled) === 1;
+	if (enabled) {
+		enabled.checked = n(config.enabled) === 1;
+		setText('na-enabled-lbl', enabled.checked ? _('Enabled') : _('Disabled'));
+	}
 	[
 		['na-dpi', config.dpi_mode],
 		['na-port', config.port_scan_thresh],
@@ -816,7 +865,7 @@ function swatch(color) {
 function protocolMatches(event, protocol) {
 	var key = engine(event);
 	return (
-		key === protocol ||
+		key === protocol || event.proto === protocol ||
 		(protocol === 'QUIC' && (key === 'QUIC_SNI' || key === 'QUIC_INIT'))
 	);
 }
@@ -1251,8 +1300,8 @@ function renderTimeline(data) {
 	clear(node);
 	node.appendChild(svg);
 }
-function renderDomains(data) {
-	var node = find('na-domains');
+function renderDomains(data, targetId) {
+	var node = find(targetId || 'na-domains');
 	if (!node) return;
 	var aggregate = Object.create(null);
 	(data.events || []).forEach(function (event) {
@@ -1349,7 +1398,7 @@ function renderDomains(data) {
 function renderAnalytics(data) {
 	renderCharts();
 	renderComposition(data);
-	renderDomains(data);
+	renderDomains(data, 'na-overview-domains');
 	renderDeviceMatrix(data);
 	renderTimeline(data);
 }
@@ -1385,78 +1434,44 @@ function categoryRows(data) {
 	});
 }
 function renderRankings(data) {
-	var categories = categoryRows(data),
-		oaf = data.oaf || {};
-	var total = categories.reduce(function (sum, item) {
-		return sum + n(item.hits);
-	}, 0);
-	function shareCell(hits, denominator) {
-		var ratio = share(hits, denominator);
-		return el('td', {}, [
-			el('span', { class: 'na-bar-track na-share' }, [
-				el('span', { class: 'na-bar-fill', style: 'width:' + ratio }),
-			]),
-			ratio,
-		]);
+	var categories = categoryRows(data);
+	var total = categories.reduce(function (sum, item) { return sum + n(item.hits); }, 0);
+
+	function renderRows(nodeId, items, field, denominator, key) {
+		var node = find(nodeId);
+		if (!node) return;
+		clear(node);
+		items = items.filter(function (item) { return n(item.hits) > 0; });
+		if (!items.length) {
+			node.appendChild(empty(_('No matching records')));
+			return;
+		}
+		items.slice(0, 8).forEach(function (item) {
+			node.appendChild(button([
+				el('span', { class: 'na-rank-name' }, [
+					el('strong', {}, item.name),
+					item.cat_name ? el('small', {}, item.cat_name) : null,
+				]),
+				progressBar(denominator ? n(item.hits) / denominator : 0),
+				el('span', { class: 'na-bar-count' },
+					num(item.hits) + ' · ' + share(item.hits, denominator)),
+			], function () {
+				jumpToStream(field, key(item));
+			}, { class: 'na-bar-row na-rank-row' }));
+		});
 	}
-	var catNode = find('na-category-table'),
-		appNode = find('na-app-table');
-	clear(catNode);
-	clear(appNode);
-	catNode.appendChild(
-		table(
-			[_('Category'), _('Event hits'), _('Estimated traffic'), _('Share')],
-			categories.map(function (item) {
-				return el('tr', {}, [
-					el('td', {}, [
-						button(
-							item.name,
-							function () {
-								jumpToStream('category', categoryKey(item));
-							},
-							{ class: 'na-link' },
-						),
-					]),
-					cell(num(item.hits)),
-					cell(item.bytes == null ? '—' : bytes(item.bytes)),
-					shareCell(item.hits, total),
-				]);
-			}),
-		),
+
+	renderRows(
+		'na-app-table',
+		(data.top_apps || []).slice().sort(function (a, b) {
+			return n(b.hits) - n(a.hits);
+		}),
+		'app',
+		n((data.oaf || {}).classified_events),
+		function (item) { return appKey({ app_name: item.name, app_id: item.app_id }); },
 	);
-	appNode.appendChild(
-		table(
-			[
-				_('Application'),
-				_('Category'),
-				_('Application ID'),
-				_('Event hits'),
-				_('Estimated traffic'),
-				_('Share'),
-			],
-			(data.top_apps || []).map(function (item) {
-				return el('tr', {}, [
-					el('td', {}, [
-						button(
-							item.name,
-							function () {
-								jumpToStream(
-									'app',
-									appKey({ app_name: item.name, app_id: item.app_id }),
-								);
-							},
-							{ class: 'na-link' },
-						),
-					]),
-					cell(item.cat_name),
-					cell(item.app_id),
-					cell(num(item.hits)),
-					cell(bytes(item.bytes)),
-					shareCell(item.hits, oaf.classified_events),
-				]);
-			}),
-		),
-	);
+	renderRows('na-category-table', categories, 'category', total, categoryKey);
+	renderDomains(data);
 }
 function eventMatches(event) {
 	var hay = [
@@ -1521,6 +1536,9 @@ function renderFilters() {
 		filters.push([_('Protocol'), protocolLabel(state.protocol), 'protocol']);
 	var protocol = find('na-protocol');
 	if (protocol) protocol.value = state.protocol;
+	state.root.querySelectorAll('.na-proto-pills button').forEach(function (button) {
+		button.setAttribute('aria-pressed', String(button.dataset.protocol === state.protocol));
+	});
 	var categories = categoryOptions(state.data);
 	if (state.category)
 		filters.push([
@@ -1975,14 +1993,19 @@ function renderAlerts(data) {
 	);
 }
 function ruleRow(rule) {
-	return el('tr', { class: 'na-rule-row' }, [
+	var row = el('tr', { class: 'na-rule-row' }, [
 		el('td', {}, [
-			el('input', {
-				type: 'checkbox',
-				class: 'na-rule-enabled',
-				checked: n(rule.enabled) === 1,
-				change: rulesEdited,
-			}),
+			el('label', { class: 'na-rule-switch' }, [
+				el('input', {
+					type: 'checkbox',
+					class: 'na-rule-enabled na-switch',
+					role: 'switch',
+					'aria-label': _('Enabled'),
+					checked: n(rule.enabled) === 1,
+					change: rulesEdited,
+				}),
+				el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }),
+			]),
 		]),
 		el('td', {}, [
 			el('select', { class: 'na-rule-type', change: rulesEdited }, [
@@ -2013,7 +2036,7 @@ function ruleRow(rule) {
 			el(
 				'button',
 				{
-					class: 'na-btn',
+					class: 'na-btn na-danger',
 					type: 'button',
 					click: function () {
 						this.closest('tr').remove();
@@ -2024,7 +2047,14 @@ function ruleRow(rule) {
 			),
 		]),
 	]);
+	Array.from(row.children).forEach(function (cell, index) {
+		cell.dataset.label = ruleHeaders[index];
+	});
+	return row;
 }
+var ruleHeaders = [
+	_('Enabled'), _('Type'), _('Severity'), _('Value'), _('Matches'), _('Action'),
+];
 function readRule(row) {
 	return {
 		enabled: row.querySelector('.na-rule-enabled').checked ? 1 : 0,
@@ -2230,7 +2260,12 @@ function makeTabs() {
 		{ class: 'na-tabs', role: 'tablist', 'aria-label': _('Audit views') },
 		tabs.map(function (item, index) {
 			return button(
-				item[1],
+				[
+					item[1],
+					item[0] === 'stream' || item[0] === 'clients'
+						? el('span', { id: 'na-count-' + item[0], class: 'na-tab-count' })
+						: null,
+				],
 				function () {
 					selectTab(item[0]);
 				},
@@ -2285,6 +2320,8 @@ function renderOverviewStrip(data) {
 		oaf = data.oaf || {},
 		rings = data.rings || {};
 	var latest = state.history[state.history.length - 1] || {};
+	setText('na-count-stream', num((data.events || []).length));
+	setText('na-count-clients', num((data.alerts || []).length));
 	var events = data.events || [],
 		clients = new Set(),
 		hosts = new Set(),
@@ -2526,7 +2563,8 @@ function updateFileButtons() {
 		.forEach(function (node) {
 			var required = node.dataset.file;
 			node.disabled =
-				state.fileBusy || (required ? !files[required + '_exists'] : false);
+				state.fileBusy || (required ? !files[required + '_exists'] : false) ||
+				(node.id === 'na-cfg-save' && !state.cfgLoaded && !state.cfgDirty);
 		});
 }
 async function fileAction(target, action) {
@@ -2551,6 +2589,7 @@ async function fileAction(target, action) {
 function setCfg(value) {
 	find('na-cfg-editor').value = value;
 	state.cfgDirty = false;
+	state.cfgLoaded = true;
 	setText('na-cfg-dirty', '');
 }
 function canReplaceCfg() {
@@ -2580,6 +2619,7 @@ function renderOafFiles(data) {
 		'na-db-generation',
 		oaf.has_db ? _('Active generation: %s').format(num(oaf.gen)) : '',
 	);
+	setText('na-oaf-counts', oaf.loaded ? oafCounts(oaf) : '');
 	setText(
 		'na-cfg-status',
 		files.cfg_exists
@@ -2589,12 +2629,26 @@ function renderOafFiles(data) {
 			: _('Not imported'),
 	);
 	updateFileButtons();
+	if (!state.cfgLoadAttempted && !state.cfgDirty && !state.fileBusy) {
+		state.cfgLoadAttempted = true;
+		if (files.cfg_exists)
+			fileAction('cfg', async function () {
+				var revision = state.fileRevision;
+				var content = decodeCfg(await readFile('cfg'));
+				if (revision === state.fileRevision) setCfg(content);
+			});
+		else {
+			setCfg('');
+			updateFileButtons();
+		}
+	}
 }
-function ruleFileCard(target) {
+function ruleFileRow(target) {
 	var database = target === 'db',
 		filename = database ? 'oaf.db' : 'custom_oaf.cfg';
 	var input = el('input', {
 		type: 'file',
+		style: 'display:none',
 		accept: database ? '.db,.bin' : '.cfg,.txt',
 		'aria-label': _('Select %s file').format(filename),
 	});
@@ -2607,11 +2661,10 @@ function ruleFileCard(target) {
 			required ? { 'data-file': required } : {},
 		);
 	}
-	var upload = action(
-		_('Upload and hot-load %s').format(filename),
-		async function () {
+	input.addEventListener('change', function () {
+		if (!input.files.length) return;
+		return fileAction(target, async function () {
 			var file = input.files[0];
-			if (!file) throw new Error(_('Select a file first'));
 			if (file.size > (database ? 393216 : 262144))
 				throw new Error(_('OAF file is too large'));
 			if (!database && !canReplaceCfg()) return false;
@@ -2620,9 +2673,11 @@ function ruleFileCard(target) {
 			var content = database ? '' : decodeCfg(raw);
 			await uploadFile(target, raw);
 			if (!database && revision === state.fileRevision) setCfg(content);
-			input.value = '';
-		},
-	);
+		}).finally(function () { input.value = ''; });
+	});
+	var upload = button(database ? _('Upload %s').format(filename) : _('Import .cfg'), function () {
+		input.click();
+	});
 	var clearFile = action(
 		_('Clear %s').format(filename),
 		async function () {
@@ -2639,16 +2694,18 @@ function ruleFileCard(target) {
 		},
 		target,
 	);
+	clearFile.classList.add('na-danger');
 	var controls = [input, upload];
+	if (!database)
+		controls.push(action(
+			_('Compile oaf.db from custom rules'),
+			async function () {
+				oafResult(await callCompile());
+			},
+			'cfg',
+		));
 	if (database)
 		controls.push(
-			action(
-				_('Compile oaf.db from custom rules'),
-				async function () {
-					oafResult(await callCompile());
-				},
-				'cfg',
-			),
 			action(
 				_('Download oaf.db'),
 				async function () {
@@ -2663,58 +2720,58 @@ function ruleFileCard(target) {
 			),
 		);
 	controls.push(clearFile);
-	var contents = [
-		el('strong', { id: 'na-' + target + '-status' }),
-		database ? el('span', { class: 'na-meta', id: 'na-db-generation' }) : null,
+	return el('div', { class: 'na-file-row' }, [
+		el('div', { class: 'na-file-info' }, [
+			el('strong', {}, filename),
+			el('div', { class: 'na-meta', id: 'na-' + target + '-status' }),
+			database ? el('span', { class: 'na-meta', id: 'na-db-generation' }) : null,
+			el('span', { class: 'na-transfer', id: 'na-transfer-' + target, role: 'status' }),
+		]),
 		el('div', { class: 'na-toolbar-group na-file-actions' }, controls),
-		el('span', {
-			class: 'na-transfer',
-			id: 'na-transfer-' + target,
-			role: 'status',
+	]);
+}
+function ruleEditorCard() {
+	var target = 'cfg';
+	function action(label, task, required) {
+		return button(label, function () { return fileAction(target, task); },
+			required ? { 'data-file': required } : {});
+	}
+	var save = action(_('Save and compile'), async function () {
+		var revision = state.fileRevision,
+			content = find('na-cfg-editor').value;
+		await uploadFile(target, new TextEncoder().encode(content));
+		if (revision === state.fileRevision) setCfg(content);
+		oafResult(await callCompile());
+	});
+	save.classList.add('na-btn-primary');
+	save.id = 'na-cfg-save';
+	return el('section', { class: 'na-card na-stack' }, [
+		el('div', { class: 'na-toolbar' }, [
+			el('h2', { class: 'na-title' }, _('Edit custom_oaf.cfg')),
+			el('div', { class: 'na-toolbar-group na-file-actions' }, [save]),
+		]),
+		el('textarea', {
+			class: 'na-rule-editor',
+			id: 'na-cfg-editor',
+			spellcheck: 'false',
+			'aria-label': _('UTF-8 rule editor'),
+			input: function () {
+				state.cfgDirty = true;
+				state.fileRevision++;
+				setText('na-cfg-dirty', _('Unsaved changes'));
+				updateFileButtons();
+			},
 		}),
-	];
-	if (!database)
-		contents.push(
-			el('details', {}, [
-				el('summary', {}, _('UTF-8 rule editor')),
-				el('textarea', {
-					class: 'na-rule-editor',
-					id: 'na-cfg-editor',
-					spellcheck: 'false',
-					'aria-label': _('UTF-8 rule editor'),
-					input: function () {
-						state.cfgDirty = true;
-						state.fileRevision++;
-						setText('na-cfg-dirty', _('Unsaved changes'));
-					},
-				}),
-				el('div', { class: 'na-toolbar-group na-file-actions' }, [
-					action(
-						_('Load current rules'),
-						async function () {
-							if (!canReplaceCfg()) return false;
-							var revision = state.fileRevision;
-							var content = decodeCfg(await readFile(target));
-							if (revision === state.fileRevision) setCfg(content);
-						},
-						'cfg',
-					),
-					action(_('Save and hot-reload to NPU'), async function () {
-						var revision = state.fileRevision,
-							content = find('na-cfg-editor').value;
-						await uploadFile(target, new TextEncoder().encode(content));
-						if (revision === state.fileRevision) setCfg(content);
-					}),
-					el('span', { class: 'na-dirty', id: 'na-cfg-dirty' }),
-				]),
-			]),
-		);
-	return card(
-		database
-			? _('External compiled rules (oaf.db)')
-			: _('Custom text rules (custom_oaf.cfg)'),
-		contents,
-	);
+		el('div', { class: 'na-toolbar-group na-file-actions' }, [
+			action(_('Load current rules'), async function () {
+				if (!canReplaceCfg()) return false;
+				var revision = state.fileRevision;
+				var content = decodeCfg(await readFile(target));
+				if (revision === state.fileRevision) setCfg(content);
+			}, 'cfg'),
+			el('span', { class: 'na-dirty', id: 'na-cfg-dirty' }),
+		]),
+	]);
 }
 
 function overviewCard(title, action, children, cls) {
@@ -2775,12 +2832,18 @@ function dashboard(data) {
 				button(_('Export CSV'), exportCsv),
 			]),
 		]),
-		overviewStrip(),
-		makeTabs(),
-		pane('overview', [
-			el('details', { class: 'na-card na-control-strip' }, [
-				el('summary', { class: 'na-title' }, _('Auditor controls')),
-				el('div', { class: 'na-toolbar na-block' }, [
+		el('section', { class: 'na-card na-control-card' }, [
+			el('div', { class: 'na-control-hdr' }, [
+				el('div', {}, [
+					el('h2', { class: 'na-title' }, _('Auditor controls')),
+					el(
+						'p',
+						{ class: 'na-subtitle' },
+						_('Enable or stop NPU Cores 4/5/6 DPI pipeline and configure anomaly thresholds'),
+					),
+				]),
+				el('div', { class: 'na-toolbar-group' }, [
+					el('span', { id: 'na-config-state', class: 'na-dirty' }),
 					el(
 						'button',
 						{
@@ -2792,54 +2855,6 @@ function dashboard(data) {
 							},
 						},
 						data.running === true ? _('Stop Auditor') : _('Start Auditor'),
-					),
-				]),
-				el('p', { class: 'na-muted' }, _('Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters.')),
-				el('div', { class: 'na-controls' }, [
-					el('label', { class: 'na-field' }, [
-						_('Enable Auditor'),
-						el('input', {
-							id: 'na-enabled',
-							type: 'checkbox',
-							checked: n(cfg.enabled) === 1,
-							change: configEdited,
-						}),
-					]),
-					el('label', { class: 'na-field' }, [
-						_('DPI Mode'),
-						el('select', { id: 'na-dpi', change: configEdited }, [
-							option(
-								'1',
-								_('L7 ports: 53/80/443/8080/8443'),
-								n(cfg.dpi_mode) === 1,
-							),
-							option('2', _('All bound flows'), n(cfg.dpi_mode) === 2),
-							option('0', _('Off'), n(cfg.dpi_mode) === 0),
-						]),
-					]),
-					controlInput(
-						'na-port',
-						_('Port scan threshold'),
-						cfg.port_scan_thresh,
-						[5, 255],
-					),
-					controlInput(
-						'na-fanout',
-						_('Fanout threshold'),
-						cfg.fanout_thresh,
-						[5, 255],
-					),
-					controlInput(
-						'na-flood',
-						_('Flow flood threshold'),
-						cfg.flow_flood_thresh,
-						[16, 4096],
-					),
-					controlInput(
-						'na-samples',
-						_('Maximum sample packets'),
-						cfg.max_sample_pkts,
-						[1, 63],
 					),
 					el(
 						'button',
@@ -2853,8 +2868,76 @@ function dashboard(data) {
 						_('Save and apply'),
 					),
 				]),
-				el('span', { id: 'na-config-state', class: 'na-dirty' }),
 			]),
+			el('p', { class: 'na-muted' }, _('Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters.')),
+			el('div', { class: 'na-controls' }, [
+				el('div', { class: 'na-field' }, [
+					el('span', {}, _('Enable Auditor')),
+					el('label', { class: 'na-switch-box' }, [
+						el(
+							'span',
+							{ id: 'na-enabled-lbl' },
+							n(cfg.enabled) === 1 ? _('Enabled') : _('Disabled'),
+						),
+						el('input', {
+							id: 'na-enabled',
+							class: 'na-switch',
+							type: 'checkbox',
+							role: 'switch',
+							'aria-label': _('Enable Auditor'),
+							checked: n(cfg.enabled) === 1,
+							change: function () {
+								setText(
+									'na-enabled-lbl',
+									this.checked ? _('Enabled') : _('Disabled'),
+								);
+								configEdited();
+							},
+						}),
+						el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }),
+					]),
+				]),
+				el('label', { class: 'na-field' }, [
+					_('DPI Mode'),
+					el('select', { id: 'na-dpi', change: configEdited }, [
+						option(
+							'1',
+							_('L7 ports: 53/80/443/8080/8443'),
+							n(cfg.dpi_mode) === 1,
+						),
+						option('2', _('All bound flows'), n(cfg.dpi_mode) === 2),
+						option('0', _('Off'), n(cfg.dpi_mode) === 0),
+					]),
+				]),
+				controlInput(
+					'na-port',
+					_('Port scan threshold'),
+					cfg.port_scan_thresh,
+					[5, 255],
+				),
+				controlInput(
+					'na-fanout',
+					_('Fanout threshold'),
+					cfg.fanout_thresh,
+					[5, 255],
+				),
+				controlInput(
+					'na-flood',
+					_('Flow flood threshold'),
+					cfg.flow_flood_thresh,
+					[16, 4096],
+				),
+				controlInput(
+					'na-samples',
+					_('Maximum sample packets'),
+					cfg.max_sample_pkts,
+					[1, 63],
+				),
+			]),
+		]),
+		overviewStrip(),
+		makeTabs(),
+		pane('overview', [
 			overviewCard(
 				_('Real-time hardware pipeline'),
 				el(
@@ -2941,7 +3024,7 @@ function dashboard(data) {
 					el('div', { class: 'na-domain-heading' }, [
 						el('h3', { class: 'na-title' }, _('Top 6 domains')),
 					]),
-					el('div', { id: 'na-domains', class: 'na-domain-list' }),
+					el('div', { id: 'na-overview-domains', class: 'na-domain-list' }),
 				]),
 			]),
 			overviewCard(
@@ -2957,8 +3040,17 @@ function dashboard(data) {
 			),
 		]),
 		pane('rankings', [
-			card(_('Category breakdown'), [el('div', { id: 'na-category-table' })]),
-			card(_('Top identified apps'), [el('div', { id: 'na-app-table' })]),
+			el('div', { class: 'na-ranking-grid' }, [
+				overviewCard(_('Top identified apps'), el('span', { class: 'na-pill' }, 'OAF 实时匹配'), [
+					el('div', { id: 'na-app-table' }),
+				], 'na-ranking-card'),
+				overviewCard(_('Application categories'), el('span', { class: 'na-pill' }, '按命中事件'), [
+					el('div', { id: 'na-category-table' }),
+				], 'na-ranking-card'),
+			]),
+			overviewCard(_('Top target domains / SNI'), el('span', { class: 'na-pill' }, 'TLS · QUIC · DNS'), [
+				el('div', { id: 'na-domains', class: 'na-domain-list' }),
+			], 'na-ranking-card'),
 		]),
 		pane('stream', [
 			el('section', { class: 'na-card' }, [
@@ -2972,6 +3064,14 @@ function dashboard(data) {
 						),
 					]),
 					el('div', { class: 'na-toolbar-group' }, [
+						el('div', { class: 'na-proto-pills', role: 'group', 'aria-label': _('All protocols') },
+							[['ALL', _('All')], ['TLS_SNI', 'TLS'], ['QUIC', 'QUIC'], ['DNS_QUERY', 'DNS'], ['UDP', 'UDP']].map(function (item) {
+								var key = item[0];
+								return button(item[1], function () {
+									state.protocol = key;
+									renderEvents(state.data);
+								}, { class: 'na-btn', 'data-protocol': key, 'aria-pressed': String(state.protocol === key) });
+							})),
 						el('input', {
 							id: 'na-search',
 							placeholder: _('Search client, domain or app'),
@@ -2994,6 +3094,7 @@ function dashboard(data) {
 							[
 								option('ALL', _('All protocols'), true),
 								option('QUIC', _('QUIC')),
+								option('UDP', 'UDP'),
 							].concat(
 								engines.concat(otherEngines).map(function (item) {
 									return option(item[0], protocolLabel(item[0]));
@@ -3044,21 +3145,21 @@ function dashboard(data) {
 			]),
 		]),
 		pane('rules', [
-			el(
-				'div',
-				{ class: 'na-notice' },
-				_(
-					'Firmware ships with no built-in rules. Import an external database or custom rules as needed.',
-				),
-			),
-			el('div', { class: 'na-grid' }, [
-				ruleFileCard('db'),
-				ruleFileCard('cfg'),
+			el('div', { class: 'na-ranking-grid' }, [
+				el('section', { class: 'na-card na-stack' }, [
+					el('div', { class: 'na-toolbar' }, [
+						el('h2', { class: 'na-title' }, _('External OAF rule files') + ' (oaf.db / custom_oaf.cfg)'),
+						el('span', { id: 'na-oaf-counts', class: 'na-meta' }),
+					]),
+					ruleFileRow('db'),
+					ruleFileRow('cfg'),
+				]),
+				ruleEditorCard(),
 			]),
 			el('section', { class: 'na-card' }, [
 				el('div', { class: 'na-toolbar' }, [
 					el('div', {}, [
-						el('h2', { class: 'na-title' }, _('Core 6 high-risk watchlist')),
+						el('h2', { class: 'na-title' }, _('Custom audit alert rules (UCI hot reload)')),
 						el(
 							'p',
 							{ class: 'na-subtitle' },
@@ -3103,20 +3204,13 @@ function dashboard(data) {
 						),
 					]),
 				]),
-				el('div', { class: 'na-table' }, [
+				el('div', { class: 'na-table na-rule-table' }, [
 					el('table', {}, [
 						el('thead', {}, [
 							el(
 								'tr',
 								{},
-								[
-									_('Enabled'),
-									_('Type'),
-									_('Severity'),
-									_('Value'),
-									_('Matches'),
-									_('Action'),
-								].map(function (header) {
+								ruleHeaders.map(function (header) {
 									return el('th', {}, header);
 								}),
 							),
