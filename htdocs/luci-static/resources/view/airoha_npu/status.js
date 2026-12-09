@@ -121,11 +121,11 @@ var viewCSS = '\
 .anpu-dl-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid var(--anpu-bd-low);font-size:12px;color:var(--anpu-fg-2)}\
 .anpu-dl-row:last-child{border-bottom:0;padding-bottom:0}\
 .anpu-qdma-controls{display:flex;align-items:center;gap:8px;margin-inline-start:auto;max-width:100%;min-width:0}\
-.anpu-qdma-controls select{width:11rem!important;min-width:0!important;max-width:100%;height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;margin:0!important}\
+.anpu-qdma-controls select{width:11rem!important;min-width:0!important;max-width:100%;height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;padding:0 2rem 0 8px!important;font-size:12px!important;line-height:normal!important;margin:0!important}\
 .anpu-qdma-controls .anpu-btn{flex-shrink:0}\
 .anpu-ctrl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\
 .anpu-ctrl-lbl{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--anpu-muted);min-width:0}\
-.anpu-ctrl-lbl select{width:100%!important;min-width:0!important;height:var(--anpu-ctrl-h)!important;min-height:var(--anpu-ctrl-h)!important;padding:0 24px 0 8px!important;font-size:12px!important;margin:0!important;border-radius:7px!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
+.anpu-ctrl-lbl select{width:100%!important;min-width:0!important;height:var(--anpu-ctrl-h)!important;min-height:var(--anpu-ctrl-h)!important;padding:0 24px 0 8px!important;font-size:12px!important;margin:0!important;border-radius:7px!important;background-color:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
 .anpu-oc-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px solid var(--anpu-bd-low);font-size:12px}\
 .anpu-oc-inp{width:88px!important;min-width:74px!important;height:var(--anpu-ctrl-h-sm)!important;min-height:var(--anpu-ctrl-h-sm)!important;padding:0 8px!important;font-size:12px!important;margin:0!important;border-radius:7px!important;background:var(--anpu-bg-inp)!important;color:var(--anpu-fg)!important;border-color:var(--anpu-bd)!important}\
 .anpu-kpi-card{border-top:3px solid var(--anpu-accent,var(--anpu-pri))}\
