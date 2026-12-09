@@ -2568,3 +2568,23 @@ msgstr "Q3 · Predeterminada"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "Meter"
 msgstr "Medidor"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "flow entries"
+msgstr "entradas de flujo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Queue"
+msgstr "Cola"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Current entries"
+msgstr "Entradas actuales"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Cumulative hits"
+msgstr "Aciertos acumulados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column."
+msgstr "Las entradas corresponden al último escaneo de la tabla de flujos de hardware. Los aciertos cuentan eventos de clasificación y se conservan al caducar los flujos. Cada barra indica la proporción de la cola en su columna."

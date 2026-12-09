@@ -2340,3 +2340,23 @@ msgstr ""
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "Meter"
 msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "flow entries"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Queue"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Current entries"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Cumulative hits"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column."
+msgstr ""

@@ -82,14 +82,13 @@ var CSS = [
 	'.ns-details{border-top:1px solid var(--ns-border-low);padding-top:10px}',
 	'.ns-details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ns-primary);user-select:none}',
 	'.ns-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px;align-items:stretch}',
-	'.ns-qlist{display:flex;flex-direction:column;gap:6px}',
-	'.ns-qrow{display:grid;grid-template-columns:124px 44px minmax(60px,1fr) 114px;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;background:var(--ns-sub);border:1px solid var(--ns-border-low);font-size:11.5px}',
-	'.ns-qname{display:flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-	'.ns-qrole{font-size:10px;font-weight:700;text-align:center;padding:2px 4px;border-radius:5px;background:var(--ns-bg);border:1px solid var(--ns-border);color:var(--ns-muted)}',
+	'.ns-root table.ns-queues{width:100%;table-layout:fixed;border-collapse:collapse;margin:0;font-size:12px;color:var(--ns-fg)}',
+	'.ns-root table.ns-queues th,.ns-root table.ns-queues td{width:33.333%;padding:5px 4px;text-align:end;vertical-align:middle;border:0;border-bottom:1px solid var(--ns-border-low);overflow-wrap:anywhere}',
+	'.ns-queues thead th{color:var(--ns-muted);font-size:11px}.ns-root table.ns-queues th:first-child{text-align:start}',
+	'.ns-qname{display:flex;align-items:center;gap:5px}.ns-qcount{display:block;font-size:12px;line-height:1.4}.ns-queues .ns-qtrack{height:4px;margin-top:2px}',
 	'.ns-qdot{width:8px;height:8px;border-radius:50%;flex:0 0 8px}',
 	'.ns-qtrack{height:7px;border-radius:999px;background:var(--ns-track);overflow:hidden}',
 	'.ns-qfill{height:100%;border-radius:999px;transition:width .25s ease}',
-	'.ns-qmeta{text-align:right;font-size:11px;color:var(--ns-muted);font-variant-numeric:tabular-nums;white-space:nowrap}',
 	'.ns-meter-box{background:var(--ns-sub);border:1px solid var(--ns-border-low);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}',
 	'.ns-meter-head{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px}',
 	'.ns-chart-wrap{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:16px 8px 6px;width:100%;height:230px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
@@ -104,21 +103,21 @@ var CSS = [
 	'.ns-dirty{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:rgba(217,119,6,.15);color:#d97706;font-size:11px;font-weight:700}',
 	'.ns-notice{padding:12px 15px;border-left:4px solid var(--ns-primary);background:var(--ns-sub);border-radius:8px;font-size:12.5px}',
 	'@container (max-width:860px){.ns-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-grid{grid-template-columns:1fr}.ns-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
-	'@container (max-width:560px){.ns-root{--ns-ctrl-h:38px;--ns-ctrl-h-sm:34px}.ns-card{padding:12px}.ns-qrow{grid-template-columns:104px minmax(40px,1fr) 92px;gap:6px}.ns-qrole{display:none}.ns-chart-wrap{height:190px}.ns-kpi strong{font-size:17px}}',
+	'@container (max-width:560px){.ns-root{--ns-ctrl-h:38px;--ns-ctrl-h-sm:34px}.ns-card{padding:12px}.ns-chart-wrap{height:190px}.ns-kpi strong{font-size:17px}}',
 	'@container (max-width:390px){.ns-form-grid{grid-template-columns:1fr}}',
 	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-track:var(--surface-contrast,var(--background-color-medium,#3c3c3c));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545);--ns-border-low:var(--border-muted,#333)}}',
 	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--ns-bg:var(--surface-color,var(--background-color-high,#252526));--ns-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--ns-track:var(--surface-contrast,var(--background-color-medium,#3c3c3c));--ns-fg:var(--text-color-highest,#e6e6e6);--ns-muted:var(--text-color-medium,#adb5bd);--ns-border:var(--border-color,#454545);--ns-border-low:var(--border-muted,#333)}',
 ].join('');
 
 var QUEUES = [
-	{ idx: 7, tag: 'Q7 · @game', role: 'SP', color: '#7c3aed' },
-	{ idx: 6, tag: 'Q6 · @q0',   role: 'SP', color: '#2563eb' },
-	{ idx: 5, tag: 'Q5 · @q1',   role: 'WRR', color: '#0891b2' },
-	{ idx: 4, tag: 'Q4 · @q2',   role: 'WRR', color: '#0d9488' },
-	{ idx: 3, tag: _('Q3 · Default'), role: 'WRR', color: '#16a34a' },
-	{ idx: 2, tag: 'Q2 · @q4',   role: 'WRR', color: '#65a30d' },
-	{ idx: 1, tag: 'Q1 · @bulk', role: _('Meter'), color: '#d97706' },
-	{ idx: 0, tag: 'Q0 · @bt',   role: _('Meter'), color: '#dc2626' },
+	{ idx: 7, tag: 'Q7 · @game', color: '#7c3aed' },
+	{ idx: 6, tag: 'Q6 · @q0',   color: '#2563eb' },
+	{ idx: 5, tag: 'Q5 · @q1',   color: '#0891b2' },
+	{ idx: 4, tag: 'Q4 · @q2',   color: '#0d9488' },
+	{ idx: 3, tag: _('Q3 · Default'), color: '#16a34a' },
+	{ idx: 2, tag: 'Q2 · @q4',   color: '#65a30d' },
+	{ idx: 1, tag: 'Q1 · @bulk', color: '#d97706' },
+	{ idx: 0, tag: 'Q0 · @bt',   color: '#dc2626' },
 ];
 
 var state = {
@@ -134,6 +133,30 @@ var state = {
 	form: null,
 	advOpen: false,
 };
+
+// Each bar uses the total of its own column. Keep partial readings visible,
+// but only calculate shares when all eight counters are available.
+function queueCounters(raw) {
+	var values = Array.from({ length: QUEUES.length }, function (_, idx) {
+		var v = Array.isArray(raw) ? raw[idx] : null;
+		return Number.isInteger(v) && v >= 0 && v <= 0xffffffff ? v : null;
+	});
+	return {
+		values: values,
+		total: values.includes(null) ? null : values.reduce(function (a, b) { return a + b; }, 0),
+	};
+}
+
+function queueCell(column, q) {
+	var value = column.values[q.idx];
+	var children = [el('span', { class: 'ns-qcount ns-mono' }, value === null ? '—' : String(value))];
+	if (column.total !== null) {
+		var pct = column.total ? 100 * value / column.total : 0;
+		children.push(el('div', { class: 'ns-qtrack', 'aria-hidden': 'true' },
+			el('div', { class: 'ns-qfill', style: 'width:' + pct + '%;background:' + q.color })));
+	}
+	return el('td', {}, children);
+}
 
 function fmtMbps(kbps) {
 	var v = Number(kbps || 0);
@@ -715,25 +738,15 @@ function render() {
 		]),
 	]));
 
-	// 2-Column Live Telemetry Grid
-	var flows = Array.isArray(sqm.class_flows) ? sqm.class_flows : [0, 0, 0, 0, 0, 0, 0, 0];
-	var hits = Array.isArray(sqm.class_hits) ? sqm.class_hits : [0, 0, 0, 0, 0, 0, 0, 0];
-	var totalFlows = flows.reduce(function (a, b) { return a + Number(b || 0); }, 0);
-
+	var flows = queueCounters(sqm.class_flows);
+	var hits = queueCounters(sqm.class_hits);
 	var qRows = QUEUES.map(function (q) {
-		var cnt = Number(flows[q.idx] || 0);
-		var h = Number(hits[q.idx] || 0);
-		var pct = totalFlows > 0 ? Math.round((cnt * 100) / totalFlows) : 0;
-		return el('div', { class: 'ns-qrow' }, [
-			el('span', { class: 'ns-qname' }, [
-				el('span', { class: 'ns-qdot', style: 'background:' + q.color }),
-				q.tag,
-			]),
-			el('span', { class: 'ns-qrole' }, q.role),
-			el('div', { class: 'ns-qtrack' }, [
-				el('div', { class: 'ns-qfill', style: 'width:' + (cnt > 0 ? Math.max(4, pct) : 0) + '%;background:' + q.color }),
-			]),
-			el('span', { class: 'ns-qmeta ns-mono' }, cnt + ' ' + _('flows') + ' · ' + h + ' ' + _('hits')),
+		return el('tr', {}, [
+			el('th', { scope: 'row' }, el('span', { class: 'ns-qname' }, [
+				el('span', { class: 'ns-qdot', style: 'background:' + q.color }), q.tag,
+			])),
+			queueCell(flows, q),
+			queueCell(hits, q),
 		]);
 	});
 
@@ -750,9 +763,15 @@ function render() {
 	dom.content(state.queueCard, [
 		el('div', { class: 'ns-card-hdr' }, [
 			el('h3', { class: 'ns-title' }, _('8-Queue Hardware Distribution')),
-			el('span', { class: 'ns-chip ns-mono' }, totalFlows + ' ' + _('active flows')),
+			el('span', { class: 'ns-chip ns-mono' }, (flows.total === null ? '—' : flows.total) + ' ' + _('flow entries')),
 		]),
-		el('div', { class: 'ns-qlist' }, qRows),
+		el('table', { class: 'ns-queues', 'aria-label': _('8-Queue Hardware Distribution') }, [
+			el('thead', {}, el('tr', {}, [_('Queue'), _('Current entries'), _('Cumulative hits')].map(function (label) {
+				return el('th', { scope: 'col' }, label);
+			}))),
+			el('tbody', {}, qRows),
+		]),
+		el('div', { class: 'ns-muted' }, _('Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column.')),
 		el('div', { class: 'ns-meter-box' }, [
 			el('div', {}, [
 				el('div', { class: 'ns-meter-head' }, [
@@ -844,7 +863,7 @@ return view.extend({
 		state.refreshId++;
 		syncFormFromConfig(state.data.config);
 		var style = E('style', {}, CSS);
-		state.connectionNotice = E('p', { class: 'ns-notice', role: 'status', hidden: '' });
+		state.connectionNotice = E('p', { class: 'ns-notice', hidden: '' });
 		state.chart = buildTrendChart();
 		state.trendBadge = el('span', { class: 'ns-chip ns-mono' });
 		var trendCard = el('div', { class: 'ns-card' }, [

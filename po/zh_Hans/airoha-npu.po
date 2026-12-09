@@ -2480,3 +2480,23 @@ msgstr "Q3 · 默认"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "Meter"
 msgstr "限速桶"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "flow entries"
+msgstr "条流表项"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Queue"
+msgstr "队列"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Current entries"
+msgstr "当前流表项"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Cumulative hits"
+msgstr "累计分类命中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column."
+msgstr "当前流表项取自最近一次硬件流表扫描。分类事件每命中一次就累计一次，流过期后仍保留计数。色条表示该队列占本列总数的比例。"
