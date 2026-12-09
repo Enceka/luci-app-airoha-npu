@@ -1026,7 +1026,7 @@ function processSnapshot(st, ppe, fe) {
 
 	var hasWifi = !!(
 		(fe && fe.has_wifi) || (st && st.has_wifi) ||
-		(fe && fe.wed_active) || (st && st.wed_active) || (st && st.npu_mt7916_rx) ||
+		(fe && fe.wed_active) || (st && st.wed_active) ||
 		wifiBands.length > 0 || wifiStations.length > 0
 	);
 

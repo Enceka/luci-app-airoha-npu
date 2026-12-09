@@ -2418,8 +2418,8 @@ msgid "Mount debugfs at /sys/kernel/debug and refresh this page."
 msgstr "Monte debugfs en /sys/kernel/debug y actualice la página."
 
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
-msgid "The NPU audit kernel interfaces are missing. Use a build with the auxiliary NPU and PPE DPI patches."
-msgstr "Faltan las interfaces del núcleo. Use un firmware con los parches de NPU auxiliar y PPE DPI."
+msgid "This kernel lacks the auxiliary NPU or PPE DPI interface. Use SoC Status for wired monitoring. To enable audit and hardware SQM, use firmware with audit support for this board."
+msgstr "Falta la interfaz de NPU auxiliar o PPE DPI en el núcleo. Consulte el estado del SoC para supervisar la red cableada. Para activar la auditoría y SQM por hardware, use un firmware compatible con la auditoría en este modelo."
 
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "The QDMA control interface is unavailable. Check /sys/kernel/debug/ppe/npu_sqm_qos and the SQM kernel patch."

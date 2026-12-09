@@ -809,7 +809,6 @@ discover_gdms() {
 		SW_PORTS_RAW="${SW_PORTS_RAW} ${lbl}"
 	done
 
-	detect_wed
 
 	local gdm_id gdm_node gdm_st pse_port enabled role ifaces mac first_if sp oper
 	local items="" smac_items=""
@@ -919,9 +918,11 @@ discover_gdms() {
 
 # Load or build immutable hardware info cache (only on live rootfs, ROOT="").
 load_static_cache() {
+	detect_wed
 	if [ -z "$ROOT" ] && [ -r "$STATIC_CACHE" ]; then
 		. "$STATIC_CACHE" 2>/dev/null
-		if [ "$C_CACHE_VER" = "3" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ]; then
+		if [ "$C_CACHE_VER" = "3" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ] &&
+		   [ "$C_HAS_WIFI" = "$HAS_WIFI" ] && [ "$C_WED_ACTIVE" = "$WED_ACTIVE" ]; then
 			return 0
 		fi
 	fi
@@ -2104,16 +2105,26 @@ audit_oaf_files_json() {
 }
 
 get_audit_snapshot() {
-	local snap cfg rules available running hosts files
+	local snap cfg rules available running hosts files issue
 	if [ -x "$OAF_CLI" ]; then
 		snap=$($OAF_CLI snapshot --json --limit 512 2>/dev/null) || snap=''
 	else
-		snap='{"available":false,"running":false,"issue":"audit_cli_missing"}'
+		snap='{"available":false,"running":false}'
 	fi
 	snap=$(printf '%s' "$snap" | jsonfilter -q -e '@' 2>/dev/null)
 	available=$(printf '%s' "$snap" | jsonfilter -q -e '@.available' 2>/dev/null)
 	running=$(printf '%s' "$snap" | jsonfilter -q -e '@.running' 2>/dev/null)
-	case "$available:$running" in true:true|true:false|false:false) ;; *) snap='{"available":false,"running":null,"issue":"audit_state_mismatch"}' ;; esac
+	case "$available:$running" in
+		true:true|true:false) ;;
+		false:false)
+			issue=$(audit_prerequisite)
+			if [ -z "$issue" ] && ! grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts; then
+				issue=debugfs_missing
+			fi
+			[ -z "$issue" ] || snap=$(printf '{"available":false,"running":false,"issue":"%s"}' "$issue")
+			;;
+		*) snap='{"available":false,"running":null,"issue":"audit_state_mismatch"}' ;;
+	esac
 	cfg=$(audit_config_json); rules=$(audit_rules_json)
 	hosts=$(audit_dhcp_json); files=$(audit_oaf_files_json)
 	snap=${snap%\}}
@@ -2306,13 +2317,13 @@ clear_oaf_rules() (
 
 # Return the first missing prerequisite so the UI can give a specific remedy.
 audit_prerequisite() {
+	if grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts &&
+	   { [ ! -e /sys/kernel/debug/airoha_npu_aux/shm ] || [ ! -e /sys/kernel/debug/ppe/audit_dpi_mode ]; }; then
+		echo audit_hooks_missing; return
+	fi
 	[ -x "$OAF_CLI" ] || { echo audit_cli_missing; return; }
 	[ -x /etc/init.d/airoha-npu-audit ] || { echo audit_service_missing; return; }
 	[ -s /lib/firmware/airoha/npu_audit.bin ] || { echo audit_firmware_missing; return; }
-	if grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts &&
-	   { [ ! -e /sys/kernel/debug/airoha_npu_aux/shm ] || [ ! -e /sys/kernel/debug/ppe/audit_dpi_mode ]; }; then
-		echo audit_hooks_missing
-	fi
 }
 
 sqm_prerequisite() {
@@ -2480,6 +2491,7 @@ sqm_config_json() {
 get_sqm_status() {
 	local sqm_json status_json running="false" avail="false" qos_raw="" qos_esc="" cfg_json issue
 	cfg_json=$(sqm_config_json)
+	detect_wed
 	issue=$(sqm_prerequisite)
 	if [ -x /usr/sbin/airoha-npu-audit ]; then
 		sqm_json=$(/usr/sbin/airoha-npu-audit sqm-status --json 2>/dev/null)
@@ -2503,8 +2515,8 @@ get_sqm_status() {
 		qos_raw=$(cat /sys/kernel/debug/ppe/npu_sqm_qos 2>/dev/null | tr '\n' '|')
 		qos_esc=$(json_escape "$qos_raw")
 	fi
-	printf '{"available":%s,"running":%s,"sqm":%s,"config":%s,"qos_regs":"%s","issue":"%s"}\n' \
-		"$avail" "$running" "$sqm_json" "$cfg_json" "$qos_esc" "$issue"
+	printf '{"available":%s,"running":%s,"sqm":%s,"config":%s,"qos_regs":"%s","issue":"%s","has_wifi":%s,"wed_active":%s}\n' \
+		"$avail" "$running" "$sqm_json" "$cfg_json" "$qos_esc" "$issue" "$HAS_WIFI" "$WED_ACTIVE"
 }
 
 set_sqm_config() {
@@ -2556,10 +2568,11 @@ set_sqm_config() {
 	audit_num "$demote_age" 500 30000 || { echo '{"ok":false,"error":"invalid demote_age_ms"}'; return; }
 	audit_num "$rtt_base" 1 500 || { echo '{"ok":false,"error":"invalid rtt_base_ms"}'; return; }
 	audit_num "$rtt_thresh" 1 500 || { echo '{"ok":false,"error":"invalid rtt_thresh_ms"}'; return; }
-	[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
 	if [ "$enabled" = 1 ]; then
 		issue=$(sqm_prerequisite)
 		[ -z "$issue" ] || { oaf_error "$issue"; return; }
+	else
+		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
 	fi
 	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
 	uci -q get airoha_npu_audit.sqm >/dev/null 2>&1 || uci -q set airoha_npu_audit.sqm=sqm

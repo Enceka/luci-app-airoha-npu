@@ -2190,7 +2190,7 @@ msgid "Mount debugfs at /sys/kernel/debug and refresh this page."
 msgstr ""
 
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
-msgid "The NPU audit kernel interfaces are missing. Use a build with the auxiliary NPU and PPE DPI patches."
+msgid "This kernel lacks the auxiliary NPU or PPE DPI interface. Use SoC Status for wired monitoring. To enable audit and hardware SQM, use firmware with audit support for this board."
 msgstr ""
 
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js

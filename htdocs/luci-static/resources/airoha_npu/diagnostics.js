@@ -9,7 +9,7 @@ var messages = {
 	"audit_service_missing": _("Restore /etc/init.d/airoha-npu-audit by reinstalling airoha-npu-audit."),
 	"audit_firmware_missing": _("Restore /lib/firmware/airoha/npu_audit.bin from the matching audit package."),
 	"debugfs_missing": _("Mount debugfs at /sys/kernel/debug and refresh this page."),
-	"audit_hooks_missing": _("The NPU audit kernel interfaces are missing. Use a build with the auxiliary NPU and PPE DPI patches."),
+	"audit_hooks_missing": _("This kernel lacks the auxiliary NPU or PPE DPI interface. Use SoC Status for wired monitoring. To enable audit and hardware SQM, use firmware with audit support for this board."),
 	"sqm_hook_missing": _("The QDMA control interface is unavailable. Check /sys/kernel/debug/ppe/npu_sqm_qos and the SQM kernel patch."),
 	"sqm_status_failed": _("Run airoha-npu-audit sqm-status --json on the router and check that the CLI and firmware both support SQM ABI v4."),
 	"ppe_not_ready": _("PPE initialization timed out. Check ppe_initialized in /sys/kernel/debug/ppe/config and the hardware flow offload setting."),

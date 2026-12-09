@@ -423,7 +423,7 @@ function render() {
 			el('strong', {}, String(sqm.foe_rewrites_ok || 0)),
 			el('small', {}, _('Rev-Sync') + ': ' + (sqm.foe_rev_synced || 0) +
 				' · ' + _('Auto-Demote') + ': ' + (sqm.auto_demoted_flows || 0) +
-				' · ' + _('WED Safe') + ': ' + (sqm.wed_qid_skipped || 0)),
+				(d.wed_active === false ? '' : ' · ' + _('WED Safe') + ': ' + (sqm.wed_qid_skipped || 0))),
 		]),
 		el('div', { class: 'ns-card ns-kpi', style: '--ns-accent:#0d9488' }, [
 			el('h3', {}, _('WAN Load & Game Flows')),
@@ -491,7 +491,7 @@ function render() {
 				}, [
 					el('option', { value: '1', selected: f.wan_port === 1 }, 'GDM1 (1 · Ethernet WAN)'),
 					el('option', { value: '2', selected: f.wan_port === 2 }, 'GDM2 (2 · XPON / SFP)'),
-					el('option', { value: '3', selected: f.wan_port === 3 }, 'GDM3 (3 · Wi-Fi / Aux)'),
+					el('option', { value: '3', selected: f.wan_port === 3 }, d.has_wifi === false ? 'GDM3 (3)' : 'GDM3 (3 · Wi-Fi / Aux)'),
 					el('option', { value: '9', selected: f.wan_port === 9 }, 'GDM4 (9 · 2.5G WAN)'),
 				]),
 			]),

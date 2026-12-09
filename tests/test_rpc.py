@@ -336,6 +336,29 @@ esac
             call("readOafFile", target="db", offset=0, length=8),
             {"exists": False},
         )
+        # A WED debugfs directory can predate the radio, and the radio can
+        # disappear after the NPU has populated its boot-time metadata cache.
+        write("proc/device-tree/compatible", "airoha,an7581\0")
+        write("sys/bus/platform/drivers/airoha-npu/1e900000.npu")
+        (r / "sys/kernel/debug/wed0").mkdir(exist_ok=True)
+        phy = r / "sys/class/ieee80211/phy0"
+        for radio in (False, True, False):
+            if radio:
+                phy.mkdir(parents=True, exist_ok=True)
+            elif phy.exists():
+                phy.rmdir()
+            expect("getStatus", {"skip_ppe_counts": True}, has_wifi=radio, wed_active=radio)
+            expect("getSqmStatus", {}, available=True, has_wifi=radio, wed_active=radio)
+        expect("setSqmConfig", {"enabled": 1}, ok=True)
+        expect("setSqmConfig", {"enabled": 0}, ok=True)
+        aux = r / "sys/kernel/debug/airoha_npu_aux/shm"
+        cli = r / "usr/sbin/airoha-npu-audit"
+        aux.unlink()
+        cli.rename(cli.with_suffix(".off"))
+        for method in ("getAuditSnapshot", "getSqmStatus"):
+            expect(method, {}, available=False, issue="audit_hooks_missing")
+        for method in ("setAuditConfig", "setSqmConfig"):
+            expect(method, {"enabled": 1}, ok=False, error="audit_hooks_missing")
         print("TOTAL", count, "FAILURES", len(errors))
         for e in errors:
             print("FAIL", e)

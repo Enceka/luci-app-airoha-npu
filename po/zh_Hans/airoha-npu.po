@@ -2330,8 +2330,8 @@ msgid "Mount debugfs at /sys/kernel/debug and refresh this page."
 msgstr "请将 debugfs 挂载到 /sys/kernel/debug，然后刷新页面。"
 
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
-msgid "The NPU audit kernel interfaces are missing. Use a build with the auxiliary NPU and PPE DPI patches."
-msgstr "内核缺少审计接口。请选择包含辅助 NPU 和 PPE DPI 补丁的固件。"
+msgid "This kernel lacks the auxiliary NPU or PPE DPI interface. Use SoC Status for wired monitoring. To enable audit and hardware SQM, use firmware with audit support for this board."
+msgstr "当前内核缺少辅助 NPU 或 PPE DPI 接口。查看有线转发请打开「SoC 状态」。启用审计和硬件 SQM 需要使用已适配本机型审计功能的固件。"
 
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "The QDMA control interface is unavailable. Check /sys/kernel/debug/ppe/npu_sqm_qos and the SQM kernel patch."
