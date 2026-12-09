@@ -2725,3 +2725,69 @@ msgstr "管理 OAF 规则文件"
 
 msgid "Edit custom alert rules"
 msgstr "编辑自定义告警规则"
+
+msgid "Limit %sM"
+msgstr "限速 %sM"
+
+msgid "Load threshold %s"
+msgstr "负载阈值 %s"
+
+msgid "Preset"
+msgstr "预设"
+
+msgid "Apply this preset and save your other unsaved changes?"
+msgstr "应用此预设，并一起保存其他未保存的更改？"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Policy"
+msgstr "策略"
+
+msgid "SQM engine"
+msgstr "SQM 引擎"
+
+msgid "Active queue management"
+msgstr "主动队列管理"
+
+msgid "Game flow priority"
+msgstr "游戏流优先"
+
+msgid "Automatic rate control"
+msgstr "自动调速"
+
+msgid "Custom"
+msgstr "自定义"
+
+msgid "Token bucket: %s KiB"
+msgstr "令牌桶 %s KiB"
+
+msgid "Demote after %s ms"
+msgstr "%s 毫秒后降级"
+
+msgid "Game flows active"
+msgstr "游戏流活跃"
+
+msgid "Game flows idle"
+msgstr "游戏流空闲"
+
+msgid "Hold: %s ms"
+msgstr "保持 %s 毫秒"
+
+msgid "GDM2 (2 · XPON / SFP)"
+msgstr "GDM2（2 · XPON / SFP）"
+
+msgid "GDM3 (3)"
+msgstr "GDM3（3）"
+
+msgid "Bandwidth"
+msgstr "带宽"
+
+msgid "Scheduling & queues"
+msgstr "调度与队列"
+
+msgid "Discard changes"
+msgstr "放弃修改"
+
+msgid "The NPU Audit engine is stopped. Enabling SQM starts NPU Cores 4/5/6 automatically."
+msgstr "NPU 审计引擎已停止。启用 SQM 会自动启动 NPU 核心 4/5/6。"
