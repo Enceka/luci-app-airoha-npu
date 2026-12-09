@@ -2806,3 +2806,62 @@ msgstr "加载中…"
 
 msgid "Top target domains / SNI"
 msgstr "热门目标域名 / SNI"
+
+msgid "Behavior event rate"
+msgstr "行为事件速率"
+
+#, javascript-format
+msgid "%s events/s"
+msgstr "%s 条事件/秒"
+
+msgid "Identification coverage"
+msgstr "识别覆盖率"
+
+#, javascript-format
+msgid "%s%%"
+msgstr "%s%%"
+
+msgid "Active now"
+msgstr "活跃"
+
+msgid "Currently idle"
+msgstr "空闲"
+
+#, javascript-format
+msgid "Idle · active %s seconds ago"
+msgstr "空闲 · %s 秒前活跃"
+
+#, javascript-format
+msgid "60s average %s · peak %s"
+msgstr "60 秒均值 %s · 峰值 %s"
+
+msgid "Rate (/s)"
+msgstr "速率（次/秒）"
+
+msgid "Collecting samples…"
+msgstr "正在采集样本…"
+
+msgid "Classified"
+msgstr "已识别"
+
+msgid "Unclassified"
+msgstr "未识别"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Protocols in the live event ring"
+msgstr "当前事件环中的协议分布"
+
+msgid "Cumulative protocol counts"
+msgstr "协议累计计数"
+
+msgid "Protocol event heatmap (60s)"
+msgstr "协议事件热力图（60 秒）"
+
+msgid "Events per second"
+msgstr "每秒事件数"
+
+#, javascript-format
+msgid "%s · %s · %s events"
+msgstr "%s · %s · %s 条"

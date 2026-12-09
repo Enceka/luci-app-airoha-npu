@@ -65,22 +65,26 @@ var css = [
 	'.na-card{border-radius:8px}.na-root .na-table tr,.na-root .na-table td{background:transparent;color:inherit}.na-bar-fill{display:block}.na-alert-title{margin-top:12px}.na-bar-row:focus-visible,.na-client:focus-visible{outline:2px solid var(--na-primary)}@media(prefers-reduced-motion:reduce){.na-client{transition:none}}',
 	'.na-root,.na-grid>*{min-width:0}.na-root .na-table{max-width:100%}.na-root .na-table table{width:100%}.na-bar-row{width:100%;text-align:left;background:transparent;color:var(--na-fg);border:0}.na-bar-row[aria-pressed="true"]{background:var(--na-sub)}.na-toolbar-group,.na-toolbar-group input{max-width:100%}@media(max-width:560px){.na-bar-row{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) auto}}',
 	'.na-tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin:0;border-bottom:1px solid var(--na-border)}.na-tabs .na-btn{border:0;border-bottom:2px solid transparent;border-radius:0;height:32px;background:none}.na-tabs [aria-selected="true"]{color:var(--na-primary);border-bottom-color:currentColor;font-weight:700}.na-pane{display:grid;gap:12px;min-width:0}.na-pane[hidden]{display:none}.na-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.na-summary{padding:11px 13px;border-top:2px solid var(--na-accent);overflow-wrap:anywhere}.na-summary strong{display:block;font-size:19px;margin:2px 0 3px;font-variant-numeric:tabular-nums}.na-summary small{display:block;color:var(--na-muted);line-height:1.4}.na-summary h3{margin:0;font-size:11px;color:var(--na-muted)}',
+	'#na-pane-overview [hidden]{display:none!important}.na-summary-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.na-summary-head .na-active{border-color:var(--na-accent);color:var(--na-fg)}.na-summary-head .na-active::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--na-accent)}.na-spark{display:block;width:100%;height:30px;margin:3px 0 5px}.na-spark polyline{stroke:var(--na-accent);stroke-width:1.8;fill:none;stroke-linejoin:round}.na-summary small{font-variant-numeric:tabular-nums}',
 	'.na-block{margin-top:12px}.na-stack{display:grid;gap:8px}.na-link{border:0;background:none;color:var(--na-primary);padding:2px 0;cursor:pointer;text-align:left}.na-link:hover{text-decoration:underline}.na-meta{display:block;font-size:11px;color:var(--na-muted);overflow-wrap:anywhere}.na-app{background:#0f766e}.na-category{background:#475569}.na-rule-editor{width:100%;min-height:180px;resize:vertical;padding:10px;background:var(--na-sub);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px;font-family:monospace}.na-file-actions{padding-top:10px}.na-file-actions .na-btn{height:auto;min-height:32px;white-space:normal}.na-file-actions input{max-width:100%;color:var(--na-fg)}.na-transfer{color:var(--na-muted);font-size:11px}.na-pill-line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.na-domain{display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,.5fr);width:100%;gap:8px;align-items:center}.na-domain span{overflow-wrap:anywhere}.na-domain .na-bar-count{display:block}.na-chart-legend{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0}.na-bar-track.na-share{display:inline-block;width:70px;vertical-align:middle;margin-right:6px}',
 	'.na-root h2.na-title,.na-root h3.na-title,.na-root .na-summary h3{padding:0;background:none;border:0;box-shadow:none;color:inherit;line-height:1.35}.na-root .na-summary h3{color:var(--na-muted)}.na-root .na-summary small.na-pill-line{display:flex;margin-top:2px}.na-root .na-header .na-title{font-size:17px}',
 	'.na-root.cbi-map{container-type:inline-size;width:100%;max-width:100%;margin:0;gap:10px}.na-root .na-header,.na-root .na-header-main,.na-header .na-toolbar-group{gap:8px;min-width:0}.na-connection,.na-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--na-border);border-radius:99px;background:var(--na-sub);font-size:10.5px;font-variant-numeric:tabular-nums}.na-header .na-btn{height:29px;padding:0 8px}',
 	'.na-root .na-legend-item,.na-root .na-link,.na-root .na-domain{height:auto;min-height:0;line-height:1.35}.na-root .na-legend-item{min-height:22px}.na-root .na-badge{line-height:1.2}.na-root .na-legend-item:focus-visible,.na-root .na-link:focus-visible,.na-root .na-btn:focus-visible{outline:2px solid var(--na-primary);outline-offset:-2px}.na-root .na-kpi{line-height:1.3}',
-	'.na-pipeline-card,.na-overview-card{padding:12px 14px;line-height:1.35;overflow-wrap:anywhere}.na-pipeline-card .na-chart-head{margin-bottom:8px}.na-stages{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch}.na-stage,.na-core{display:grid;align-content:start;gap:3px;padding:8px 10px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;min-width:0}.na-stage strong,.na-core strong{font-size:12px}.na-stage .na-muted{font-variant-numeric:tabular-nums}.na-arrow{width:24px;height:12px;align-self:center;fill:none;stroke:var(--na-primary);stroke-width:1.5;opacity:.45}.na-arrow.na-running{opacity:1}.na-arrow.na-running .na-flow{stroke-dasharray:4 3;animation:na-flow .8s linear infinite}@keyframes na-flow{to{stroke-dashoffset:-7}}.na-ring-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.na-ring-meters .na-bar-track{height:3px}.na-ring-meters .na-bar-fill{background:#0d9488}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.na-core{padding:5px 8px}.na-core .na-pill{background:var(--na-bg);padding:1px 4px}.na-core-dot{display:inline-block;width:7px;height:7px;margin-right:4px;background:#94a3b8;border-radius:50%;vertical-align:1px}.na-core-dot.na-running{background:#16a34a}',
-	'.na-analytics{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:stretch}.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.na-plot svg{display:block;width:100%}.na-throughput{height:175px}.na-throughput-legend{gap:3px 10px}.na-throughput-legend .na-legend-item{padding:0;font-size:11.5px;cursor:default}.na-composition{display:flex;flex-direction:column}.na-segmented{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px}.na-segmented .na-legend-item[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na-border);color:var(--na-primary);font-weight:700}.na-donut-wrap{display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:14px;flex:1}.na-donut svg{display:block;width:140px;max-width:100%;height:auto;margin:auto}.na-donut-legend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-content:center;min-width:0;font-variant-numeric:tabular-nums}.na-donut-legend button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:inherit;text-align:right;width:100%}.na-donut-legend button>span:first-child{display:flex;align-items:center;gap:5px;text-align:left;min-width:0}.na-composition-footer{border-top:1px solid var(--na-border);padding-top:6px;margin-top:6px}.na-composition-footer .na-legend-item,.na-app-chip{background:var(--na-sub);border-color:var(--na-border)}',
-	'.na-device-matrix{display:grid;gap:6px}.na-device-row{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--na-border);border-radius:8px;background:var(--na-sub);min-width:0}.na-device-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}.na-device-head .na-link{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;font-size:12px}.na-device-head .na-pill,.na-app-chip{background:var(--na-bg)}.na-device-meter{display:flex}.na-device-meter>span{min-width:0}.na-app-chip{max-width:100%;text-align:left}.na-app-chip .na-swatch{align-self:center}.na-matrix-footer{display:flex;justify-content:flex-end;margin-top:5px;font-size:11px}.na-timeline{height:68px}.na-timeline-legend{display:flex;gap:3px 9px;flex-wrap:wrap;margin:2px 0 0}.na-timeline-legend .na-meta{display:inline-flex;align-items:center;gap:4px;font-size:10px}.na-domain-heading{border-top:1px solid var(--na-border);margin-top:7px;padding-top:6px}.na-domain-heading .na-title{font-size:12px}.na-root .na-domain{grid-template-columns:minmax(0,1.35fr) 88px auto;gap:8px;padding:5px 6px;line-height:1.2}.na-domain-label{display:flex;align-items:center;gap:5px;min-width:0}.na-root .na-ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.na-domain-label .na-badge{max-width:46%;padding:2px 4px}.na-domain .na-bar-track{height:6px}.na-domain .na-bar-count{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.na-domain-list{display:grid;gap:1px}',
+	'.na-pipeline-card,.na-overview-card{padding:12px 14px;line-height:1.35;overflow-wrap:anywhere}.na-pipeline-card .na-chart-head{margin-bottom:8px}.na-stages{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch}.na-stage,.na-core{display:grid;align-content:start;gap:3px;padding:8px 10px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;min-width:0}.na-stage strong,.na-core strong{font-size:12px}.na-stage .na-muted{font-variant-numeric:tabular-nums}.na-arrow,.na-branches{fill:none;stroke:var(--na-primary);stroke-width:var(--na-flow-width,1px);opacity:.5}.na-arrow{width:24px;height:12px;align-self:center}.na-branches{display:block;width:100%;height:20px}.na-short-branch{display:none}.na-moving .na-arrow,.na-moving .na-branches{opacity:1}.na-moving .na-flow{stroke-dasharray:4 3;animation:na-flow var(--na-flow-period,2s) linear infinite}@keyframes na-flow{to{stroke-dashoffset:-7}}.na-ring-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.na-ring-meters .na-bar-track{height:3px}.na-ring-meters .na-bar-fill{background:var(--na-teal)}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.na-core{padding:5px 8px}.na-core .na-pill{background:var(--na-bg);padding:1px 4px}.na-core-dot{display:inline-block;width:7px;height:7px;margin-right:4px;background:var(--na-muted);border-radius:50%;vertical-align:1px}.na-core-dot.na-running{background:var(--na-success)}',
+	'.na-analytics{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:stretch}.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.na-plot svg{display:block;width:100%}.na-trend-card{display:flex;flex-direction:column}.na-throughput{position:relative;flex:1;min-height:200px}.na-throughput svg{position:absolute;inset:0;height:100%}.na-trend-series:first-child path{stroke-width:2.25}.na-trend-peak circle{fill:var(--na-primary);stroke:var(--na-bg);stroke-width:1.5}.na-trend-peak text{fill:var(--na-fg);paint-order:stroke;stroke:var(--na-bg);stroke-width:3;stroke-linejoin:round}.na-throughput-legend{gap:3px 10px}.na-throughput-legend .na-legend-item{padding:0;font-size:11.5px;cursor:default}.na-composition{display:flex;flex-direction:column}.na-segmented{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px}.na-segmented .na-legend-item[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na-border);color:var(--na-primary);font-weight:700}.na-donut-wrap{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:5px}.na-donut svg{display:block;width:100%;height:auto}.na-ring-base{stroke:var(--na-border)}.na-has-total .na-ring-base{stroke:var(--na-muted)}.na-ring-classified{stroke:var(--na-teal)}.na-coverage-key{display:grid;gap:5px}.na-coverage-key>span{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px}.na-breakdown{display:grid;gap:2px}.na-root .na-breakdown-row{grid-template-columns:minmax(0,1fr) minmax(16px,.8fr) auto;font-size:11px;gap:6px;line-height:1.3}.na-breakdown-row .na-bar-track{height:5px}.na-breakdown-row .na-bar-fill{background:var(--na-bar-accent)}div.na-breakdown-row{cursor:default}.na-composition-footer .na-meta{margin-bottom:4px}.na-composition-footer{border-top:1px solid var(--na-border);padding-top:6px;margin-top:6px}.na-composition-footer .na-legend-item,.na-app-chip{background:var(--na-sub);border-color:var(--na-border)}',
+	'.na-device-matrix{display:grid;gap:6px}.na-device-row{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--na-border);border-radius:8px;background:var(--na-sub);min-width:0}.na-device-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}.na-device-head .na-link{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;font-size:12px}.na-device-head .na-pill,.na-app-chip{background:var(--na-bg)}.na-device-meter{display:flex}.na-device-meter>span{min-width:0}.na-app-chip{max-width:100%;text-align:left}.na-app-chip .na-swatch{align-self:center}.na-matrix-footer{display:flex;justify-content:flex-end;margin-top:5px;font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1.35fr) 88px auto;gap:8px;padding:5px 6px;line-height:1.2}.na-domain-label{display:flex;align-items:center;gap:5px;min-width:0}.na-root .na-ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.na-domain-label .na-badge{max-width:46%;padding:2px 4px}.na-domain .na-bar-track{height:6px}.na-domain .na-bar-count{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.na-domain-list{display:grid;gap:1px}',
+	'.na-heatmap{--na-heat-label:clamp(54px,15%,90px)}.na-heat-grid{display:grid;gap:4px}.na-heat-row{display:grid;grid-template-columns:var(--na-heat-label) minmax(0,1fr);align-items:center;gap:6px}.na-heat-label{font-size:11px;overflow-wrap:anywhere}.na-heat-bins{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:1px;min-width:0}.na-root button.na-heat-cell{display:block;position:relative;width:100%;min-width:0;height:24px;min-height:0;padding:0;margin:0;border:0;border-radius:2px;background:var(--na-sub);box-shadow:none;cursor:pointer}.na-heat-cell::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--na-heat-color);opacity:var(--na-intensity,0)}.na-root .na-heat-cell:hover,.na-root .na-heat-cell:focus-visible{outline:2px solid var(--na-fg);z-index:1}.na-heat-axis,.na-heat-scale{display:flex;align-items:center;gap:6px;color:var(--na-muted);font-size:10px;font-variant-numeric:tabular-nums}.na-heat-axis{justify-content:space-between;margin-inline-start:calc(var(--na-heat-label) + 6px)}.na-heat-scale{justify-content:flex-end}.na-heat-ramp{width:76px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--na-sub),var(--na-primary))}.na-zero .na-heat-ramp{background:var(--na-sub)}',
 	'.na-root .na-preview .na-table table{min-width:0;table-layout:fixed}.na-root .na-preview .na-table th,.na-root .na-preview .na-table td{padding:5px 7px;white-space:normal;overflow-wrap:anywhere;min-width:0}.na-preview th:nth-child(1){width:13%}.na-preview th:nth-child(4){width:23%}.na-preview th:nth-child(5){width:15%}.na-preview th:nth-child(6){width:12%}.na-preview .na-table tr:nth-child(even){background:var(--na-sub)}',
-	'@container (max-width:690px){.na-analytics,.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1fr)}.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:520px){.na-stages{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);row-gap:5px}.na-arrow:nth-child(4){display:none}.na-stage{padding:4px 6px;gap:1px}.na-core-grid{gap:4px;margin-top:5px}.na-core{padding:4px;gap:2px}.na-core strong,.na-stage strong{font-size:11px}.na-core .na-pill-line{gap:2px}.na-core .na-pill{border:0;padding:0;background:none;font-size:9px;line-height:1.2}.na-summary{padding:8px 9px}.na-domain{font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1fr) minmax(24px,55px) auto;gap:5px}.na-donut-wrap{grid-template-columns:minmax(0,128px) minmax(0,1fr);gap:8px}}',
-	'@container (max-width:480px){.na-preview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-preview table,.na-preview tbody{display:block}.na-preview tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-preview tr:last-child,.na-root .na-preview .na-table td{border-bottom:0}.na-preview td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:10px}.na-preview td[colspan]{grid-column:1/-1}}@media(prefers-reduced-motion:reduce){.na-arrow .na-flow{animation:none}}',
-	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{width:100%;max-width:100%}.na-root .na-throughput-legend .na-legend-item{min-height:0}.na-root .na-status{line-height:1.35}.na-overview-card .na-empty{padding:10px}.na-device-head .na-link .na-muted{color:var(--na-muted)}@container (max-width:520px){.na-pipeline-card{padding:7px 10px}.na-pipeline-card .na-chart-head{margin-bottom:4px}.na-stage{padding:3px 6px}.na-core-grid{margin-top:4px}.na-core strong,.na-stage strong{line-height:1.2}}',
+	'@container (max-width:690px){.na-analytics,.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1fr)}.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:520px){.na-stages{grid-template-columns:minmax(0,1fr);row-gap:2px}.na-arrow{justify-self:center;transform:rotate(90deg);width:13px;height:13px}.na-short-branch{display:block}.na-wide-branch{display:none}.na-stage{padding:4px 6px;gap:1px}.na-core-grid{gap:4px}.na-core{padding:4px;gap:2px}.na-core strong,.na-stage strong{font-size:11px}.na-core .na-pill-line{gap:2px}.na-core .na-pill{border:0;padding:0;background:none;font-size:9px;line-height:1.2}.na-summary{padding:8px 9px}.na-domain{font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1fr) minmax(24px,55px) auto;gap:5px}.na-donut-wrap{grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:8px}}',
+	'@container (max-width:400px){.na-heat-bins{gap:0}.na-strip{grid-template-columns:minmax(0,1fr)}.na-donut-wrap{gap:6px}}',
+	'@container (max-width:480px){.na-preview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-preview table,.na-preview tbody{display:block}.na-preview tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-preview tr:last-child,.na-root .na-preview .na-table td{border-bottom:0}.na-preview td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:10px}.na-preview td[colspan]{grid-column:1/-1}}@media(prefers-reduced-motion:reduce){.na-moving .na-flow{animation:none}}',
+	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{width:100%;max-width:100%}.na-root .na-throughput-legend .na-legend-item{min-height:0}.na-root .na-status{line-height:1.35}.na-overview-card .na-empty{padding:10px}.na-device-head .na-link .na-muted{color:var(--na-muted)}@container (max-width:520px){.na-pipeline-card{padding:7px 10px}.na-pipeline-card .na-chart-head{margin-bottom:4px}.na-stage{padding:3px 6px}.na-core strong,.na-stage strong{line-height:1.2}}',
 	'.na-root .na-link,.na-root .na-tabs [aria-selected="true"],.na-root .na-segmented [aria-pressed="true"]{color:var(--link-color,var(--na-primary))}',
 	'.na-root{--na-ctrl-h:34px;--na-ctrl-h-sm:30px}',
 	'.na-root .na-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 11px!important;margin:0!important;border-radius:7px!important;font-size:12px!important;font-weight:600;line-height:1!important;box-shadow:none!important}',
 	'.na-root .na-toolbar input,.na-root .na-toolbar select{height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;border-radius:7px!important;font-size:12px!important;padding:0 9px!important;margin:0!important}',
 	'.na-root{--na-success:var(--success-color,#15835b);--na-warning:var(--warning-color,#b47916);--na-purple:#9261d6;--na-teal:#188a91;--na-scrim:rgba(0,0,0,.48)}',
+	'.na-root{--na-indigo:#6775c9;--na-rose:#bb5275}',
 	'.na-settings-bar,.na-settings-line{display:flex;align-items:center;gap:10px;min-width:0}.na-settings-line{flex:1;padding:8px 12px;background:var(--na-bg);border:1px solid var(--na-border);border-radius:9px;font-size:12px}.na-settings-line strong,.na-settings-bar>.na-btn{flex:none}.na-settings-line .na-ellipsis{color:var(--na-muted)}.na-settings-line .na-dirty{margin-left:auto;white-space:nowrap}.na-settings-line .na-dirty:empty{display:none}',
 	'.na-feature-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.na-root .na-feature{--na-accent:var(--na-primary);position:relative;display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:auto;margin:0;padding:9px 10px;border:1px solid var(--na-border);border-radius:9px;background:var(--na-bg);color:var(--na-fg);text-align:start;font:inherit;cursor:pointer}.na-root .na-feature:hover,.na-root .na-feature:focus-within{border-color:var(--na-accent)}.na-root .na-feature:focus-visible{outline:2px solid var(--na-primary)}.na-feature.na-off{opacity:.65}',
 	'.na-root .na-feature-engine{--na-accent:var(--na-success)}.na-root .na-feature-behavior{--na-accent:var(--na-warning)}.na-root .na-feature-oaf{--na-accent:var(--na-purple)}.na-root .na-feature-history{--na-accent:var(--na-teal)}.na-feature-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;color:var(--na-accent);background:var(--na-sub);background:color-mix(in srgb,var(--na-accent) 14%,var(--na-bg))}.na-feature-arrow{color:var(--na-muted);font-size:18px}.na-feature-copy{display:grid;flex:1;min-width:0;line-height:1.4}.na-feature-copy strong,.na-feature-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.na-feature-copy strong{font-size:12px}.na-feature-copy small{font-size:11px;color:var(--na-muted)}',
@@ -155,8 +159,10 @@ var state = {
 	cfgLoadAttempted: false,
 	fileRevision: 0,
 	history: [],
+	lastActive: {},
+	heatBuckets: new Map(),
+	heatSequence: null,
 	counters: {},
-	initializedCounters: false,
 	lastTime: 0,
 	uptime: 0,
 	running: false,
@@ -309,61 +315,75 @@ function rulesEdited() {
 	state.rulesRevision++;
 	setText('na-rules-state', _('Unsaved changes'));
 }
-function deltaCounter(name, current) {
-	if (current === null || current === undefined) return 0;
-	current = n(current) >>> 0;
-	if (!state.initializedCounters || state.counters[name] === undefined) {
-		state.counters[name] = current;
-		return 0;
-	}
-	var delta = (current - state.counters[name]) >>> 0;
-	state.counters[name] = current;
-	return delta;
-}
 function stats(data) {
 	return data.stats || {};
 }
+function coveragePercent(oaf) {
+	if (!oaf || oaf.classified_events == null || oaf.unclassified_events == null) return null;
+	var total = n(oaf.classified_events) + n(oaf.unclassified_events);
+	return total ? 100 * n(oaf.classified_events) / total : null;
+}
+function overviewNotice(data) {
+	return data.available !== true ? _('Snapshot unavailable')
+		: data.running !== true ? _('Waiting for auditor') : '';
+}
 function recordSample(data) {
-	var values = stats(data);
-	var now = Date.now();
-	var uptime = n(values.uptime_ms);
-	var reset = data.running !== state.running || uptime < state.uptime;
-	if (reset) {
+	var values = stats(data), now = Date.now(), uptime = n(values.uptime_ms);
+	var running = data.available === true && data.running === true;
+	var previous = state.history[state.history.length - 1];
+	var elapsed = previous ? (now - previous.time) / 1000 : 0;
+	var reset = running !== state.running || uptime < state.uptime || now < state.lastTime;
+	if (reset || elapsed > 120) {
 		state.counters = {};
-		state.initializedCounters = false;
+		state.history = [];
+		state.heatBuckets.clear();
+		state.heatSequence = null;
+		if (reset) state.lastActive = {};
 	}
-	var elapsed = state.lastTime ? (now - state.lastTime) / 1000 : 0;
-	if (!reset && elapsed < 0.5 && state.initializedCounters) return;
-	var bytes = 0;
-	['gdm_rx_bytes', 'gdm_tx_bytes'].forEach(function (key) {
-		var counters = values[key];
-		if (!Array.isArray(counters)) counters = counters == null ? [] : [counters];
-		counters.forEach(function (counter, index) {
-			bytes += deltaCounter(key + index, counter);
-		});
-	});
-	var rx = deltaCounter('rx16_pkts', values.rx16_pkts);
-	var dpiPackets = deltaCounter('rx16_crsn_dpi', values.rx16_crsn_dpi);
-	var dpi = deltaCounter('dpi_clears_ok', values.dpi_clears_ok);
-	var scans = deltaCounter('core4_scans', (data.hdr || {}).core4_scans);
-	var divisor = elapsed > 0 && data.running === true ? elapsed : Infinity;
-	state.history.push({
-		throughput: (bytes * 8) / 1000000 / divisor,
-		rx16Rate: rx / divisor,
-		dpiPacketRate: dpiPackets / divisor,
-		dpiRate: dpi / divisor,
-		scanRate: scans / divisor,
-		foeBound: n(values.foe_bound_total),
-		time: now,
-	});
-	if (state.history.length > 60) state.history.shift();
-	state.history = state.history.filter(function (sample) {
-		return now - sample.time <= 120000;
-	});
-	state.initializedCounters = true;
 	state.lastTime = now;
 	state.uptime = uptime;
-	state.running = data.running;
+	state.running = running;
+	if (!running) return;
+	recordProtocolHeat(data);
+	if (!reset && previous && elapsed < 0.5) return;
+
+	var previousCounters = state.counters;
+	state.counters = {};
+	function rate(key, counter) {
+		if (counter == null) return null;
+		var current = n(counter) >>> 0;
+		state.counters[key] = current;
+		return previousCounters[key] == null || elapsed <= 0 ? null
+			: ((current - previousCounters[key]) >>> 0) / elapsed;
+	}
+	var byteRate = 0, measured = true;
+	['gdm_rx_bytes', 'gdm_tx_bytes'].forEach(function (key) {
+		var counters = [].concat(values[key] == null ? [] : values[key]);
+		if (!counters.length) measured = false;
+		counters.forEach(function (counter, index) {
+			var value = rate(key + index, counter);
+			if (value == null) measured = false;
+			else byteRate += value;
+		});
+	});
+	var sample = {
+		throughput: measured ? byteRate * 8 / 1000000 : null,
+		rx16Rate: rate('rx16_pkts', values.rx16_pkts),
+		dpiPacketRate: rate('rx16_crsn_dpi', values.rx16_crsn_dpi),
+		dpiRate: rate('dpi_clears_ok', values.dpi_clears_ok),
+		scanRate: rate('core4_scans', (data.hdr || {}).core4_scans),
+		foeBound: values.foe_bound_total == null ? null : n(values.foe_bound_total),
+		eventRate: rate('l7_write_idx', (data.rings || {}).l7_write_idx),
+		coverage: coveragePercent(data.oaf),
+		time: now,
+	};
+	overviewMetrics.forEach(function (metric) {
+		if (sample[metric.key] > 0) state.lastActive[metric.key] = now;
+	});
+	state.history.push(sample);
+	state.history = state.history.filter(function (item) {
+		return now - item.time <= 120000;
+	}).slice(-240);
 }
 function statusCode(data) {
 	return data.available !== true ? 0 : data.running === true ? 2 : 3;
@@ -404,33 +424,26 @@ function engine(event) {
 	return event.engine || event.l7 || 'NONE';
 }
 var engines = [
-	['TLS_SNI', '#2563eb'],
-	['QUIC_SNI', '#7c3aed'],
-	['QUIC_INIT', '#5266cb'],
-	['HTTP_HOST', '#0d9488'],
-	['DNS_QUERY', '#b96b09'],
-	['SIGNATURE', '#be4167'],
+	['TLS_SNI', 'var(--na-primary)'],
+	['QUIC_SNI', 'var(--na-purple)'],
+	['QUIC_INIT', 'var(--na-indigo)'],
+	['HTTP_HOST', 'var(--na-teal)'],
+	['DNS_QUERY', 'var(--na-warning)'],
+	['SIGNATURE', 'var(--na-rose)'],
 ];
 var otherEngines = [
-	['SAMPLE', '#64748b'],
-	['NONE', '#94a3b8'],
+	['SAMPLE', 'var(--na-muted)'],
+	['NONE', 'var(--na-border)'],
 ];
 var protocolGroups = [
-	['TLS_SNI', _('TLS'), ['TLS_SNI'], '#2563eb'],
-	['QUIC', _('QUIC'), ['QUIC_SNI', 'QUIC_INIT'], '#7c3aed'],
-	['HTTP_HOST', _('HTTP'), ['HTTP_HOST'], '#0d9488'],
-	['DNS_QUERY', _('DNS'), ['DNS_QUERY'], '#b96b09'],
-	['SIGNATURE', _('Signature'), ['SIGNATURE'], '#be4167'],
+	['TLS_SNI', _('TLS'), 'l7_tls', 'var(--na-primary)'],
+	['QUIC', _('QUIC'), 'l7_quic', 'var(--na-purple)'],
+	['HTTP_HOST', _('HTTP'), 'l7_http', 'var(--na-teal)'],
+	['DNS_QUERY', _('DNS'), 'l7_dns', 'var(--na-warning)'],
 ];
 var categoryColors = [
-	'#0d9488',
-	'#5266cb',
-	'#b96b09',
-	'#be4167',
-	'#2581a7',
-	'#7c3aed',
-	'#57933f',
-	'#64748b',
+	'var(--na-teal)', 'var(--na-indigo)', 'var(--na-warning)', 'var(--na-rose)',
+	'var(--na-primary)', 'var(--na-purple)', 'var(--na-success)',
 ];
 function protocolClass(value) {
 	return value === 'QUIC_SNI' || value === 'QUIC_INIT' ? 'quic' : '';
@@ -541,135 +554,99 @@ function coreStatus(data, status) {
 			: _('UNAVAILABLE');
 }
 
+function peakSample(history, key) {
+	return history.reduce(function (peak, sample) {
+		return sample[key] != null && (!peak || sample[key] > peak[key]) ? sample : peak;
+	}, null);
+}
+function pipelineView() {
+	var stages = el('div', { class: 'na-stages' });
+	[_('GDM1–4 Hardware Ports'), _('PPE Hardware Flow Table'), _('PCE Bypass Copy · CRSN 0x1b'),
+		_('QDMA0/1 RX16 Exclusive Ring')].forEach(function (label, index) {
+		if (index) stages.appendChild(svgEl('svg', {
+			class: 'na-arrow', viewBox: '0 0 24 12', 'aria-hidden': 'true',
+		}, [
+			svgEl('path', { class: 'na-flow', d: 'M1 6H21' }),
+			svgEl('path', { d: 'M17 2L22 6L17 10' }),
+		]));
+		stages.appendChild(el('div', { class: 'na-stage' }, [
+			el('strong', {}, label), el('span', { class: 'na-muted' }),
+			index === 3 ? el('div', { class: 'na-ring-meters', 'aria-hidden': 'true' }, [
+				progressBar(0), progressBar(0),
+			]) : null,
+		]));
+	});
+	return el('div', { id: 'na-pipeline' }, [
+		el('div', { class: 'na-empty', id: 'na-pipeline-notice' }),
+		el('div', { id: 'na-pipeline-body' }, [
+			stages,
+			svgEl('svg', { class: 'na-branches', viewBox: '0 0 100 20', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+				svgEl('path', { class: 'na-flow na-wide-branch', d: 'M88 0V7H16.5V20 M50 7V20 M83.5 7V20', 'vector-effect': 'non-scaling-stroke' }),
+				svgEl('path', { class: 'na-flow na-short-branch', d: 'M50 0V20 M50 7H16.5V20 M50 7H83.5V20', 'vector-effect': 'non-scaling-stroke' }),
+			]),
+			el('div', { class: 'na-core-grid' }, [
+				_('Core 4 · L3/L4 Behavior'), _('Core 5 · L7 + QUIC Decryption'), _('Core 6 · OAF Classification & Risk'),
+			].map(function (label) {
+				return el('div', { class: 'na-core' }, [
+					el('strong', {}, [coreDot(), label]),
+					el('div', { class: 'na-pill-line' }, [
+						el('span', { class: 'na-pill' }), el('span', { class: 'na-pill' }), el('span', { class: 'na-pill' }),
+					]),
+				]);
+			})),
+		]),
+	]);
+}
 function renderPipeline(data) {
-	var node = find('na-pipeline'),
-		values = stats(data),
-		header = data.hdr || {};
-	var core6 = data.core6 || {},
-		latest = state.history[state.history.length - 1] || {};
+	var node = find('na-pipeline'), notice = overviewNotice(data);
+	var body = find('na-pipeline-body'), message = find('na-pipeline-notice');
+	body.hidden = !!notice;
+	message.hidden = !notice;
+	message.textContent = notice;
+	if (notice) return;
+	var values = stats(data), header = data.hdr || {}, core6 = data.core6 || {};
+	var latest = state.history[state.history.length - 1] || {}, peak = peakSample(state.history, 'throughput');
+	var ratio = peak && peak.throughput ? clamp(latest.throughput / peak.throughput, 0, 1) : 0;
+	node.style.setProperty('--na-flow-width', fixed(1 + 3 * ratio, 2) + 'px');
+	node.style.setProperty('--na-flow-period', fixed(clamp(2 / (1 + Math.log(1 + n(latest.rx16Rate))), 0.2, 2), 2) + 's');
+	node.classList.toggle('na-moving', latest.rx16Rate > 0);
+	function reading(value, format) { return value == null ? '—' : (format || num)(value); }
+	var meters = node.querySelectorAll('.na-ring-meters .na-bar-track');
+	var rings = [256, 128].map(function (size, index) {
+		var dma = values['rx16_q' + index + '_dma'], cpu = values['rx16_q' + index + '_cpu'];
+		var label = _('Queue') + ' ' + num(index) + ': ';
+		meters[index].hidden = dma == null || cpu == null;
+		if (meters[index].hidden) return label + '—';
+		var used = ((n(dma) - n(cpu)) % size + size) % size;
+		meters[index].firstChild.style.width = (used * 100 / size) + '%';
+		return label + num(used) + '/' + num(size);
+	});
+	var stageValues = node.querySelectorAll('.na-stage .na-muted');
+	[
+		_('%s Mbps').format(reading(latest.throughput, fixed)),
+		_('%s bound · v4 %s / v6 %s').format(reading(values.foe_bound_total), reading(values.foe_v4_bound), reading(values.foe_v6_bound)),
+		_('%s pkt/s').format(reading(latest.dpiPacketRate, fixed)) + ' · ' + _('Residual: %s').format(reading(values.foe_dpi_marked)),
+		rings.join(' · '),
+	].forEach(function (label, index) { stageValues[index].textContent = label; });
 	var highestRisk = (data.clients || []).reduce(function (maximum, client) {
 		return Math.max(maximum, n(client.risk_score));
 	}, 0);
-	var decoded =
-		n(values.l7_tls) + n(values.l7_http) + n(values.l7_quic) + n(values.l7_dns);
-	var rings = [256, 128].map(function (size, index) {
-		var used =
-			n(values['rx16_q' + index + '_dma']) -
-			n(values['rx16_q' + index + '_cpu']);
-		return [((used % size) + size) % size, size];
+	var decoded = n(values.l7_tls) + n(values.l7_http) + n(values.l7_quic) + n(values.l7_dns);
+	var cores = node.querySelectorAll('.na-core');
+	[
+		[header.core4_state, [_('%s scans/s').format(reading(latest.scanRate, fixed)),
+			_('%s clients').format(reading(values.active_clients)), _('%s alerts').format(reading(values.alerts_total))]],
+		[header.core5_state, [_('%s packets').format(reading(values.rx16_pkts)),
+			_('%s L7').format(num(decoded)), _('%s clears').format(reading(values.dpi_clears_ok))]],
+		[core6.state, [_('%s classified').format(reading((data.oaf || {}).classified_events)),
+			_('%s rule hits').format(reading(core6.rule_hits_total)), _('Risk %s').format(num(highestRisk))]],
+	].forEach(function (core, index) {
+		var item = cores[index], pills = item.querySelectorAll('.na-pill');
+		item.firstChild.title = coreStatus(data, core[0]);
+		item.querySelector('.na-core-dot').classList.toggle('na-running', n(core[0]) === 2);
+		core[1].forEach(function (label, offset) { pills[offset].textContent = label; });
 	});
-	var stages = [
-		[_('GDM1–4 Hardware Ports'), _('%s Mbps').format(fixed(latest.throughput))],
-		[
-			_('PPE Hardware Flow Table'),
-			_('%s bound · v4 %s / v6 %s').format(
-				num(values.foe_bound_total),
-				num(values.foe_v4_bound),
-				num(values.foe_v6_bound),
-			),
-		],
-		[
-			_('PCE Bypass Copy · CRSN 0x1b'),
-			_('%s pkt/s').format(fixed(latest.dpiPacketRate)) +
-				' · ' +
-				_('Residual: %s').format(num(values.foe_dpi_marked)),
-		],
-		[
-			_('QDMA0/1 RX16 Exclusive Ring'),
-			'Q0 ' +
-				rings[0].join('/') +
-				' · Q1 ' +
-				rings[1].join('/') +
-				' · ' +
-				_('0 IRQ'),
-		],
-	];
-	var stageStrip = el('div', { class: 'na-stages' });
-	stages.forEach(function (stage, index) {
-		if (index)
-			stageStrip.appendChild(
-				svgEl(
-					'svg',
-					{
-						class: 'na-arrow' + (data.running === true ? ' na-running' : ''),
-						viewBox: '0 0 24 12',
-						'aria-hidden': 'true',
-					},
-					[
-						svgEl('path', { class: 'na-flow', d: 'M1 6H21' }),
-						svgEl('path', { d: 'M17 2L22 6L17 10' }),
-					],
-				),
-			);
-		stageStrip.appendChild(
-			el('div', { class: 'na-stage' }, [
-				el('strong', {}, stage[0]),
-				el('span', { class: 'na-muted' }, stage[1]),
-				index === 3
-					? el(
-							'div',
-							{ class: 'na-ring-meters', 'aria-hidden': 'true' },
-							rings.map(function (ring) {
-								return progressBar(ring[0] / ring[1]);
-							}),
-						)
-					: null,
-			]),
-		);
-	});
-	var cores = [
-		[
-			_('Core 4 · L3/L4 Behavior'),
-			header.core4_state,
-			[
-				_('%s scans/s').format(fixed(latest.scanRate)),
-				_('%s clients').format(num(values.active_clients)),
-				_('%s alerts').format(num(values.alerts_total)),
-			],
-		],
-		[
-			_('Core 5 · L7 + QUIC Decryption'),
-			header.core5_state,
-			[
-				_('%s packets').format(num(values.rx16_pkts)),
-				_('%s L7').format(num(decoded)),
-				_('%s clears').format(num(values.dpi_clears_ok)),
-			],
-		],
-		[
-			_('Core 6 · OAF Classification & Risk'),
-			core6.state,
-			[
-				_('%s classified').format(num((data.oaf || {}).classified_events)),
-				_('%s rule hits').format(num(core6.rule_hits_total)),
-				_('Risk %s').format(num(highestRisk)),
-			],
-			_('Active rules') + ': ' + num(core6.rules_active),
-		],
-	];
-	clear(node);
-	node.appendChild(stageStrip);
-	node.appendChild(
-		el(
-			'div',
-			{ class: 'na-core-grid' },
-			cores.map(function (core) {
-				return el('div', { class: 'na-core', title: core[3] }, [
-					el('strong', { title: coreStatus(data, core[1]) }, [
-						coreDot(core[1]),
-						core[0],
-					]),
-					el(
-						'div',
-						{ class: 'na-pill-line' },
-						core[2].map(function (metric) {
-							return el('span', { class: 'na-pill' }, metric);
-						}),
-					),
-				]);
-			}),
-		),
-	);
+	cores[2].title = _('Active rules') + ': ' + reading(core6.rules_active);
 }
 
 function progressBar(proportion) {
@@ -681,202 +658,111 @@ function progressBar(proportion) {
 	]);
 }
 
-function chartPath(points) {
-	if (!points.length) return '';
-	var path = 'M ' + points[0][0] + ' ' + points[0][1];
-	for (var index = 1; index < points.length; index++) {
-		var previous = points[index - 1],
-			current = points[index],
-			middle = (previous[0] + current[0]) / 2;
-		path +=
-			' C ' +
-			middle +
-			' ' +
-			previous[1] +
-			' ' +
-			middle +
-			' ' +
-			current[1] +
-			' ' +
-			current[0] +
-			' ' +
-			current[1];
-	}
-	return path;
-}
-function renderCharts() {
-	var node = find('na-throughput-chart'),
-		history = state.history;
-	if (!history.length) return;
-	var latest = history[history.length - 1],
-		width = node.clientWidth || 560;
-	var height = 175,
-		left = 40,
-		right = width - 36;
-	var svg = svgEl('svg', {
-		viewBox: '0 0 ' + width + ' ' + height,
-		height: height,
-		role: 'img',
-		'aria-label': _('Real-time throughput and bypass sampling trend'),
+var trendSeries = [
+	['throughput', _('Hardware forwarding throughput'), _('%s Mbps'), 'var(--na-primary)'],
+	['rx16Rate', _('RX16 bypass sampling'), _('%s pkt/s'), 'var(--na-purple)'],
+	['dpiRate', _('DPI auto-clear rate'), _('%s /s'), 'var(--na-teal)'],
+];
+function trendPlot() {
+	var ticks = [0, 0.5, 1].map(function () {
+		return svgEl('g', { class: 'na-trend-tick' }, [
+			svgEl('line', { class: 'na-chart-grid' }),
+			svgText('', { 'text-anchor': 'end', class: 'na-chart-text' }),
+			svgText('', { class: 'na-chart-text' }),
+		]);
 	});
-	var series = [
-		[
-			'throughput',
-			'#3979ed',
-			_('Hardware forwarding throughput'),
-			_('%s Mbps'),
-		],
-		['rx16Rate', '#9465eb', _('RX16 bypass sampling'), _('%s pkt/s')],
-		['dpiRate', '#0d9488', _('DPI auto-clear rate'), _('%s /s')],
-		['foeBound', '#d97706', _('PPE bound flows'), '%s'],
-	];
-	var peak = Math.max.apply(
-		null,
-		history.map(function (item) {
-			return item.throughput;
-		}),
-	);
-	var rateMax = history.reduce(function (maximum, item) {
-		return Math.max(maximum, item.rx16Rate, item.dpiRate);
-	}, 1);
-	var flowMax = history.reduce(function (maximum, item) {
-		return Math.max(maximum, item.foeBound);
-	}, 1);
-	var upper = [15, 72],
-		lower = [95, 154],
-		throughputMax = Math.max(0.1, peak);
-	function grid(bounds, maximum, unit, rightMaximum) {
-		var digits = rightMaximum ? (maximum >= 10 ? 0 : 1) : 2;
-		svg.appendChild(
-			svgText(unit, { x: left, y: bounds[0] - 4, class: 'na-chart-text' }),
-		);
-		if (rightMaximum)
-			svg.appendChild(
-				svgText(_('Flows'), {
-					x: right,
-					y: bounds[0] - 4,
-					class: 'na-chart-text',
-					'text-anchor': 'end',
-				}),
-			);
-		[0, 0.5, 1].forEach(function (ratio) {
-			var y = bounds[1] - ratio * (bounds[1] - bounds[0]);
-			svg.appendChild(
-				svgEl('line', {
-					x1: left,
-					x2: right,
-					y1: y,
-					y2: y,
-					class: 'na-chart-grid',
-				}),
-			);
-			svg.appendChild(
-				svgText(fixed(maximum * ratio, digits), {
-					x: left - 5,
-					y: y + 3,
-					class: 'na-chart-text',
-					'text-anchor': 'end',
-				}),
-			);
-			if (rightMaximum && (ratio !== 0.5 || rightMaximum % 2 === 0))
-				svg.appendChild(
-					svgText(fixed(rightMaximum * ratio, 0), {
-						x: right + 4,
-						y: y + 3,
-						class: 'na-chart-text',
-					}),
-				);
-		});
-	}
-	grid(upper, throughputMax, _('Mbps'));
-	grid(lower, rateMax, _('Packets/s'), flowMax);
-	series.forEach(function (item, index) {
-		var bounds = index ? lower : upper;
-		var maximum = !index ? throughputMax : index === 3 ? flowMax : rateMax;
-		var points = history.map(function (sample) {
-			return [
-				right -
-					(right - left) * clamp((latest.time - sample.time) / 120000, 0, 1),
-				bounds[1] -
-					(bounds[1] - bounds[0]) * clamp(sample[item[0]] / maximum, 0, 1),
-			];
-		});
-		var path = chartPath(points),
-			end = points[points.length - 1];
-		if (index < 2)
-			svg.appendChild(
-				svgEl('path', {
-					d:
-						path +
-						' L ' +
-						end[0] +
-						' ' +
-						bounds[1] +
-						' H ' +
-						points[0][0] +
-						' Z',
-					fill: item[1],
-					'fill-opacity': '.14',
-				}),
-			);
-		svg.appendChild(
-			svgEl('path', { d: path, class: 'na-chart-line', stroke: item[1] }),
-		);
-		svg.appendChild(
-			svgEl('circle', { cx: end[0], cy: end[1], r: 2.4, fill: item[1] }),
-		);
-	});
-	[_('−120s'), _('−60s'), _('Now')].forEach(function (label, index) {
-		svg.appendChild(
-			svgText(label, {
-				x: left + ((right - left) * index) / 2,
-				y: 170,
-				class: 'na-chart-text',
-				'text-anchor': ['start', 'middle', 'end'][index],
-			}),
-		);
-	});
-	clear(node);
-	node.appendChild(svg);
-	find('na-throughput-kpis').replaceChildren(
-		...[
-			[_('Current'), latest.throughput],
-			[_('Peak'), peak],
-		].map(function (item) {
-			return el('span', { class: 'na-kpi' }, [
-				item[0],
-				el('strong', {}, _('%s Mbps').format(fixed(item[1]))),
+	return svgEl('svg', { role: 'img', 'aria-label': _('Real-time throughput and bypass sampling trend') }, [
+		svgText(_('Mbps'), { x: 0, y: 12, class: 'na-chart-text' }),
+		svgText(_('Rate (/s)'), { x: '100%', y: 12, 'text-anchor': 'end', class: 'na-chart-text' }),
+		svgEl('g', {}, ticks),
+		svgEl('g', {}, trendSeries.map(function (series) {
+			return svgEl('g', { class: 'na-trend-series' }, [
+				svgEl('path', { class: 'na-chart-line', stroke: series[3] }),
+				svgEl('circle', { r: 2.5, fill: series[3] }),
 			]);
-		}),
-	);
-	var legend = find('na-throughput-legend');
-	clear(legend);
-	series.forEach(function (item, index) {
-		legend.appendChild(
-			el('span', { class: 'na-legend-item' }, [
-				swatch(item[1]),
-				item[2] +
-					' ' +
-					(index === 3
-						? num(latest[item[0]])
-						: item[3].format(fixed(latest[item[0]]))),
-			]),
-		);
-	});
+		})),
+		svgEl('g', { class: 'na-trend-peak' }, [
+			svgEl('circle', { r: 3.5 }), svgText('', { class: 'na-chart-text' }),
+		]),
+		svgText('', { class: 'na-chart-text na-trend-notice', x: '50%', y: '50%', 'text-anchor': 'middle' }),
+		svgEl('g', {}, [_('−120s'), _('−60s'), _('Now')].map(function (label, index) {
+			return svgText(label, { class: 'na-chart-text na-trend-time', 'text-anchor': ['start', 'middle', 'end'][index] });
+		})),
+	]);
 }
-
+function renderCharts(data) {
+	var node = find('na-throughput-chart'), svg = node.firstChild;
+	var notice = overviewNotice(data), history = notice ? [] : state.history;
+	var latest = history[history.length - 1] || {}, peak = peakSample(history, 'throughput');
+	var width = node.clientWidth || 560, left = Math.min(50, width / 5), right = width - left;
+	var height = node.clientHeight || 200, bottom = height - 24;
+	var mbpsMax = Math.max(1, peak ? peak.throughput : 0);
+	var rateMax = history.reduce(function (maximum, sample) {
+		return Math.max(maximum, n(sample.rx16Rate), n(sample.dpiRate));
+	}, 1);
+	function timeX(sample) { return right - (right - left) * (latest.time - sample.time) / 120000; }
+	function valueY(value, maximum) { return bottom - (bottom - 30) * value / maximum; }
+	function valueLabel(series, value) { return value == null ? '—' : series[2].format(fixed(value)); }
+	svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+	svg.querySelectorAll('.na-trend-tick').forEach(function (tick, index) {
+		var grid = tick.children[0], mbps = tick.children[1], rate = tick.children[2];
+		var y = valueY(index, 2);
+		grid.setAttribute('x1', left);
+		grid.setAttribute('x2', right);
+		grid.setAttribute('y1', y);
+		grid.setAttribute('y2', y);
+		mbps.setAttribute('x', left - 5);
+		rate.setAttribute('x', right + 5);
+		mbps.setAttribute('y', y + 3);
+		rate.setAttribute('y', y + 3);
+		mbps.textContent = fixed(index * mbpsMax / 2, mbpsMax < 10 ? 1 : 0);
+		rate.textContent = fixed(index * rateMax / 2, rateMax < 10 ? 1 : 0);
+	});
+	svg.querySelectorAll('.na-trend-time').forEach(function (tick, index) {
+		tick.setAttribute('x', left + (right - left) * index / 2);
+		tick.setAttribute('y', height - 5);
+	});
+	var legends = find('na-throughput-legend').querySelectorAll('strong'), hasSamples = false;
+	svg.querySelectorAll('.na-trend-series').forEach(function (group, index) {
+		var series = trendSeries[index], key = series[0], maximum = index === 0 ? mbpsMax : rateMax;
+		var path = '', move = true, end = group.lastChild;
+		history.forEach(function (sample) {
+			if (sample[key] == null) { move = true; return; }
+			path += (move ? 'M' : 'L') + fixed(timeX(sample)) + ' ' + fixed(valueY(sample[key], maximum));
+			move = false;
+			hasSamples = true;
+		});
+		group.firstChild.setAttribute('d', path);
+		end.setAttribute('visibility', latest[key] == null ? 'hidden' : 'visible');
+		if (latest[key] != null) {
+			end.setAttribute('cx', right);
+			end.setAttribute('cy', valueY(latest[key], maximum));
+		}
+		legends[index].textContent = valueLabel(series, latest[key]);
+	});
+	var marker = svg.querySelector('.na-trend-peak'), peakLabel = valueLabel(trendSeries[0], peak && peak.throughput);
+	marker.setAttribute('visibility', peak ? 'visible' : 'hidden');
+	if (peak) {
+		var peakX = timeX(peak), peakY = valueY(peak.throughput, mbpsMax), onRight = peakX > width / 2;
+		marker.firstChild.setAttribute('cx', peakX);
+		marker.firstChild.setAttribute('cy', peakY);
+		marker.lastChild.setAttribute('x', peakX + (onRight ? -5 : 5));
+		marker.lastChild.setAttribute('y', peakY - 7);
+		marker.lastChild.setAttribute('text-anchor', onRight ? 'end' : 'start');
+		marker.lastChild.textContent = _('Peak') + ' ' + peakLabel;
+	}
+	svg.querySelector('.na-trend-notice').textContent = notice || (hasSamples ? '' : _('Collecting samples…'));
+	var kpis = find('na-throughput-kpis').querySelectorAll('strong');
+	kpis[0].textContent = valueLabel(trendSeries[0], latest.throughput);
+	kpis[1].textContent = peakLabel;
+	kpis[2].textContent = latest.foeBound == null ? '—' : num(latest.foeBound);
+}
 function observePlots() {
 	if (state.plotObserver) state.plotObserver.disconnect();
 	state.plotObserver = new ResizeObserver(function (entries) {
-		entries.forEach(function (entry) {
-			if (!entry.contentRect.width || state.tab !== 'overview') return;
-			if (entry.target.id === 'na-throughput-chart') renderCharts();
-			else renderTimeline(state.data);
-		});
+		if (entries[0].contentRect.width && state.tab === 'overview') renderCharts(state.data);
 	});
-	['na-throughput-chart', 'na-timeline'].forEach(function (id) {
-		state.plotObserver.observe(find(id));
-	});
+	state.plotObserver.observe(find('na-throughput-chart'));
 }
 
 function swatch(color) {
@@ -896,185 +782,98 @@ function protocolMatches(event, protocol) {
 }
 
 function categoryColor(key) {
-	if (key === 'other') return '#64748b';
+	if (key === 'other') return 'var(--na-muted)';
 	var index = 0;
 	for (var offset = 0; offset < key.length; offset++)
-		index = (index * 31 + key.charCodeAt(offset)) % (categoryColors.length - 1);
+		index = (index * 31 + key.charCodeAt(offset)) % categoryColors.length;
 	return categoryColors[index];
 }
 
-function renderComposition(data) {
-	var events = data.events || [];
-	var protocols = protocolGroups.map(function (group) {
-		return {
-			label: group[1],
-			color: group[3],
-			hits: events.filter(function (event) {
-				return group[2].includes(engine(event));
-			}).length,
-			action: function () {
-				jumpToStream('protocol', group[0]);
-			},
-		};
-	});
-	var categories = state.composition === 'category';
-	var items = categories
-		? categoryRows(data)
-				.map(function (item) {
-					var key = categoryKey(item);
-					return {
-						label: item.name,
-						hits: n(item.hits),
-						bytes: item.bytes,
-						color: categoryColor(key),
-						action: function () {
-							jumpToStream('category', key);
-						},
-					};
-				})
-				.filter(function (item) {
-					return item.hits > 0;
-				})
-		: engines
-				.concat(otherEngines)
-				.map(function (item) {
-					return {
-						label: protocolLabel(item[0]),
-						color: item[1],
-						hits: events.filter(function (event) {
-							return engine(event) === item[0];
-						}).length,
-						action: function () {
-							jumpToStream('protocol', item[0]);
-						},
-					};
-				})
-				.filter(function (item) {
-					return item.hits > 0;
-				});
-	var chart = find('na-donut'),
-		legend = find('na-donut-legend'),
-		footer = find('na-protocol-footer');
-	var signature = JSON.stringify([state.composition, items]);
-	if (
-		chart.dataset.signature !== signature &&
-		!legend.contains(document.activeElement)
-	) {
-		chart.dataset.signature = signature;
-		var svg = svgEl('svg', {
-			viewBox: '0 0 140 140',
-			role: 'img',
-			'aria-label': categories
-				? _('OAF category distribution')
-				: _('L7 protocol distribution'),
-		});
-		var total = items.reduce(function (sum, item) {
-			return sum + item.hits;
-		}, 0);
-		var totalBytes = items.reduce(function (sum, item) {
-			return sum + n(item.bytes);
-		}, 0);
-		var circumference = 2 * Math.PI * 56,
-			offset = 0;
-		var ring = { cx: 70, cy: 70, r: 56, 'stroke-width': 15, fill: 'none' };
-		svg.appendChild(
-			svgEl('circle', Object.assign({ stroke: 'var(--na-border)' }, ring)),
-		);
-		clear(legend);
-		items.forEach(function (item) {
-			if (item.hits) {
-				var length = (item.hits / total) * circumference;
-				svg.appendChild(
-					svgEl(
-						'circle',
-						Object.assign(
-							{
-								stroke: item.color,
-								'stroke-dasharray':
-									length + ' ' + Math.max(0, circumference - length),
-								'stroke-dashoffset': -offset,
-								transform: 'rotate(-90 70 70)',
-							},
-							ring,
-						),
-						[
-							svgEl('title', {}, [
-								item.label +
-									' · ' +
-									num(item.hits) +
-									' · ' +
-									share(item.hits, total),
-							]),
-						],
-					),
-				);
-				offset += length;
-			}
-			legend.appendChild(
-				button(
-					[
-						el('span', {}, [swatch(item.color), el('span', {}, item.label)]),
-						el('span', {}, num(item.hits)),
-						el('span', { class: 'na-muted' }, share(item.hits, total)),
-					],
-					item.action,
-					{
-						class: 'na-legend-item',
-						title:
-							item.bytes == null
-								? undefined
-								: bytes(item.bytes) + ' · ' + share(item.bytes, totalBytes),
-					},
-				),
-			);
-		});
-		if (!items.length)
-			legend.appendChild(
-				el('span', { class: 'na-muted' }, _('No matching records')),
-			);
-		svg.appendChild(
-			svgText(num(total), {
-				x: 70,
-				y: 70,
-				class: 'na-donut-center',
-				'text-anchor': 'middle',
-			}),
-		);
-		svg.appendChild(
-			svgText(_('Events'), {
-				x: 70,
-				y: 87,
-				class: 'na-donut-caption',
-				'text-anchor': 'middle',
-			}),
-		);
-		clear(chart);
-		chart.appendChild(svg);
+function coverageRing() {
+	var ring = { cx: 70, cy: 70, r: 58, 'stroke-width': 13, fill: 'none' };
+	return el('div', { id: 'na-donut', class: 'na-donut' }, [
+		svgEl('svg', { viewBox: '0 0 140 140', role: 'img', 'aria-label': _('Identification coverage') }, [
+			svgEl('circle', Object.assign({}, ring, { class: 'na-ring-base' })),
+			svgEl('circle', Object.assign({}, ring, { class: 'na-ring-classified', pathLength: 100,
+				transform: 'rotate(-90 70 70)' })),
+			svgText('', { x: 70, y: 68, 'text-anchor': 'middle', class: 'na-donut-center' }),
+			svgText(_('Identification coverage'), { x: 70, y: 85, 'text-anchor': 'middle', class: 'na-donut-caption' }),
+		]),
+	]);
+}
+function compositionRows(data, categories) {
+	if (!categories) {
+		var hits = new Map();
+		(data.events || []).forEach(function (event) { countKey(hits, engine(event)); });
+		return engines.concat(otherEngines).filter(function (item) { return hits.has(item[0]); })
+			.map(function (item) {
+				return { key: item[0], label: protocolLabel(item[0]), hits: hits.get(item[0]), color: item[1] };
+			});
 	}
-	find('na-category-prompt').hidden =
-		!categories || (data.oaf || {}).loaded === true;
-	['category', 'protocol'].forEach(function (mode) {
-		find('na-composition-' + mode).setAttribute(
-			'aria-pressed',
-			String(state.composition === mode),
-		);
+	var ranked = (data.categories || []).filter(function (item) { return n(item.hits) > 0; })
+		.sort(function (first, second) { return n(second.hits) - n(first.hits); });
+	var rows = ranked.slice(0, 6).map(function (item) {
+		var key = categoryKey({ cat_name: item.name, cat_id: item.cat_id });
+		return { key: key, label: item.name, hits: n(item.hits), bytes: item.bytes, color: categoryColor(key) };
 	});
-	var footerSignature = JSON.stringify(protocols);
-	if (
-		footer.dataset.signature === footerSignature ||
-		footer.contains(document.activeElement)
-	)
-		return;
-	footer.dataset.signature = footerSignature;
-	clear(footer);
-	protocols.forEach(function (item) {
-		footer.appendChild(
-			button(
-				[swatch(item.color), item.label + ' ' + num(item.hits)],
-				item.action,
-				{ class: 'na-legend-item' },
-			),
-		);
+	var remainder = ranked.slice(6).reduce(function (sum, item) {
+		return sum + n(item.hits);
+	}, n((data.oaf || {}).unclassified_events));
+	if (rows.length || remainder) rows.push({
+		key: ranked.length > 6 ? null : 'other', label: _('Other'), hits: remainder, color: categoryColor('other'),
+	});
+	return rows;
+}
+function renderBreakdown(list, rows, field) {
+	var previous = new Map(), focused = document.activeElement;
+	Array.from(list.children).forEach(function (row) { previous.set(row.dataset.key, row); });
+	var total = rows.reduce(function (sum, item) { return sum + item.hits; }, 0);
+	rows.forEach(function (item, index) {
+		var key = field + ':' + item.key, row = previous.get(key);
+		if (!row) {
+			var content = [el('span', { class: 'na-ellipsis' }), progressBar(0), el('span', { class: 'na-bar-count' })];
+			var attrs = { class: 'na-bar-row na-breakdown-row', 'data-key': key };
+			row = item.key == null ? el('div', attrs, content) : button(content, function () {
+				jumpToStream(field, item.key);
+			}, attrs);
+		}
+		previous.delete(key);
+		if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
+		var percent = share(item.hits, total);
+		row.firstChild.textContent = item.label;
+		row.title = item.label + (item.bytes == null ? '' : ' · ' + bytes(item.bytes));
+		row.style.setProperty('--na-bar-accent', item.color);
+		row.children[1].firstChild.style.width = percent;
+		row.lastChild.textContent = num(item.hits) + ' · ' + percent;
+	});
+	previous.forEach(function (row) { row.remove(); });
+	if (list.contains(focused) && focused !== document.activeElement) focused.focus();
+}
+function renderComposition(data) {
+	var notice = overviewNotice(data), categories = state.composition === 'category', oaf = data.oaf || {};
+	var coverage = notice ? null : coveragePercent(oaf);
+	var chart = find('na-donut'), percent = coverage == null ? '—' : _('%s%%').format(fixed(coverage));
+	chart.classList.toggle('na-has-total', coverage != null);
+	chart.querySelector('.na-ring-classified').setAttribute('stroke-dasharray', (coverage || 0) + ' ' + (100 - (coverage || 0)));
+	chart.querySelector('.na-donut-center').textContent = percent;
+	chart.firstChild.setAttribute('aria-label', _('Identification coverage') + ': ' + percent);
+	setText('na-classified', !notice && oaf.classified_events != null ? num(oaf.classified_events) : '—');
+	setText('na-unclassified', !notice && oaf.unclassified_events != null ? num(oaf.unclassified_events) : '—');
+	var rows = notice ? [] : compositionRows(data, categories);
+	renderBreakdown(find('na-donut-legend'), rows, state.composition);
+	setText('na-composition-scope', categories ? _('Category breakdown') : _('Protocols in the live event ring'));
+	var message = find('na-composition-notice');
+	message.textContent = notice || (rows.length ? '' : _('No matching records'));
+	message.hidden = !message.textContent;
+	find('na-category-prompt').hidden = !!notice || !categories || oaf.loaded === true;
+	['category', 'protocol'].forEach(function (mode) {
+		find('na-composition-' + mode).setAttribute('aria-pressed', String(state.composition === mode));
+	});
+	var counters = find('na-protocol-footer').querySelectorAll('button');
+	protocolGroups.forEach(function (group, index) {
+		var value = stats(data)[group[2]];
+		counters[index].disabled = !!notice || value == null;
+		counters[index].lastChild.textContent = counters[index].disabled ? '—' : num(value);
 	});
 }
 
@@ -1140,8 +939,8 @@ function renderDeviceMatrix(data) {
 	var signature = JSON.stringify(visible);
 	if (
 		target.dataset.signature === signature ||
-		target.contains(document.activeElement) ||
-		(target.dataset.signature && target.matches(':hover'))
+		(visible.length && (target.contains(document.activeElement) ||
+			(target.dataset.signature && target.matches(':hover'))))
 	)
 		return;
 	target.dataset.signature = signature;
@@ -1212,118 +1011,93 @@ function renderDeviceMatrix(data) {
 	});
 }
 
-function renderTimeline(data) {
-	var node = find('na-timeline'),
-		events = data.events || [],
-		count = 24,
-		duration = 96000;
-	var latest = events.reduce(
-		function (maximum, event) {
-			return Math.max(maximum, n(event.ts_ms));
-		},
-		n(stats(data).uptime_ms),
-	);
-	var buckets = Array.from({ length: count }, function () {
-		return new Map();
+function recordProtocolHeat(data) {
+	var buckets = state.heatBuckets, lastSecond = Math.floor(state.lastTime / 1000);
+	var events = data.events || [], sequenced = events.every(function (event) { return event.seq != null; });
+	var cursor = sequenced ? state.heatSequence : null, newest = cursor;
+	if (cursor == null) buckets.clear();
+	buckets.forEach(function (counts, second) {
+		if (second <= lastSecond - 60) buckets.delete(second);
 	});
-	var hasEvents = false;
 	events.forEach(function (event) {
-		var age = latest - n(event.ts_ms),
-			key = engine(event);
-		if (
-			event.ts_ms != null &&
-			age < duration &&
-			engines.some(function (item) {
-				return item[0] === key;
-			})
-		) {
-			countKey(buckets[count - 1 - Math.floor(age / (duration / count))], key);
-			hasEvents = true;
-		}
+		var sequence = n(event.seq) >>> 0;
+		if (cursor != null && ((sequence - cursor) | 0) <= 0) return;
+		if (newest == null || ((sequence - newest) | 0) > 0) newest = sequence;
+		var instant = eventTime(data, event, true), second = Math.floor(instant / 1000);
+		if (instant == null || second <= lastSecond - 60 || second > lastSecond) return;
+		var key = engine(event);
+		if (!engines.some(function (item) { return item[0] === key; })) return;
+		if (!buckets.has(second)) buckets.set(second, new Map());
+		countKey(buckets.get(second), key);
 	});
-	var maximum = buckets.reduce(function (limit, bucket) {
-		var total = 0;
-		bucket.forEach(function (hits) {
+	state.heatSequence = sequenced ? newest : null;
+}
+function heatmapRow(item) {
+	var label = protocolLabel(item[0]), cells = [];
+	function openStream() { jumpToStream('protocol', item[0]); }
+	for (var second = 0; second < 60; second++)
+		cells.push(button('', openStream, { class: 'na-heat-cell', tabindex: second === 59 ? 0 : -1 }));
+	return el('div', { class: 'na-heat-row', style: '--na-heat-color:' + item[1] }, [
+		el('span', { class: 'na-heat-label' }, [label, el('small', { class: 'na-meta' })]),
+		el('div', { class: 'na-heat-bins', role: 'group', 'aria-label': label,
+			focusin: function (event) {
+				var previous = this.querySelector('[tabindex="0"]');
+				if (previous) previous.tabIndex = -1;
+				event.target.tabIndex = 0;
+			},
+			keydown: function (event) {
+				var index = cells.indexOf(event.target);
+				var next = { Home: 0, End: 59, ArrowLeft: index - 1, ArrowRight: index + 1 }[event.key];
+				if (index < 0 || next == null) return;
+				event.preventDefault();
+				cells[clamp(next, 0, 59)].focus();
+			},
+		}, cells),
+	]);
+}
+function renderTimeline(data) {
+	var node = find('na-timeline'), notice = overviewNotice(data);
+	if (!node.firstChild) {
+		node.appendChild(el('div', { class: 'na-heat-grid' }, engines.map(heatmapRow).concat([
+			el('div', { class: 'na-heat-axis' }, [
+				el('span', {}, _('−60s')), el('span', {}, _('−%s s').format(30)), el('span', {}, _('Now')),
+			]),
+			el('div', { class: 'na-heat-scale', 'aria-label': _('Events per second') }, [
+				el('span', {}, num(0)), el('span', { class: 'na-heat-ramp', 'aria-hidden': 'true' }), el('span'),
+			]),
+		])));
+		node.appendChild(el('div', { class: 'na-empty' }));
+	}
+	var grid = node.firstChild, message = node.lastChild;
+	grid.hidden = !!notice;
+	if (notice) {
+		message.textContent = notice;
+		message.hidden = false;
+		return;
+	}
+	var start = Math.floor(state.lastTime / 1000) - 59, maximum = 0, columns = [];
+	for (var second = start; second < start + 60; second++) {
+		var bucket = state.heatBuckets.get(second);
+		if (bucket) bucket.forEach(function (hits) { maximum = Math.max(maximum, hits); });
+		columns.push({ time: new Date(second * 1000).toLocaleTimeString(), counts: bucket });
+	}
+	engines.forEach(function (item, index) {
+		var row = grid.children[index], cells = row.lastChild.children;
+		var label = protocolLabel(item[0]), total = 0;
+		columns.forEach(function (column, offset) {
+			var hits = column.counts ? column.counts.get(item[0]) || 0 : 0;
 			total += hits;
+			var cell = cells[offset];
+			cell.title = _('%s · %s · %s events').format(label, column.time, num(hits));
+			cell.style.setProperty('--na-intensity', hits ? fixed(0.2 + 0.8 * Math.sqrt(hits / maximum), 2) : '0');
 		});
-		return Math.max(limit, total);
-	}, 1);
-	var width = node.clientWidth || 430,
-		height = 68,
-		left = 22,
-		right = width - 1,
-		bottom = 48;
-	var slot = (right - left) / count,
-		bar = Math.min(14, slot * 0.65);
-	var svg = svgEl('svg', {
-		viewBox: '0 0 ' + width + ' ' + height,
-		height: height,
-		role: 'img',
-		'aria-label': _('Stacked event timeline'),
+		row.firstChild.lastChild.textContent = num(total);
 	});
-	[8, 28, bottom].forEach(function (y) {
-		svg.appendChild(
-			svgEl('line', {
-				x1: left,
-				x2: right,
-				y1: y,
-				y2: y,
-				class: 'na-chart-grid',
-			}),
-		);
-	});
-	if (hasEvents)
-		svg.appendChild(
-			svgText(num(maximum), {
-				x: left - 4,
-				y: 11,
-				'text-anchor': 'end',
-				class: 'na-chart-text',
-			}),
-		);
-	else
-		svg.appendChild(
-			svgText(_('No recent events'), {
-				x: width / 2,
-				y: 25,
-				'text-anchor': 'middle',
-				class: 'na-chart-text',
-			}),
-		);
-	buckets.forEach(function (bucket, index) {
-		var y = bottom;
-		engines.forEach(function (item) {
-			var hits = bucket.get(item[0]);
-			if (!hits) return;
-			var size = (hits * 40) / maximum;
-			y -= size;
-			svg.appendChild(
-				svgEl(
-					'rect',
-					{
-						x: left + index * slot + (slot - bar) / 2,
-						y: y,
-						width: bar,
-						height: size,
-						fill: item[1],
-					},
-					[svgEl('title', {}, [protocolLabel(item[0]) + ' · ' + num(hits)])],
-				),
-			);
-		});
-	});
-	[90, 60, 30, 0].forEach(function (age) {
-		svg.appendChild(
-			svgText(age ? _('−%s s').format(age) : _('Now'), {
-				x: right - ((right - left) * age) / (duration / 1000),
-				y: 63,
-				'text-anchor': age ? 'middle' : 'end',
-				class: 'na-chart-text',
-			}),
-		);
-	});
-	clear(node);
-	node.appendChild(svg);
+	var scale = grid.lastChild;
+	scale.lastChild.textContent = num(maximum);
+	scale.classList.toggle('na-zero', maximum === 0);
+	message.textContent = maximum ? '' : _('No recent events');
+	message.hidden = !!maximum;
 }
 function renderDomains(data, targetId) {
 	var node = find(targetId || 'na-domains');
@@ -1369,7 +1143,7 @@ function renderDomains(data, targetId) {
 	);
 	if (
 		node.dataset.signature === signature ||
-		node.contains(document.activeElement)
+		(node.contains(document.activeElement) && (!targetId || hosts.length))
 	)
 		return;
 	node.dataset.signature = signature;
@@ -1421,10 +1195,11 @@ function renderDomains(data, targetId) {
 	});
 }
 function renderAnalytics(data) {
-	renderCharts();
+	renderCharts(data);
 	renderComposition(data);
-	renderDomains(data, 'na-overview-domains');
-	renderDeviceMatrix(data);
+	var live = overviewNotice(data) ? {} : data;
+	renderDomains(live, 'na-overview-domains');
+	renderDeviceMatrix(live);
 	renderTimeline(data);
 }
 function countKey(map, key) {
@@ -1627,12 +1402,17 @@ function renderFilters() {
 		node.appendChild(chip);
 	});
 }
-function eventTime(data, event) {
-	if (event.recorded != null) return new Date(event.recorded * 1000).toLocaleString();
-	if (event.ts_ms == null || !stats(data).uptime_ms) return '—';
-	return new Date(
-		state.lastTime - Math.max(0, n(stats(data).uptime_ms) - n(event.ts_ms)),
-	).toLocaleTimeString();
+function eventTime(data, event, milliseconds) {
+	var uptime = stats(data).uptime_ms;
+	var age = n(uptime) - n(event.ts_ms);
+	if (age < -0x80000000) age += 0x100000000;
+	var instant = event.recorded != null ? event.recorded * 1000
+		: event.ts_ms == null || uptime == null ? null
+		: state.lastTime - Math.max(0, age);
+	if (milliseconds) return instant;
+	if (instant == null) return '—';
+	var date = new Date(instant);
+	return event.recorded != null ? date.toLocaleString() : date.toLocaleTimeString();
 }
 function eventEngineLabel(event) {
 	return event.sni_decrypted && engine(event) === 'QUIC_SNI'
@@ -2377,6 +2157,7 @@ var tabs = [
 function renderActiveTab(data) {
 	switch (state.tab) {
 		case 'overview':
+			renderOverviewStrip(data);
 			renderPipeline(data);
 			renderAnalytics(data);
 			renderEvents(data, true);
@@ -2470,128 +2251,115 @@ function oafCounts(oaf) {
 		num(oaf.rules),
 	);
 }
-function renderOverviewStrip(data) {
-	var values = stats(data),
-		oaf = data.oaf || {},
-		rings = data.rings || {};
-	var latest = state.history[state.history.length - 1] || {};
+var overviewMetrics = [
+	{ id: 'fe', key: 'throughput', label: _('Hardware forwarding throughput'), unit: _('%s Mbps'), color: 'var(--na-primary)' },
+	{ id: 'ppe', key: 'foeBound', label: _('PPE Hardware Flow Table'), unit: _('%s bound flows'), color: 'var(--na-success)' },
+	{ id: 'l7', key: 'eventRate', label: _('Behavior event rate'), unit: _('%s events/s'), color: 'var(--na-purple)' },
+	{ id: 'oaf', key: 'coverage', label: _('Identification coverage'), unit: _('%s%%'), color: 'var(--na-teal)' },
+];
+function renderTabCounts(data) {
 	setText('na-count-stream', num((data.events || []).length));
 	setText('na-count-clients', num((data.alerts || []).length));
-	var events = data.events || [],
-		clients = new Set(),
-		hosts = new Set(),
-		apps = new Set(),
-		categories = new Set();
+}
+function metricValue(metric, value) {
+	if (value == null) return '—';
+	var digits = metric.key === 'foeBound' && Number.isInteger(value) ? num(value) : fixed(value);
+	return metric.unit.format(digits);
+}
+function renderMetric(metric, notice) {
+	var prefix = 'na-kpi-' + metric.id, history = state.history, end = state.lastTime;
+	var current = !notice && history.length ? history[history.length - 1][metric.key] : null;
+	var samples = history.filter(function (sample) { return sample[metric.key] != null; });
+	var scale = metric.key === 'coverage' ? 100 : 1, sum = 0, count = 0, peak = 0;
+	samples.forEach(function (sample) {
+		var value = sample[metric.key];
+		scale = Math.max(scale, value);
+		if (end - sample.time <= 60000) {
+			sum += value;
+			count++;
+			peak = Math.max(peak, value);
+		}
+	});
+	function height(value) { return fixed(28 - 25 * value / scale); }
+	var points = !notice && samples.length >= 2 ? samples.map(function (sample) {
+		return fixed(120 - (end - sample.time) / 1000) + ',' + height(sample[metric.key]);
+	}).join(' ') : '0,' + height(current || 0) + ' 120,' + height(current || 0);
+	find(prefix + '-spark').setAttribute('points', points);
+	setText(prefix + '-value', metricValue(metric, current));
+	var status = find(prefix + '-status'), last = state.lastActive[metric.key];
+	var missing = current == null && (metric.key !== 'coverage' || samples.length);
+	status.textContent = notice || (missing ? (history.length <= 1 ? _('Collecting samples…') : _('Unavailable'))
+		: current > 0 ? _('Active now') : current === 0 && last != null
+		? _('Idle · active %s seconds ago').format(num(Math.round((end - last) / 1000)))
+		: _('Currently idle'));
+	status.classList.toggle('na-active', !notice && current > 0);
+	setText(prefix + '-window', _('60s average %s · peak %s').format(
+		metricValue(metric, count && !notice ? sum / count : null),
+		metricValue(metric, count && !notice ? peak : null)));
+	find(prefix + '-details').hidden = !!notice;
+}
+function renderOverviewStrip(data) {
+	var notice = overviewNotice(data);
+	overviewMetrics.forEach(function (metric) { renderMetric(metric, notice); });
+	if (notice) return;
+	var values = stats(data), oaf = data.oaf || {}, events = data.events || [];
+	var clients = new Set(), hosts = new Set(), apps = new Set(), categories = new Set();
 	events.forEach(function (item) {
 		if (item.src_ip) clients.add(item.src_ip);
 		if (item.host) hosts.add(item.host);
 		if (item.app_name) apps.add(appKey(item));
 		if (item.cat_name) categories.add(categoryKey(item));
 	});
-	function counter(key) {
-		return [].concat(values[key] || []).reduce(function (sum, value) {
+	function counter(key, format) {
+		return values[key] == null ? '—' : format([].concat(values[key]).reduce(function (sum, value) {
 			return sum + n(value);
-		}, 0);
+		}, 0));
 	}
-	setText('na-kpi-fe-value', _('%s Mbps').format(fixed(latest.throughput)));
-	setText(
-		'na-kpi-fe-detail',
-		_('RX %s · TX %s').format(
-			bytes(counter('gdm_rx_bytes')),
-			bytes(counter('gdm_tx_bytes')),
-		),
-	);
+	setText('na-kpi-fe-detail', _('RX %s · TX %s').format(
+		counter('gdm_rx_bytes', bytes), counter('gdm_tx_bytes', bytes)));
 	find('na-kpi-fe-detail').title = _('RX %s · TX %s').format(
-		_('%s packets').format(num(counter('gdm_rx_pkts'))),
-		_('%s packets').format(num(counter('gdm_tx_pkts'))),
-	);
-	setText(
-		'na-kpi-ppe-value',
-		_('%s bound flows').format(num(values.foe_bound_total)),
-	);
-	setText(
-		'na-kpi-ppe-detail',
-		_('IPv4 %s · IPv6 %s').format(
-			num(values.foe_v4_bound),
-			num(values.foe_v6_bound),
-		) +
-			' · ' +
-			_('0% ARM DPI'),
-	);
-	var cores = find('na-kpi-ppe-extra'),
-		header = data.hdr || {};
-	clear(cores);
-	[header.core4_state, header.core5_state, (data.core6 || {}).state].forEach(
-		function (status, index) {
-			var label =
-				_('Core %s').format(index + 4) + ' · ' + coreStatus(data, status);
-			cores.appendChild(
-				el('span', { class: 'na-pill', title: label, 'aria-label': label }, [
-					coreDot(status),
-					'C' + (index + 4),
-				]),
-			);
-		},
-	);
-	setText(
-		'na-kpi-l7-value',
-		_('%s events').format(
-			num(rings.l7_write_idx == null ? events.length : rings.l7_write_idx),
-		),
-	);
-	setText(
-		'na-kpi-l7-detail',
-		_('%s clients · %s domains').format(num(clients.size), num(hosts.size)),
-	);
-	setText(
-		'na-kpi-l7-extra',
-		_('%s apps / %s categories').format(num(apps.size), num(categories.size)),
-	);
-	setText(
-		'na-kpi-oaf-value',
-		oaf.loaded ? _('%s apps').format(num(oaf.apps)) : _('Not imported'),
-	);
-	setText(
-		'na-kpi-oaf-detail',
-		oaf.loaded
-			? _('%s categories · %s rules').format(num(oaf.cats), num(oaf.rules))
-			: _('No external rules active'),
-	);
-	setText(
-		'na-kpi-oaf-extra',
-		[oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'cfg' : '']
-			.filter(Boolean)
-			.join(' + '),
-	);
+		_('%s packets').format(counter('gdm_rx_pkts', num)),
+		_('%s packets').format(counter('gdm_tx_pkts', num)));
+	setText('na-kpi-ppe-detail', _('IPv4 %s · IPv6 %s').format(
+		num(values.foe_v4_bound), num(values.foe_v6_bound)));
+	var header = data.hdr || {}, cores = find('na-kpi-ppe-extra').children;
+	[header.core4_state, header.core5_state, (data.core6 || {}).state].forEach(function (status, index) {
+		var label = _('Core %s').format(index + 4) + ' · ' + coreStatus(data, status);
+		cores[index].title = label;
+		cores[index].setAttribute('aria-label', label);
+		cores[index].firstChild.classList.toggle('na-running', n(status) === 2);
+	});
+	var written = (data.rings || {}).l7_write_idx;
+	setText('na-kpi-l7-detail', _('%s events').format(num(written == null ? events.length : written)) +
+		' · ' + _('%s clients · %s domains').format(num(clients.size), num(hosts.size)));
+	setText('na-kpi-l7-extra', _('%s apps / %s categories').format(num(apps.size), num(categories.size)));
+	setText('na-kpi-oaf-detail', oaf.loaded ? oafCounts(oaf) : _('Not imported'));
+	setText('na-kpi-oaf-extra', [oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'cfg' : ''].filter(Boolean).join(' + '));
 }
 function overviewStrip() {
-	return el(
-		'section',
-		{ class: 'na-strip', 'aria-label': _('Hardware and audit summary') },
-		[
-			['fe', _('Hardware forwarding throughput'), '#0d9488'],
-			['ppe', _('PPE Hardware Flow Table'), '#5266cb'],
-			['l7', _('Behavior detection'), '#b96b09'],
-			['oaf', _('External OAF rule library'), '#be4167'],
-		].map(function (item) {
-			var prefix = 'na-kpi-' + item[0];
-			return el(
-				'article',
-				{ class: 'na-card na-summary', style: '--na-accent:' + item[2] },
-				[
-					el('h3', {}, item[1]),
-					el('strong', { id: prefix + '-value' }),
+	return el('section', { class: 'na-strip', 'aria-label': _('Hardware and audit summary') },
+		overviewMetrics.map(function (metric) {
+			var prefix = 'na-kpi-' + metric.id;
+			return el('article', { class: 'na-card na-summary', style: '--na-accent:' + metric.color }, [
+				el('div', { class: 'na-summary-head' }, [
+					el('h3', {}, metric.label),
+					el('span', { id: prefix + '-status', class: 'na-pill' }),
+				]),
+				el('strong', { id: prefix + '-value' }),
+				svgEl('svg', { class: 'na-spark', viewBox: '0 0 120 30', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+					svgEl('polyline', { id: prefix + '-spark', 'vector-effect': 'non-scaling-stroke' }),
+				]),
+				el('small', { id: prefix + '-window' }),
+				el('div', { id: prefix + '-details' }, [
 					el('small', { id: prefix + '-detail' }),
-					item[0] === 'fe'
-						? null
-						: el('small', {
-								id: prefix + '-extra',
-								class: item[0] === 'ppe' ? 'na-pill-line' : '',
-							}),
-				],
-			);
-		}),
-	);
+					metric.id === 'fe' ? null : el('small', {
+						id: prefix + '-extra', class: metric.id === 'ppe' ? 'na-pill-line' : '',
+					}, metric.id === 'ppe' ? [4, 5, 6].map(function (core) {
+						return el('span', { class: 'na-pill' }, [coreDot(), _('Core %s').format(core)]);
+					}) : null),
+				]),
+			]);
+		}));
 }
 function togglePolling() {
 	state.paused = !state.paused;
@@ -2618,10 +2386,10 @@ function pollSnapshot(force) {
 				if (find('na-source')) renderEvents(state.data);
 				return;
 			}
-			if (!data.available) throw new Error('snapshot unavailable');
 			recordSample(state.data);
-			renderOverviewStrip(state.data);
-			renderActiveTab(state.data);
+			renderTabCounts(state.data);
+			if (data.available || state.tab === 'overview') renderActiveTab(state.data);
+			if (!data.available) throw new Error('snapshot unavailable');
 		})
 		.catch(function () {
 			setText(
@@ -3201,9 +2969,9 @@ function dashboard(data) {
 		settingsBar(),
 		featureStrip(),
 		settingsDrawer(data.available !== true),
-		overviewStrip(),
 		makeTabs(),
 		pane('overview', [
+			overviewStrip(),
 			overviewCard(
 				_('Real-time hardware pipeline'),
 				el(
@@ -3211,32 +2979,39 @@ function dashboard(data) {
 					{ class: 'na-muted' },
 					_('AN7581 pure-NPU three-core telemetry'),
 				),
-				[el('div', { id: 'na-pipeline' })],
+				[pipelineView()],
 				'na-pipeline-card',
 			),
 			el('div', { class: 'na-analytics' }, [
 				overviewCard(
 					_('Real-time throughput and bypass sampling trend'),
-					el('div', { id: 'na-throughput-kpis', class: 'na-kpis' }),
+					el('div', { id: 'na-throughput-kpis', class: 'na-kpis' },
+						[_('Current'), _('Peak'), _('PPE bound flows')].map(function (label) {
+							return el('span', { class: 'na-kpi' }, [label, el('strong')]);
+						})),
 					[
-						el('div', {
-							id: 'na-throughput-chart',
-							class: 'na-plot na-throughput',
-						}),
-						el('div', {
-							id: 'na-throughput-legend',
-							class: 'na-legend na-throughput-legend',
-						}),
+						el('div', { id: 'na-throughput-chart', class: 'na-plot na-throughput' }, [trendPlot()]),
+						el('div', { id: 'na-throughput-legend', class: 'na-legend na-throughput-legend' },
+							trendSeries.map(function (series) {
+								return el('span', { class: 'na-legend-item' }, [swatch(series[3]), series[1], el('strong')]);
+							})),
 					],
+					'na-trend-card',
 				),
 				overviewCard(
 					_('Traffic composition'),
 					compositionToggle(),
 					[
 						el('div', { class: 'na-donut-wrap' }, [
-							el('div', { id: 'na-donut', class: 'na-donut' }),
-							el('div', { id: 'na-donut-legend', class: 'na-donut-legend' }),
+							coverageRing(),
+							el('div', { class: 'na-coverage-key' }, [
+								el('span', {}, [swatch('var(--na-teal)'), _('Classified'), el('strong', { id: 'na-classified' })]),
+								el('span', {}, [swatch('var(--na-muted)'), _('Unclassified'), el('strong', { id: 'na-unclassified' })]),
+							]),
 						]),
+						el('small', { id: 'na-composition-scope', class: 'na-meta' }),
+						el('div', { id: 'na-donut-legend', class: 'na-breakdown' }),
+						el('div', { id: 'na-composition-notice', class: 'na-empty' }),
 						el('div', { id: 'na-category-prompt' }, [
 							button(
 								_('No OAF rules imported · Open rule center'),
@@ -3246,13 +3021,21 @@ function dashboard(data) {
 								{ class: 'na-legend-item na-selected' },
 							),
 						]),
-						el('div', {
-							id: 'na-protocol-footer',
-							class: 'na-legend na-composition-footer',
-						}),
+						el('div', { class: 'na-composition-footer' }, [
+							el('small', { class: 'na-meta' }, _('Cumulative protocol counts')),
+							el('div', { id: 'na-protocol-footer', class: 'na-legend' }, protocolGroups.map(function (group) {
+								return button([swatch(group[3]), group[1], el('strong')], function () {
+									jumpToStream('protocol', group[0]);
+								}, { class: 'na-legend-item' });
+							})),
+						]),
 					],
 					'na-composition',
 				),
+			]),
+			overviewCard(_('Protocol event heatmap (60s)'), el('span', { class: 'na-muted' },
+				_('Events per second') + ' · ' + _('Live ring (latest 512)')), [
+				el('div', { id: 'na-timeline', class: 'na-heatmap' }),
 			]),
 			el('div', { class: 'na-analytics na-analytics-activity' }, [
 				overviewCard(
@@ -3275,21 +3058,7 @@ function dashboard(data) {
 						]),
 					],
 				),
-				overviewCard(_('Event timeline and top domains'), null, [
-					el('div', { id: 'na-timeline', class: 'na-plot na-timeline' }),
-					el(
-						'div',
-						{ class: 'na-timeline-legend' },
-						engines.map(function (item) {
-							return el('span', { class: 'na-meta' }, [
-								swatch(item[1]),
-								protocolLabel(item[0]),
-							]);
-						}),
-					),
-					el('div', { class: 'na-domain-heading' }, [
-						el('h3', { class: 'na-title' }, _('Top 6 domains')),
-					]),
+				overviewCard(_('Top 6 domains'), null, [
 					el('div', { id: 'na-overview-domains', class: 'na-domain-list' }),
 				]),
 			]),
@@ -3536,7 +3305,7 @@ return view.extend({
 		updateControls(state.data.config);
 		recordSample(state.data);
 		renderStatus(state.data);
-		renderOverviewStrip(state.data);
+		renderTabCounts(state.data);
 		selectTab(state.tab);
 		observePlots();
 		poll.remove(pollSnapshot);
