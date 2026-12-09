@@ -131,6 +131,7 @@ var state = {
 	sampleGap: false,
 	refreshId: 0,
 	form: null,
+	savedForm: null,
 	advOpen: false,
 };
 
@@ -211,6 +212,15 @@ function syncFormFromConfig(cfg) {
 		rtt_base_ms: Number(cfg.rtt_base_ms || 10),
 		rtt_thresh_ms: Number(cfg.rtt_thresh_ms || 20),
 	};
+	state.savedForm = Object.assign({}, state.form);
+}
+
+function updateDirty() {
+	state.dirty = Object.keys(state.savedForm).some(function (key) {
+		var value = state.form[key], saved = state.savedForm[key];
+		if (key === 'sched_mode' || value === '' || saved === '') return value !== saved;
+		return Number(value) !== Number(saved);
+	});
 }
 
 function sqmActive(data) {
@@ -454,10 +464,11 @@ function applyConfig() {
 		Number(f.rtt_thresh_ms || 20)
 	).then(function (res) {
 		state.saving = false;
+		if (res && (res.ok || res.saved)) {
+			state.savedForm = submitted;
+			updateDirty();
+		}
 		if (res && res.ok) {
-			state.dirty = Object.keys(submitted).some(function (key) {
-				return state.form[key] !== submitted[key];
-			});
 			render();
 			ui.addNotification(null, E('p', {}, _('NPU Hardware SQM settings applied.')), 'info');
 			return refresh(true);
@@ -484,12 +495,10 @@ function fieldNum(label, key, min, max) {
 			value: String(state.form[key]),
 			change: function (ev) {
 				state.form[key] = ev.target.value;
-				state.dirty = true;
 				renderDirty();
 			},
 			input: function (ev) {
 				state.form[key] = ev.target.value;
-				state.dirty = true;
 				renderDirty();
 			},
 		}),
@@ -510,7 +519,6 @@ function fieldSwitch(label, key, onText, offText) {
 				'aria-label': label,
 				change: function (ev) {
 					state.form[key] = ev.target.checked ? 1 : 0;
-					state.dirty = true;
 					var lbl = state.root && state.root.querySelector('.ns-sw-lbl-' + key);
 					if (lbl) lbl.textContent = ev.target.checked ? onText : offText;
 					renderDirty();
@@ -536,11 +544,12 @@ function applyPreset(name) {
 		f.bulk_pct_idle = 100; f.bulk_pct_game = 80;
 		f.bt_pct_idle = 95; f.bt_pct_game = 60;
 	}
-	state.dirty = true;
+	updateDirty();
 	render();
 }
 
 function renderDirty() {
+	updateDirty();
 	if (!state.root) return;
 	var elDirty = state.root.querySelector('.ns-dirty-slot');
 	if (elDirty) {
@@ -680,7 +689,7 @@ function render() {
 			el('label', { class: 'ns-field' }, [
 				el('span', { class: 'ns-field-lbl' }, _('WAN PSE Port')),
 				el('select', {
-					change: function (ev) { f.wan_port = Number(ev.target.value); state.dirty = true; renderDirty(); },
+					change: function (ev) { state.form.wan_port = Number(ev.target.value); renderDirty(); },
 				}, [
 					el('option', { value: '1', selected: f.wan_port === 1 }, _('GDM1 (1 · Ethernet WAN)')),
 					el('option', { value: '2', selected: f.wan_port === 2 }, 'GDM2 (2 · XPON / SFP)'),
@@ -691,7 +700,7 @@ function render() {
 			el('label', { class: 'ns-field' }, [
 				el('span', { class: 'ns-field-lbl' }, _('Queue Scheduler')),
 				el('select', {
-					change: function (ev) { f.sched_mode = ev.target.value; state.dirty = true; renderDirty(); },
+					change: function (ev) { state.form.sched_mode = ev.target.value; renderDirty(); },
 				}, [
 					el('option', { value: 'sp2wrr6', selected: f.sched_mode === 'sp2wrr6' }, _('SP2+WRR6 (Recommended)')),
 					el('option', { value: 'sp', selected: f.sched_mode === 'sp' }, _('SP (Strict Priority)')),
@@ -823,7 +832,7 @@ function refresh(force) {
 		if (id !== state.refreshId || (state.paused && !force)) return;
 		state.connectionNotice.hidden = true;
 		state.data = res || {};
-		if (!state.dirty || !state.form)
+		if ((!state.dirty && !state.saving) || !state.form)
 			syncFormFromConfig(state.data.config);
 		updateTrend(state.data);
 		// Avoid stealing focus while user is typing in an input
