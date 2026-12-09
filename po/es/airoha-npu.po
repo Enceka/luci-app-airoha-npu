@@ -2532,3 +2532,39 @@ msgstr "Falló la parada. Consulte airoha-npu-audit status para ver el estado de
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "Settings were saved. Check the live engine state."
 msgstr "Se guardó la configuración. Compruebe el estado actual del motor."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable SQM to see live traffic."
+msgstr "Active SQM para ver el tráfico en tiempo real."
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "SP2+WRR6 (Recommended)"
+msgstr "SP2+WRR6 (recomendado)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "SP (Strict Priority)"
+msgstr "SP (prioridad estricta)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WRR (Weighted RR)"
+msgstr "WRR (turnos ponderados)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM1 (1 · Ethernet WAN)"
+msgstr "GDM1 (1 · WAN Ethernet)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM3 (3 · Wi-Fi / Aux)"
+msgstr "GDM3 (3 · Wi-Fi / auxiliar)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM4 (9 · 2.5G WAN)"
+msgstr "GDM4 (9 · WAN 2.5G)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Q3 · Default"
+msgstr "Q3 · Predeterminada"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Meter"
+msgstr "Medidor"

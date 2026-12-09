@@ -66,7 +66,9 @@ var CSS = [
 	'.ns-form-grid-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px;align-items:end;margin-top:10px}',
 	'.ns-field{display:flex;flex-direction:column;gap:5px;min-width:0}',
 	'.ns-field-lbl{font-size:11.5px;font-weight:600;line-height:16px;height:16px;color:var(--ns-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-	'.ns-field input[type=number],.ns-field select{height:var(--ns-ctrl-h)!important;min-height:var(--ns-ctrl-h)!important;width:100%!important;max-width:100%;min-width:0!important;margin:0!important;padding:0 10px!important;background:var(--ns-bg)!important;color:var(--ns-fg)!important;border:1px solid var(--ns-border)!important;border-radius:7px!important;font-size:12.5px!important;line-height:1.2!important;box-shadow:none!important}',
+	'.ns-field input[type=number],.ns-field select{height:var(--ns-ctrl-h)!important;min-height:var(--ns-ctrl-h)!important;width:100%!important;max-width:100%;min-width:0!important;margin:0!important;padding:0 10px!important;background-color:var(--ns-bg)!important;color:var(--ns-fg)!important;border:1px solid var(--ns-border)!important;border-radius:7px!important;font-size:12.5px!important;line-height:1.2!important;box-shadow:none!important}',
+	'.ns-field select{padding-inline-end:2rem!important}',
+	'.ns-card-hdr>.ns-title{width:auto}',
 	'.ns-field input:focus,.ns-field select:focus{outline:none;border-color:var(--ns-primary)!important;box-shadow:0 0 0 2px rgba(37,99,235,.16)!important}',
 	'.ns-switch-box{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--ns-ctrl-h);padding:0 10px;border-radius:7px;border:1px solid var(--ns-border);background:var(--ns-sub);font-size:12px;font-weight:600;color:var(--ns-fg);cursor:pointer;user-select:none}',
 	'.ns-switch-box:hover{border-color:var(--ns-primary)}',
@@ -90,11 +92,11 @@ var CSS = [
 	'.ns-qmeta{text-align:right;font-size:11px;color:var(--ns-muted);font-variant-numeric:tabular-nums;white-space:nowrap}',
 	'.ns-meter-box{background:var(--ns-sub);border:1px solid var(--ns-border-low);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:8px}',
 	'.ns-meter-head{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;margin-bottom:4px}',
-	'.ns-chart-wrap{position:relative;width:100%;height:230px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
-	'.ns-chart-wrap svg{position:absolute;top:6px;left:6px;width:calc(100% - 12px);height:calc(100% - 12px);display:block}',
+	'.ns-chart-wrap{position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-rows:minmax(0,1fr) auto;gap:6px;padding:16px 8px 6px;width:100%;height:230px;border-radius:8px;border:1px solid var(--ns-border-low);background:var(--ns-sub);overflow:hidden}',
+	'.ns-chart-wrap svg{display:block;width:100%;height:100%;min-width:0;min-height:0}.ns-chart-wrap svg *{vector-effect:non-scaling-stroke}',
 	'.ns-tooltip{position:absolute;pointer-events:none;z-index:10;background:rgba(15,23,42,.94);color:#f8fafc;border:1px solid rgba(148,163,184,.3);border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.5;box-shadow:0 8px 20px rgba(0,0,0,.35);display:none;min-width:136px}',
 	'.ns-chart-grid{stroke:var(--ns-border);stroke-dasharray:3 4;stroke-width:1}',
-	'.ns-chart-text{font-size:10px;fill:var(--ns-muted);font-variant-numeric:tabular-nums}',
+	'.ns-axis,.ns-time-axis{display:flex;color:var(--ns-muted);font-size:11px;line-height:14px;font-variant-numeric:tabular-nums;justify-content:space-between}.ns-axis{flex-direction:column;margin-block:-7px}.ns-axis:first-child{text-align:end}.ns-time-axis{grid-column:2}.ns-chart-empty{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ns-muted);font-size:12px}',
 	'.ns-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--ns-muted)}',
 	'.ns-legend span{display:inline-flex;align-items:center;gap:5px}',
 	'.ns-swatch{width:10px;height:3px;border-radius:2px;display:inline-block}',
@@ -113,10 +115,10 @@ var QUEUES = [
 	{ idx: 6, tag: 'Q6 · @q0',   role: 'SP', color: '#2563eb' },
 	{ idx: 5, tag: 'Q5 · @q1',   role: 'WRR', color: '#0891b2' },
 	{ idx: 4, tag: 'Q4 · @q2',   role: 'WRR', color: '#0d9488' },
-	{ idx: 3, tag: 'Q3 · Default', role: 'WRR', color: '#16a34a' },
+	{ idx: 3, tag: _('Q3 · Default'), role: 'WRR', color: '#16a34a' },
 	{ idx: 2, tag: 'Q2 · @q4',   role: 'WRR', color: '#65a30d' },
-	{ idx: 1, tag: 'Q1 · @bulk', role: 'Meter', color: '#d97706' },
-	{ idx: 0, tag: 'Q0 · @bt',   role: 'Meter', color: '#dc2626' },
+	{ idx: 1, tag: 'Q1 · @bulk', role: _('Meter'), color: '#d97706' },
+	{ idx: 0, tag: 'Q0 · @bt',   role: _('Meter'), color: '#dc2626' },
 ];
 
 var state = {
@@ -139,8 +141,8 @@ function fmtMbps(kbps) {
 }
 
 function schedLabel(mode) {
-	if (mode === 0 || mode === 'sp') return 'SP (8 Strict)';
-	if (mode === 1 || mode === 'wrr') return 'WRR (Weighted)';
+	if (mode === 0 || mode === 'sp') return _('SP (Strict Priority)');
+	if (mode === 1 || mode === 'wrr') return _('WRR (Weighted RR)');
 	return 'SP2+WRR6';
 }
 
@@ -186,8 +188,17 @@ function syncFormFromConfig(cfg) {
 	};
 }
 
-function pushHistory(sqm) {
-	if (!sqm || !sqm.available) return;
+function sqmActive(data) {
+	var sqm = data.sqm;
+	return !!(data.running && sqm && sqm.available && sqm.active && sqm.enabled);
+}
+
+function pushHistory(data) {
+	if (!sqmActive(data)) {
+		state.history = [];
+		return;
+	}
+	var sqm = data.sqm;
 	var now = new Date();
 	var ts = [now.getHours(), now.getMinutes(), now.getSeconds()]
 		.map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':');
@@ -208,9 +219,13 @@ function pushHistory(sqm) {
 }
 
 function buildTrendChart() {
-	var W = 560, H = 216, padL = 42, padR = 36, padT = 14, padB = 22;
-	var plotW = W - padL - padR, plotH = H - padT - padB;
-	var hist = state.history;
+	var hist = state.history.slice();
+	if (hist.length < 2) {
+		return el('div', { class: 'ns-chart-wrap ns-chart-empty' },
+			sqmActive(state.data) ? _('Collecting NPU telemetry...') : _('Enable SQM to see live traffic.'));
+	}
+	// Only the plot uses normalized coordinates. Labels stay in the CSS grid.
+	var W = 1000, H = 100;
 	var maxMbps = 10;
 	hist.forEach(function (pt) {
 		maxMbps = Math.max(maxMbps, pt.tx, pt.rx, pt.bulkUl, pt.bulkDl);
@@ -229,28 +244,26 @@ function buildTrendChart() {
 		return node;
 	}
 
+	var rates = [], percentages = [];
 	for (var g = 0; g <= 4; g++) {
-		var gy = padT + (plotH * g) / 4;
-		var val = Math.round(maxMbps * (4 - g) / 4);
-		svg.appendChild(svgEl('line', { x1: padL, y1: gy, x2: W - padR, y2: gy, class: 'ns-chart-grid' }));
-		svg.appendChild(svgEl('text', { x: padL - 5, y: gy + 3, 'text-anchor': 'end', class: 'ns-chart-text' }, val + 'M'));
-		var pct = (4 - g) * 25;
-		svg.appendChild(svgEl('text', { x: W - padR + 5, y: gy + 3, 'text-anchor': 'start', class: 'ns-chart-text' }, pct + '%'));
+		var y = 25 * g;
+		svg.appendChild(svgEl('line', { x1: 0, y1: y, x2: W, y2: y, class: 'ns-chart-grid' }));
+		rates.push(el('span', {}, Math.round(maxMbps * (4 - g) / 4) + 'M'));
+		percentages.push(el('span', {}, (100 - y) + '%'));
 	}
 
 	var tip = el('div', { class: 'ns-tooltip ns-mono' });
-	var wrap = el('div', { class: 'ns-chart-wrap' }, [ svg, tip ]);
-
-	if (hist.length < 2) {
-		svg.appendChild(svgEl('text', {
-			x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'ns-chart-text'
-		}, _('Collecting NPU telemetry...')));
-		return wrap;
-	}
+	var wrap = el('div', { class: 'ns-chart-wrap' }, [
+		el('div', { class: 'ns-axis' }, rates),
+		svg,
+		el('div', { class: 'ns-axis' }, percentages),
+		el('div', { class: 'ns-time-axis' }, [el('span', {}, '-60s'), el('span', {}, _('Now'))]),
+		tip,
+	]);
 
 	var endTime = hist[hist.length - 1].stamp;
 	function sampleX(i) {
-		return padL + plotW * (1 - (endTime - hist[i].stamp) / 60000);
+		return W * (1 - (endTime - hist[i].stamp) / 60000);
 	}
 
 	hist.forEach(function (pt, i) {
@@ -259,8 +272,8 @@ function buildTrendChart() {
 			var bx = i > 0 ? (sampleX(i - 1) + center) / 2 : center;
 			var right = i + 1 < hist.length ? (center + sampleX(i + 1)) / 2 : center;
 			svg.appendChild(svgEl('rect', {
-				x: Math.max(padL, bx), y: padT,
-				width: Math.max(1, right - bx), height: plotH,
+				x: bx, y: 0,
+				width: Math.max(1, right - bx), height: H,
 				fill: 'rgba(124,58,237,0.14)',
 			}));
 		}
@@ -269,7 +282,7 @@ function buildTrendChart() {
 	function pathFor(getter, maxVal) {
 		return hist.map(function (pt, i) {
 			var x = sampleX(i).toFixed(1);
-			var y = (padT + plotH - (Math.min(getter(pt), maxVal) / maxVal) * plotH).toFixed(1);
+			var y = (H * (1 - Math.min(getter(pt), maxVal) / maxVal)).toFixed(1);
 			return (i === 0 ? 'M' : 'L') + x + ',' + y;
 		}).join(' ');
 	}
@@ -277,7 +290,7 @@ function buildTrendChart() {
 	var rxPath = pathFor(function (p) { return p.rx; }, maxMbps);
 	var lastX = sampleX(hist.length - 1).toFixed(1);
 	svg.appendChild(svgEl('path', {
-		d: rxPath + ' L' + lastX + ',' + (padT + plotH) + ' L' + sampleX(0).toFixed(1) + ',' + (padT + plotH) + ' Z',
+		d: rxPath + ' L' + lastX + ',' + H + ' L' + sampleX(0).toFixed(1) + ',' + H + ' Z',
 		fill: 'rgba(37,99,235,0.10)',
 	}));
 	svg.appendChild(svgEl('path', { d: rxPath, fill: 'none', stroke: '#2563eb', 'stroke-width': '2' }));
@@ -286,18 +299,16 @@ function buildTrendChart() {
 	svg.appendChild(svgEl('path', { d: pathFor(function (p) { return p.suppress; }, 100), fill: 'none', stroke: '#7c3aed', 'stroke-width': '1.8' }));
 
 	var crosshair = svgEl('line', {
-		x1: padL, y1: padT, x2: padL, y2: padT + plotH,
+		x1: 0, y1: 0, x2: 0, y2: H,
 		stroke: '#94a3b8', 'stroke-width': '1', 'stroke-dasharray': '2 3', visibility: 'hidden'
 	});
 	svg.appendChild(crosshair);
 
-	svg.appendChild(svgEl('text', { x: padL, y: H - 5, class: 'ns-chart-text' }, '-60s'));
-	svg.appendChild(svgEl('text', { x: W - padR, y: H - 5, 'text-anchor': 'end', class: 'ns-chart-text' }, _('Now')));
-
 	function onPointer(ev) {
 		var r = wrap.getBoundingClientRect();
 		var cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
-		var relX = ((cx - r.left) / Math.max(1, r.width)) * W;
+		var plot = svg.getBoundingClientRect();
+		var relX = ((cx - plot.left) / Math.max(1, plot.width)) * W;
 		var idx = 0;
 		while (idx + 1 < hist.length && relX >= (sampleX(idx) + sampleX(idx + 1)) / 2)
 			idx++;
@@ -322,6 +333,9 @@ function buildTrendChart() {
 	}
 	wrap.addEventListener('mousemove', onPointer);
 	wrap.addEventListener('touchstart', onPointer, { passive: true });
+	wrap.addEventListener('touchmove', onPointer, { passive: true });
+	wrap.addEventListener('touchend', onLeave);
+	wrap.addEventListener('touchcancel', onLeave);
 	wrap.addEventListener('mouseleave', onLeave);
 
 	return wrap;
@@ -461,7 +475,7 @@ function render() {
 	var sqm = d.sqm || {};
 	var available = !!d.available;
 	var running = !!d.running;
-	var active = running && !!sqm.available && !!sqm.active && !!sqm.enabled;
+	var active = sqmActive(d);
 
 	var pillClass = 'ns-pill';
 	var pillText = _('Stopped');
@@ -510,7 +524,7 @@ function render() {
 				class: 'ns-btn',
 				type: 'button',
 				click: function () { refresh(true); },
-			}, _('Refresh')),
+			}, _('Refresh now')),
 		]),
 	]));
 
@@ -580,10 +594,10 @@ function render() {
 				el('select', {
 					change: function (ev) { f.wan_port = Number(ev.target.value); state.dirty = true; renderDirty(); },
 				}, [
-					el('option', { value: '1', selected: f.wan_port === 1 }, 'GDM1 (1 · Ethernet WAN)'),
+					el('option', { value: '1', selected: f.wan_port === 1 }, _('GDM1 (1 · Ethernet WAN)')),
 					el('option', { value: '2', selected: f.wan_port === 2 }, 'GDM2 (2 · XPON / SFP)'),
-					el('option', { value: '3', selected: f.wan_port === 3 }, d.has_wifi === false ? 'GDM3 (3)' : 'GDM3 (3 · Wi-Fi / Aux)'),
-					el('option', { value: '9', selected: f.wan_port === 9 }, 'GDM4 (9 · 2.5G WAN)'),
+					el('option', { value: '3', selected: f.wan_port === 3 }, d.has_wifi === false ? 'GDM3 (3)' : _('GDM3 (3 · Wi-Fi / Aux)')),
+					el('option', { value: '9', selected: f.wan_port === 9 }, _('GDM4 (9 · 2.5G WAN)')),
 				]),
 			]),
 			el('label', { class: 'ns-field' }, [
@@ -591,14 +605,14 @@ function render() {
 				el('select', {
 					change: function (ev) { f.sched_mode = ev.target.value; state.dirty = true; renderDirty(); },
 				}, [
-					el('option', { value: 'sp2wrr6', selected: f.sched_mode === 'sp2wrr6' }, 'SP2+WRR6 (Recommended)'),
-					el('option', { value: 'sp', selected: f.sched_mode === 'sp' }, 'SP (Strict Priority)'),
-					el('option', { value: 'wrr', selected: f.sched_mode === 'wrr' }, 'WRR (Weighted RR)'),
+					el('option', { value: 'sp2wrr6', selected: f.sched_mode === 'sp2wrr6' }, _('SP2+WRR6 (Recommended)')),
+					el('option', { value: 'sp', selected: f.sched_mode === 'sp' }, _('SP (Strict Priority)')),
+					el('option', { value: 'wrr', selected: f.sched_mode === 'wrr' }, _('WRR (Weighted RR)')),
 				]),
 			]),
 			fieldNum(_('Token Bucket (KiB)'), 'bucket_kib', 16, 1024),
-			fieldSwitch(_('Hardware WRED'), 'wred', _('ON'), _('OFF')),
-			fieldSwitch(_('Zero-Rule Auto-Demote'), 'auto_demote', _('ON'), _('OFF')),
+			fieldSwitch(_('Hardware WRED'), 'wred', _('Enabled'), _('Disabled')),
+			fieldSwitch(_('Zero-Rule Auto-Demote'), 'auto_demote', _('Enabled'), _('Disabled')),
 		]),
 		advEl,
 	]));
@@ -606,7 +620,7 @@ function render() {
 	// 4 KPI Cards
 	var stateSummary = !active ? _('Bypassed') : (sqm.game_active ? _('Game Priority') : (sqm.congested ? _('Shaping Active') : _('Idle Full Speed')));
 	var stateSub = active
-		? (schedLabel(sqm.sched_mode) + ' · WRED ' + (sqm.wred_en ? _('ON') : _('OFF')) + ' · ' + _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%')
+		? (schedLabel(sqm.sched_mode) + ' · WRED ' + (sqm.wred_en ? _('Enabled') : _('Disabled')) + ' · ' + _('Suppress') + ': ' + (sqm.suppress_level || 0) + '%')
 		: _('Enable SQM to activate QDMA hardware shaping and 8-queue QoS.');
 
 	nodes.push(el('div', { class: 'ns-strip' }, [
@@ -730,7 +744,7 @@ function refresh(force) {
 		state.data = res || {};
 		if (!state.dirty || !state.form)
 			syncFormFromConfig(state.data.config);
-		pushHistory(state.data.sqm);
+		pushHistory(state.data);
 		// Avoid stealing focus while user is typing in an input
 		var ae = document.activeElement;
 		if (state.root && ae && state.root.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT') && !force)
@@ -763,7 +777,7 @@ return view.extend({
 		state.dirty = false;
 		state.history = [];
 		syncFormFromConfig(state.data.config);
-		pushHistory(state.data.sqm);
+		pushHistory(state.data);
 
 		var style = E('style', {}, CSS);
 		state.connectionNotice = E('p', { class: 'ns-notice', role: 'status', hidden: '' });

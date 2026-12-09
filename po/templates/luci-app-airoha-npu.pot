@@ -2304,3 +2304,39 @@ msgstr ""
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "Settings were saved. Check the live engine state."
 msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable SQM to see live traffic."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "SP2+WRR6 (Recommended)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "SP (Strict Priority)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WRR (Weighted RR)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM1 (1 · Ethernet WAN)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM3 (3 · Wi-Fi / Aux)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM4 (9 · 2.5G WAN)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Q3 · Default"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Meter"
+msgstr ""

@@ -2444,3 +2444,39 @@ msgstr "停止审计失败。请运行 airoha-npu-audit status 查看各核心�
 #: htdocs/luci-static/resources/airoha_npu/diagnostics.js
 msgid "Settings were saved. Check the live engine state."
 msgstr "配置已保存，请核对引擎的实际运行状态。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Enable SQM to see live traffic."
+msgstr "启用 SQM 后即可查看实时流量。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "SP2+WRR6 (Recommended)"
+msgstr "SP2+WRR6（推荐）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "SP (Strict Priority)"
+msgstr "SP（严格优先级）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "WRR (Weighted RR)"
+msgstr "WRR（加权轮询）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM1 (1 · Ethernet WAN)"
+msgstr "GDM1（1 · 以太网 WAN）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM3 (3 · Wi-Fi / Aux)"
+msgstr "GDM3（3 · 无线 / 辅助端口）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "GDM4 (9 · 2.5G WAN)"
+msgstr "GDM4（9 · 2.5G WAN）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Q3 · Default"
+msgstr "Q3 · 默认"
+
+#: htdocs/luci-static/resources/view/airoha_npu/sqm.js
+msgid "Meter"
+msgstr "限速桶"
