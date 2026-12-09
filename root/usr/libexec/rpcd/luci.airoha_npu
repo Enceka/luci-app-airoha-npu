@@ -2360,7 +2360,12 @@ sqm_prerequisite() {
 # Avoid cancelling the boot waiter or restarting the cores before PPE is ready.
 ppe_start_issue() {
 	local config=/sys/kernel/debug/ppe/config
-	[ -r "$config" ] || return 0
+	if [ ! -r "$config" ]; then
+		if grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts; then
+			echo ppe_flag_missing
+		fi
+		return 0
+	fi
 	case "$(sed -n 's/^ppe_initialized:[[:space:]]*//p' "$config")" in
 		1) return 0 ;;
 		0) ;;

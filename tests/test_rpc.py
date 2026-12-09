@@ -60,6 +60,7 @@ def run_checks(r):
 
     write("proc/mounts", "debugfs /sys/kernel/debug debugfs rw 0 0\n")
     write("sys/kernel/debug/airoha_npu_aux/shm")
+    write("sys/kernel/debug/ppe/config", "ppe_initialized: 1\n")
     write("sys/kernel/debug/ppe/audit_dpi_mode")
     write("sys/kernel/debug/ppe/npu_sqm_qos")
     write("proc/meminfo", "MemTotal: 500000 kB\n")
@@ -208,6 +209,9 @@ esac
         check("PPE preflight preserves configuration", call("getSqmStatus")["config"], saved_before)
         write("etc/config/firewall", "config defaults\n option flow_offloading '1'\n option flow_offloading_hw '1'\n")
         expect("setAuditConfig", {"enabled": 1}, error="ppe_waiting")
+        (r / ppe_config).unlink()
+        expect("setAuditConfig", {"enabled": 1}, error="ppe_flag_missing")
+        expect("setSqmConfig", {"enabled": 1}, error="ppe_flag_missing")
         write(ppe_config, "npu_attached: 0\n")
         expect("setSqmConfig", {"enabled": 1}, error="ppe_flag_missing")
         write(ppe_config, "ppe_initialized: 1\n")
