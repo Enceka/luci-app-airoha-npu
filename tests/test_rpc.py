@@ -200,6 +200,17 @@ esac
         check("unreadable state preserves saved SQM settings",
               call("getSqmStatus")["config"], saved_before)
         (r / "tmp/bad_status").unlink()
+        ppe_config = "sys/kernel/debug/ppe/config"
+        write("etc/config/firewall", "config defaults\n option flow_offloading '0'\n option flow_offloading_hw '0'\n")
+        write(ppe_config, "ppe_initialized: 0\n")
+        expect("setAuditConfig", {"enabled": 1}, error="offload_disabled")
+        expect("setSqmConfig", {"enabled": 1}, error="offload_disabled")
+        check("PPE preflight preserves configuration", call("getSqmStatus")["config"], saved_before)
+        write("etc/config/firewall", "config defaults\n option flow_offloading '1'\n option flow_offloading_hw '1'\n")
+        expect("setAuditConfig", {"enabled": 1}, error="ppe_waiting")
+        write(ppe_config, "npu_attached: 0\n")
+        expect("setSqmConfig", {"enabled": 1}, error="ppe_flag_missing")
+        write(ppe_config, "ppe_initialized: 1\n")
         write("tmp/fail")
         expect("setSqmConfig", {"enabled": 1}, error="ppe_not_ready", saved=True)
         (r / "tmp/fail").unlink()

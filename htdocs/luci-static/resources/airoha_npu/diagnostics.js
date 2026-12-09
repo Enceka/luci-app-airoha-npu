@@ -2,6 +2,8 @@
 'require baseclass';
 
 var messages = {
+	"ppe_flag_missing": _("The PPE driver does not expose its initialization state. Check the firmware and audit package versions in NPU diagnostics."),
+	"ppe_waiting": _("Hardware flow offloading is configured. Wait for the WAN connection and routed traffic, then refresh NPU diagnostics and retry when PPE shows 1."),
 	"offload_disabled": _("Enable hardware flow offloading in Network → Firewall, apply the firewall settings, then retry."),
 	"enable failed": _("The service could not enable autostart. Check /etc/rc.d and free space on /overlay."),
 	"disable failed": _("The service could not disable autostart. Check /etc/rc.d and free space on /overlay."),

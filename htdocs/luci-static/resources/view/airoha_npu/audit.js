@@ -1681,16 +1681,23 @@ function loadArchive(data) {
 	if (archive.filters !== sig) {
 		archive.filters = sig; archive.before = 0; archive.previous = [];
 	}
-	var key = JSON.stringify([archive.before, sig, data.history_hours]);
+	var key = JSON.stringify([archive.before, sig, data.history_hours, Math.floor(Date.now() / 10000)]);
 	if (archive.key === key) return;
-	archive.key = key; archive.rows = [];
-	clear(nav); clear(node);
+	var keepRows = archive.rows.length && archive.page === archive.before && archive.lastFilters === sig;
+	archive.key = key;
+	archive.page = archive.before;
+	archive.lastFilters = sig;
+	if (!keepRows || !data.history_hours) {
+		archive.rows = [];
+		clear(nav); clear(node);
+	}
 	if (!data.history_hours) { node.textContent = _('Enable retention to collect local history.'); return; }
-	node.textContent = _('Loading…');
+	if (!keepRows) node.textContent = _('Loading…');
 	historyRead.apply(null, [archive.before].concat(filters)).then(function (res) {
 		if (archive.key !== key || !archive.selected) return;
 		if (res.error || !Array.isArray(res.events)) throw Error();
 		archive.rows = res.events;
+		clear(nav);
 		drawEventRows(data, false, res.events);
 		if (res.lost) nav.appendChild(el('small', {}, _('Missed between collections: %s').format(res.lost)));
 		function control(label, action, disabled) {
@@ -1715,7 +1722,7 @@ function renderEvents(data, preview) {
 function drawEventRows(data, preview, records) {
 	var node = find(preview ? 'na-preview' : 'na-events');
 	if (!node) return;
-	
+
 	var headers = eventHeaders(preview);
 	var rows = records.map(
 		function (event) {

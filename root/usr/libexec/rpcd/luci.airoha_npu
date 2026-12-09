@@ -2359,18 +2359,25 @@ sqm_prerequisite() {
 
 # Avoid cancelling the boot waiter or restarting the cores before PPE is ready.
 ppe_start_issue() {
-	grep -Eq '^ppe_initialized:[[:space:]]*0[[:space:]]*$' /sys/kernel/debug/ppe/config 2>/dev/null || return 0
+	local config=/sys/kernel/debug/ppe/config
+	[ -r "$config" ] || return 0
+	case "$(sed -n 's/^ppe_initialized:[[:space:]]*//p' "$config")" in
+		1) return 0 ;;
+		0) ;;
+		*) echo ppe_flag_missing; return ;;
+	esac
 	if [ "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')" != 1 ] ||
 	   [ "$(uci -q get 'firewall.@defaults[0].flow_offloading')" != 1 ]; then
 		echo offload_disabled
 	else
-		echo ppe_not_ready
+		echo ppe_waiting
 	fi
 }
 
 get_diagnostics() (
 	. /usr/share/libubox/jshn.sh
 	json_init
+	json_add_int captured_at "$(date +%s)"
 	json_add_string board "$(cat /tmp/sysinfo/board_name)"
 	json_add_string release "$(sed -n "s/^DISTRIB_REVISION='\(.*\)'/\1/p" /etc/openwrt_release)"
 	json_add_string packages "$(apk list --installed 2>/dev/null | grep -E '^(airoha-npu-audit|luci-app-airoha-npu|luci-i18n-airoha-npu-zh-cn)-' | cut -d' ' -f1)"

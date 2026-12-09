@@ -27,9 +27,13 @@ return view.extend({
 		}
 		section(_('System'), [[_('Model'), sys.board], [_('Firmware version'), sys.release],
 			[_('Package versions'), sys.packages], [_('PPE initialized'), sys.ppe],
-			[_('Hardware flow offloading'), sys.hardware_offload]], sys.audit_issue);
+			[_('Software flow offloading'), sys.software_offload], [_('Hardware flow offloading'), sys.hardware_offload]], sys.audit_issue);
 		section(_('NPU Traffic Audit'), [[_('Status'), status(audit.running)],
 			[_('Event ring capacity'), (audit.rings || {}).l7_capacity]], null);
+		if (Array.isArray(audit.aux))
+			section(_('Auxiliary cores'), audit.aux.map(function (core) {
+				return ['Core ' + core.core, _('State %s · Fault %s').format(core.state, core.fault_mcause)];
+			}), null);
 		section(_('NPU Hardware SQM'), [[_('Status'), status((sqm.sqm || {}).active)],
 			[_('QDMA registers'), sqm.qos_regs]], sqm.issue || sys.sqm_issue);
 		section(_('Local history'), [[_('Retention (hours)'), sys.history_hours],
