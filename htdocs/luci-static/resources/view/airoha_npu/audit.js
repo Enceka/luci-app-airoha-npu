@@ -9,6 +9,11 @@ var callSnapshot = rpc.declare({
 	object: 'luci.airoha_npu',
 	method: 'getAuditSnapshot',
 });
+var historyRead = rpc.declare({ object: 'luci.airoha_npu', method: 'getHistory',
+	params: ['before', 'search', 'client', 'domain', 'category', 'app', 'protocol', 'hosts'] });
+var historySave = rpc.declare({ object: 'luci.airoha_npu', method: 'setHistory', params: ['hours'] });
+var archive = { selected: false, before: 0, previous: [], rows: [], key: '', filters: '', more: false };
+
 var callConfig = rpc.declare({
 	object: 'luci.airoha_npu',
 	method: 'setAuditConfig',
@@ -265,6 +270,10 @@ function jumpToStream(key, value, client) {
 	state[key] = value;
 	if (client) state.client = client;
 	find('na-search').value = '';
+	if (state.data.history_hours && !(state.data.events || []).some(eventMatches)) {
+		archive.selected = true; archive.key = ''; archive.filters = '';
+		find('na-source').value = 'archive';
+	}
 	selectTab('stream', true);
 }
 function notify(message, type) {
@@ -865,7 +874,7 @@ function swatch(color) {
 function protocolMatches(event, protocol) {
 	var key = engine(event);
 	return (
-		key === protocol || event.proto === protocol ||
+		key === protocol || event.l7 === protocol || event.proto === protocol ||
 		(protocol === 'QUIC' && (key === 'QUIC_SNI' || key === 'QUIC_INIT'))
 	);
 }
@@ -1603,6 +1612,7 @@ function renderFilters() {
 	});
 }
 function eventTime(data, event) {
+	if (event.recorded != null) return new Date(event.recorded * 1000).toLocaleString();
 	if (event.ts_ms == null || !stats(data).uptime_ms) return '—';
 	return new Date(
 		state.lastTime - Math.max(0, n(stats(data).uptime_ms) - n(event.ts_ms)),
@@ -1623,13 +1633,91 @@ function eventHeaders(preview) {
 		_('DPI state'),
 	];
 }
+function historyControls(data) {
+	var hours = Number(data.history_hours || 0);
+	var custom = el('input', { type: 'number', min: 1, max: 720, value: hours || 6,
+		'aria-label': _('Custom retention (hours)') });
+	var preset = el('select', { 'aria-label': _('Retention'), change: function () {
+		custom.hidden = this.value !== 'custom';
+	} }, [[0, _('Off (delete history)')], [6, '6 h'], [12, '12 h'], [24, '24 h'],
+		['custom', _('Custom retention (hours)')]].map(function (v) { return option(String(v[0]), v[1]); }));
+	preset.value = [0, 6, 12, 24].includes(hours) ? String(hours) : 'custom';
+	custom.hidden = preset.value !== 'custom';
+	var save = button(_('Save'), async function () {
+		var h = Number(preset.value === 'custom' ? custom.value : preset.value);
+		if (!Number.isInteger(h) || h < (preset.value === 'custom' ? 1 : 0) || h > 720)
+			return notify(_('Choose 1 to 720 hours.'), 'error');
+		if (!h && hours && !window.confirm(_('Delete all locally retained events?'))) return;
+		save.disabled = true;
+		try {
+			var res = await historySave(h);
+			if (!res.ok) throw Error();
+			state.data.history_hours = hours = h;
+			archive.selected = !!h; archive.key = ''; archive.filters = '';
+			find('na-source').value = h ? 'archive' : 'live';
+			renderEvents(state.data);
+		} catch (_) { notify(translateArchiveError(), 'error'); }
+		finally { save.disabled = false; }
+	});
+	return el('div', { class: 'na-stack' }, [
+		el('label', {}, [_('Router event retention'), ' ', preset, ' ', custom, ' ', save]),
+		el('small', {class:'na-muted'}, _('Collected every 10 seconds while this page is closed or open. Older records expire automatically. Up to 32,768 events are kept; a full ring between collections can cause gaps.')),
+		el('select', {id:'na-source', 'aria-label':_('Event source'), change:function () {
+			archive.selected = this.value === 'archive'; archive.key = ''; archive.filters = '';
+			renderEvents(state.data);
+		}}, [option('live', _('Live ring (latest 512)')), option('archive', _('Local history'))]),
+		el('div', { id:'na-history-nav', class:'na-toolbar-group' })
+	]);
+}
+function translateArchiveError() { return _('Local history unavailable. Check storage and the collector in NPU diagnostics.'); }
+function loadArchive(data) {
+	var nav = find('na-history-nav'), node = find('na-events');
+	var search = state.filter.trim().toLowerCase();
+	var hosts = Object.keys(data.dhcp_hosts || {}).filter(function (ip) {
+		return search && data.dhcp_hosts[ip].toLowerCase().includes(search);
+	});
+	var filters = [search,state.client,state.domain,state.category,state.app,state.protocol,hosts];
+	var sig = JSON.stringify(filters);
+	if (archive.filters !== sig) {
+		archive.filters = sig; archive.before = 0; archive.previous = [];
+	}
+	var key = JSON.stringify([archive.before, sig, data.history_hours]);
+	if (archive.key === key) return;
+	archive.key = key; archive.rows = [];
+	clear(nav); clear(node);
+	if (!data.history_hours) { node.textContent = _('Enable retention to collect local history.'); return; }
+	node.textContent = _('Loading…');
+	historyRead.apply(null, [archive.before].concat(filters)).then(function (res) {
+		if (archive.key !== key || !archive.selected) return;
+		if (res.error || !Array.isArray(res.events)) throw Error();
+		archive.rows = res.events;
+		drawEventRows(data, false, res.events);
+		if (res.lost) nav.appendChild(el('small', {}, _('Missed between collections: %s').format(res.lost)));
+		function control(label, action, disabled) {
+			var b = button(label, action); b.disabled = disabled; nav.appendChild(b);
+		}
+		control(_('Previous'), function () { archive.before = archive.previous.pop(); loadArchive(data); }, !archive.previous.length);
+		control(_('Next'), function () { archive.previous.push(archive.before); archive.before = res.events[res.events.length-1].archive_id; loadArchive(data); }, !res.more);
+		control(_('Refresh'), function () { archive.key = ''; loadArchive(data); }, false);
+	}).catch(function () {
+		if (archive.key === key && archive.selected) { node.textContent = translateArchiveError(); archive.key = ''; }
+	});
+}
 function renderEvents(data, preview) {
+	if (!preview) {
+		renderFilters();
+		if (archive.selected) return loadArchive(data);
+		clear(find('na-history-nav'));
+	}
+	var records = sortedEvents(data);
+	drawEventRows(data, preview, preview ? records.slice(0, 8) : records.filter(eventMatches));
+}
+function drawEventRows(data, preview, records) {
 	var node = find(preview ? 'na-preview' : 'na-events');
 	if (!node) return;
-	if (!preview) renderFilters();
-	var records = sortedEvents(data);
+	
 	var headers = eventHeaders(preview);
-	var rows = (preview ? records.slice(0, 8) : records.filter(eventMatches)).map(
+	var rows = records.map(
 		function (event) {
 			var identity = clientIdentity(
 				data,
@@ -1679,6 +1767,8 @@ function renderEvents(data, preview) {
 	clear(node);
 	node.appendChild(body);
 	body.scrollLeft = left;
+	if (!preview && !rows.length && !archive.selected)
+		node.appendChild(el('small', {}, _('Rankings use cumulative hits. Matching details may have left the latest 512 events. Search local history if retention was enabled.')));
 }
 function saveDownload(filename, blob) {
 	var url = URL.createObjectURL(blob);
@@ -1710,8 +1800,7 @@ function exportCsv() {
 			_('DPI state'),
 		],
 	];
-	sortedEvents(state.data)
-		.filter(eventMatches)
+	(archive.selected ? archive.rows : sortedEvents(state.data).filter(eventMatches))
 		.forEach(function (event) {
 			lines.push([
 				eventTime(state.data, event),
@@ -2829,7 +2918,7 @@ function dashboard(data) {
 				button(_('Refresh now'), function () {
 					return pollSnapshot(true);
 				}),
-				button(_('Export CSV'), exportCsv),
+				button(_('Export displayed rows (CSV)'), exportCsv),
 			]),
 		]),
 		el('section', { class: 'na-card na-control-card' }, [
@@ -3117,9 +3206,10 @@ function dashboard(data) {
 								renderEvents(state.data);
 							},
 						}),
-						button(_('Export CSV'), exportCsv),
+						button(_('Export displayed rows (CSV)'), exportCsv),
 					]),
 				]),
+				historyControls(data),
 				el('div', { id: 'na-filters', class: 'na-filter-bar' }),
 				el('div', { id: 'na-events' }),
 			]),
@@ -3235,8 +3325,10 @@ return view.extend({
 	},
 	render: function (data) {
 		state.data = data || {};
+		archive.selected = false; archive.key = '';
 		state.root = dashboard(state.data);
 		if (state.data.available !== true) {
+			var stream = find('na-pane-stream');
 			clear(state.root);
 			state.root.appendChild(el('style', {}, css));
 			state.root.appendChild(
@@ -3252,6 +3344,13 @@ return view.extend({
 					button(_('Refresh'), function () { window.location.reload(); }),
 				]),
 			);
+			if (state.data.history_hours) {
+				state.root.appendChild(stream);
+				stream.hidden = false;
+				find('na-source').value = 'archive';
+				archive.selected = true;
+				renderEvents(state.data);
+			}
 			return state.root;
 		}
 		recordSample(state.data);

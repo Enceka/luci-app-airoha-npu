@@ -3,4 +3,5 @@
 # when /etc/config/cpufreq has no governor or limits, so enabling it is safe.
 [ -x /etc/init.d/airoha-npu ] && /etc/init.d/airoha-npu enable
 [ -x /etc/init.d/airoha-qdma ] && /etc/init.d/airoha-qdma enable
+[ -x /etc/init.d/airoha-history ] && /etc/init.d/airoha-history enable
 exit 0

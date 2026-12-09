@@ -2399,3 +2399,66 @@ msgstr ""
 
 msgid "QDMA registers"
 msgstr ""
+
+msgid "Custom retention (hours)"
+msgstr ""
+
+msgid "Retention"
+msgstr ""
+
+msgid "Off (delete history)"
+msgstr ""
+
+msgid "Choose 1 to 720 hours."
+msgstr ""
+
+msgid "Delete all locally retained events?"
+msgstr ""
+
+msgid "Router event retention"
+msgstr ""
+
+msgid "Collected every 10 seconds while this page is closed or open. Older records expire automatically. Up to 32,768 events are kept; a full ring between collections can cause gaps."
+msgstr ""
+
+msgid "Event source"
+msgstr ""
+
+msgid "Live ring (latest 512)"
+msgstr ""
+
+msgid "Local history"
+msgstr ""
+
+msgid "Local history unavailable. Check storage and the collector in NPU diagnostics."
+msgstr ""
+
+msgid "Enable retention to collect local history."
+msgstr ""
+
+msgid "Missed between collections: %s"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Export displayed rows (CSV)"
+msgstr ""
+
+msgid "Rankings use cumulative hits. Matching details may have left the latest 512 events. Search local history if retention was enabled."
+msgstr ""
+
+msgid "Retention (hours)"
+msgstr ""
+
+msgid "Collector"
+msgstr ""
+
+msgid "Free storage (KiB)"
+msgstr ""
+
+msgid "Last collection error"
+msgstr ""

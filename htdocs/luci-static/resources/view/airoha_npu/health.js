@@ -21,7 +21,7 @@ return view.extend({
 		function section(title, rows, issue) {
 			nodes.push(E('h3', {}, title));
 			nodes.push(E('dl', {}, rows.reduce(function (list, row) {
-				return list.concat([E('dt', {}, row[0]), E('dd', {}, String(row[1] || '—'))]);
+				return list.concat([E('dt', {}, row[0]), E('dd', {}, document.createTextNode(row[1] == null || row[1] === '' ? '—' : String(row[1])))]);
 			}, [])));
 			if (issue) nodes.push(E('p', {}, diagnostics.describe({ error: issue })));
 		}
@@ -32,7 +32,11 @@ return view.extend({
 			[_('Event ring capacity'), (audit.rings || {}).l7_capacity]], null);
 		section(_('NPU Hardware SQM'), [[_('Status'), status((sqm.sqm || {}).active)],
 			[_('QDMA registers'), sqm.qos_regs]], sqm.issue || sys.sqm_issue);
-		nodes.push(E('details', {}, [E('summary', {}, _('Service log')), E('pre', { style: 'white-space:pre-wrap' }, sys.log || '—')]));
+		section(_('Local history'), [[_('Retention (hours)'), sys.history_hours],
+			[_('Collector'), status(sys.history_running === 'true')],
+			[_('Free storage (KiB)'), sys.storage_free_kib],
+			[_('Last collection error'), sys.history_error]], null);
+		nodes.push(E('details', {}, [E('summary', {}, _('Service log')), E('pre', { style: 'white-space:pre-wrap' }, document.createTextNode(sys.log || '—'))]));
 		nodes.push(E('button', { class: 'btn', click: function () {
 			var url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
 			var a = E('a', { href: url, download: 'npu-diagnostics.json' });

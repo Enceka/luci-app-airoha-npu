@@ -2539,3 +2539,66 @@ msgstr "导出诊断报告"
 
 msgid "QDMA registers"
 msgstr "QDMA 寄存器"
+
+msgid "Custom retention (hours)"
+msgstr "自定义时长（小时）"
+
+msgid "Retention"
+msgstr "留存时长"
+
+msgid "Off (delete history)"
+msgstr "关闭并删除历史"
+
+msgid "Choose 1 to 720 hours."
+msgstr "请输入 1 至 720 之间的整数小时。"
+
+msgid "Delete all locally retained events?"
+msgstr "删除路由器上全部已留存的审计事件？"
+
+msgid "Router event retention"
+msgstr "路由器事件留存"
+
+msgid "Collected every 10 seconds while this page is closed or open. Older records expire automatically. Up to 32,768 events are kept; a full ring between collections can cause gaps."
+msgstr "路由器每 10 秒后台采集一次，关闭页面后仍会记录。过期自动删除，最多保留 32,768 条。两次采集间事件环被写满时可能漏记。"
+
+msgid "Event source"
+msgstr "事件来源"
+
+msgid "Live ring (latest 512)"
+msgstr "实时事件（最近 512 条）"
+
+msgid "Local history"
+msgstr "本地历史"
+
+msgid "Local history unavailable. Check storage and the collector in NPU diagnostics."
+msgstr "本地历史暂不可用，请在「NPU 诊断」中检查采集服务和存储状态。"
+
+msgid "Enable retention to collect local history."
+msgstr "启用路由器事件留存后，即可查询历史记录。"
+
+msgid "Missed between collections: %s"
+msgstr "采集间隔内漏记 %s 条"
+
+msgid "Previous"
+msgstr "上一页"
+
+msgid "Next"
+msgstr "下一页"
+
+msgid "Export displayed rows (CSV)"
+msgstr "导出当前列表（CSV）"
+
+msgid "Rankings use cumulative hits. Matching details may have left the latest 512 events. Search local history if retention was enabled."
+msgstr "排行使用累计命中数，对应明细可能已移出最近 512 条。如果当时已开启留存，可切换到「本地历史」查询。"
+
+msgid "Retention (hours)"
+msgstr "留存时长（小时）"
+
+msgid "Collector"
+msgstr "历史采集服务"
+
+msgid "Free storage (KiB)"
+msgstr "存储剩余空间（KiB）"
+
+msgid "Last collection error"
+msgstr "最近采集错误"

@@ -2104,6 +2104,26 @@ audit_oaf_files_json() {
 	printf '{"db_exists":%s,"db_size":%s,"cfg_exists":%s,"cfg_size":%s}' "$db" "$db_size" "$cfg" "$cfg_size"
 }
 
+history_hours() {
+	local hours=$(uci -q get airoha_history.main.hours)
+	audit_num "$hours" 0 720 && printf '%d' "$hours" || printf 0
+}
+
+set_history() {
+	local hours
+	. /usr/share/libubox/jshn.sh
+	json_load "$1" || { oaf_error archive_failed; return; }
+	json_get_type kind hours
+	json_get_var hours hours
+	[ "$kind" = int ] && audit_num "$hours" 0 720 || { oaf_error archive_failed; return; }
+	uci -q set airoha_history.main.hours="$hours" && uci -q commit airoha_history &&
+		/etc/init.d/airoha-history restart || { oaf_error archive_failed; return; }
+	if [ "$hours" = 0 ]; then
+		rm -f /srv/airoha-history/events.db /srv/airoha-history/events.db-journal /tmp/airoha-history-state || { oaf_error archive_failed; return; }
+	fi
+	printf '{"ok":true,"hours":%s}\n' "$hours"
+}
+
 get_audit_snapshot() {
 	local snap cfg rules available running hosts files issue
 	if [ -x "$OAF_CLI" ]; then
@@ -2128,7 +2148,7 @@ get_audit_snapshot() {
 	cfg=$(audit_config_json); rules=$(audit_rules_json)
 	hosts=$(audit_dhcp_json); files=$(audit_oaf_files_json)
 	snap=${snap%\}}
-	printf '%s,"config":%s,"uci_rules":%s,"dhcp_hosts":%s,"oaf_files":%s}\n' "$snap" "$cfg" "$rules" "${hosts:-\{\}}" "$files"
+	printf '%s,"config":%s,"uci_rules":%s,"dhcp_hosts":%s,"oaf_files":%s,"history_hours":%s}\n' "$snap" "$cfg" "$rules" "${hosts:-\{\}}" "$files" "$(history_hours)"
 }
 
 oaf_error() {
@@ -2361,11 +2381,14 @@ get_diagnostics() (
 	[ -n "$issue" ] || issue=$(ppe_start_issue)
 	json_add_string audit_issue "$issue"
 	json_add_string sqm_issue "$(sqm_prerequisite)"
-	json_add_string log "$(logread 2>/dev/null | grep -Ei 'airoha-npu-audit|npu-history|ppe did not initialize' | tail -25 | tail -c 4096)"
+	json_add_string history_running "$(ubus call service list '{"name":"airoha-history"}' 2>/dev/null | jsonfilter -q -e '@["airoha-history"].instances.*.running')"
+	json_add_string storage_free_kib "$(df -Pk / | awk 'END {print $4}')"
+	json_add_int history_hours "$(history_hours)"
+	json_add_string history_error "$(cat /tmp/airoha-history-state 2>/dev/null)"
+	json_add_string log "$(logread 2>/dev/null | grep -Ei 'airoha-npu-audit|airoha-history|ppe did not initialize' | tail -25 | tail -c 4096)"
 	meta=$(json_dump)
 	audit=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@')
-	printf '{"system":%s,"audit":%s,"sqm":%s}
-' "$meta" "${audit:-null}" "$(get_sqm_status)"
+	printf '{"system":%s,"audit":%s,"sqm":%s}\n' "$meta" "${audit:-null}" "$(get_sqm_status)"
 )
 
 # Keep stderr for the operator and stdout exclusively for the rpcd JSON reply.
@@ -2663,7 +2686,7 @@ set_sqm_config() {
 
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"ul_kbps":0,"dl_kbps":0,"wan_port":0,"sched_mode":"","wred":0,"bucket_kib":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"load_thresh_pct":0,"game_hold_ms":0,"auto_demote":0,"demote_age_ms":0,"rtt_base_ms":0,"rtt_thresh_ms":0}}'
+		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getHistory":{"before":0,"search":"","client":"","domain":"","category":"","app":"","protocol":"","hosts":[]},"setHistory":{"hours":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"ul_kbps":0,"dl_kbps":0,"wan_port":0,"sched_mode":"","wred":0,"bucket_kib":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"load_thresh_pct":0,"game_hold_ms":0,"auto_demote":0,"demote_age_ms":0,"rtt_base_ms":0,"rtt_thresh_ms":0}}'
 		;;
 	call)
 		case "$2" in
@@ -2698,6 +2721,7 @@ case "$1" in
 				read input
 				set_qdma_pool "$input"
 				;;
+			getHistory) ucode /usr/libexec/airoha-history.uc query ;;
 			getDiagnostics) get_diagnostics ;;
 			getAuditSnapshot)
 				get_audit_snapshot
@@ -2708,11 +2732,12 @@ case "$1" in
 			readOafFile)
 				read_oaf_file "$(cat)"
 				;;
-			setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules|setSqmConfig)
+			setHistory|setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules|setSqmConfig)
 				input=$(cat)
 				if mkdir /var/lock/luci-airoha-audit 2>/dev/null; then
 					trap 'rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
 					case "$2" in
+						setHistory) set_history "$input" ;;
 						setAuditConfig) set_audit_config "$input" ;;
 						setAuditRules) set_audit_rules "$input" ;;
 						uploadOafFile) upload_oaf_file "$input" ;;
