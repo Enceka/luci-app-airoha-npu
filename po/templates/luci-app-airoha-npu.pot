@@ -2477,3 +2477,39 @@ msgstr ""
 
 msgid "State %s · Fault %s"
 msgstr ""
+
+msgid "Needs attention"
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Not ready"
+msgstr ""
+
+msgid "Packet processing engine (PPE)"
+msgstr ""
+
+msgid "Retention is enabled. Check the history service and available storage."
+msgstr ""
+
+msgid "Upload limit"
+msgstr ""
+
+msgid "Download limit"
+msgstr ""
+
+msgid "Available storage"
+msgstr ""
+
+msgid "Diagnostic details"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""

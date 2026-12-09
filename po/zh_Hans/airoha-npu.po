@@ -2617,3 +2617,39 @@ msgstr "辅助核心"
 
 msgid "State %s · Fault %s"
 msgstr "状态 %s · 故障码 %s"
+
+msgid "Needs attention"
+msgstr "需要处理"
+
+msgid "Ready"
+msgstr "已就绪"
+
+msgid "Not ready"
+msgstr "未就绪"
+
+msgid "Packet processing engine (PPE)"
+msgstr "PPE 转发引擎"
+
+msgid "Retention is enabled. Check the history service and available storage."
+msgstr "已开启留存，请检查历史采集服务和剩余存储空间。"
+
+msgid "Upload limit"
+msgstr "上行限速"
+
+msgid "Download limit"
+msgstr "下行限速"
+
+msgid "Available storage"
+msgstr "可用存储空间"
+
+msgid "Diagnostic details"
+msgstr "诊断明细"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Refresh"
+msgstr "刷新"
