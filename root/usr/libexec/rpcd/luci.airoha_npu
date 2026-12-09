@@ -2304,8 +2304,44 @@ clear_oaf_rules() (
 	printf '{"ok":true,"oaf":%s}\n' "$oaf"
 )
 
+# Return the first missing prerequisite so the UI can give a specific remedy.
+audit_prerequisite() {
+	[ -x "$OAF_CLI" ] || { echo audit_cli_missing; return; }
+	[ -x /etc/init.d/airoha-npu-audit ] || { echo audit_service_missing; return; }
+	[ -s /lib/firmware/airoha/npu_audit.bin ] || { echo audit_firmware_missing; return; }
+	if grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts &&
+	   { [ ! -e /sys/kernel/debug/airoha_npu_aux/shm ] || [ ! -e /sys/kernel/debug/ppe/audit_dpi_mode ]; }; then
+		echo audit_hooks_missing
+	fi
+}
+
+sqm_prerequisite() {
+	local issue
+	issue=$(audit_prerequisite)
+	if [ -n "$issue" ]; then echo "$issue"; return; fi
+	if ! grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts; then
+		echo debugfs_missing
+	elif [ ! -w /sys/kernel/debug/ppe/npu_sqm_qos ]; then
+		echo sqm_hook_missing
+	fi
+}
+
+# Keep stderr for the operator and stdout exclusively for the rpcd JSON reply.
+audit_action() {
+	local error="$1" detail
+	shift
+	detail=$("$@" 2>&1 >/dev/null) && return 0
+	case "$detail" in
+		*'PPE did not initialize'*) error=ppe_not_ready ;;
+		*'sqm-apply:'*) error='sqm-apply failed' ;;
+	esac
+	detail=$(printf '%s' "$detail" | head -c 512 | tr '\n\r' '  ')
+	printf '{"ok":false,"error":"%s","detail":"%s","saved":true}\n' "$error" "$(json_escape "$detail")"
+	return 1
+}
+
 set_audit_config() {
-	local input="$1" enabled dpi port fanout flood samples running key kind value cfg
+	local input="$1" enabled dpi port fanout flood samples running key kind value cfg issue
 	. /usr/share/libubox/jshn.sh
 	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
 	cfg=$(audit_config_json)
@@ -2325,8 +2361,13 @@ set_audit_config() {
 	audit_num "$fanout" 5 255 || { echo '{"ok":false,"error":"invalid fanout_thresh"}'; return; }
 	audit_num "$flood" 16 4096 || { echo '{"ok":false,"error":"invalid flow_flood_thresh"}'; return; }
 	audit_num "$samples" 1 63 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
-	[ -x /usr/sbin/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor unavailable"}'; return; }
-	[ -x /etc/init.d/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor service unavailable"}'; return; }
+	if [ "$enabled" = 1 ]; then
+		issue=$(audit_prerequisite)
+		[ -z "$issue" ] || { oaf_error "$issue"; return; }
+	else
+		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
+		[ -x /etc/init.d/airoha-npu-audit ] || { oaf_error audit_service_missing; return; }
+	fi
 	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
 	uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
 	if ! { uci -q set airoha_npu_audit.global.enabled="$enabled" && uci -q set airoha_npu_audit.global.dpi_mode="$dpi" &&
@@ -2336,16 +2377,17 @@ set_audit_config() {
 		echo '{"ok":false,"error":"config write failed"}'; return
 	fi
 	if [ "$enabled" = 1 ]; then
-		/etc/init.d/airoha-npu-audit enable >/dev/null 2>&1 || { echo '{"ok":false,"error":"enable failed"}'; return; }
-		/etc/init.d/airoha-npu-audit restart >/dev/null 2>&1 || { echo '{"ok":false,"error":"restart failed"}'; return; }
+		audit_action audit_start_failed /etc/init.d/airoha-npu-audit restart || return 0
+		audit_action "enable failed" /etc/init.d/airoha-npu-audit enable || return 0
 	else
-		/etc/init.d/airoha-npu-audit stop >/dev/null 2>&1 || { echo '{"ok":false,"error":"stop failed"}'; return; }
-		/etc/init.d/airoha-npu-audit disable >/dev/null 2>&1 || { echo '{"ok":false,"error":"disable failed"}'; return; }
+		audit_action "stop failed" /etc/init.d/airoha-npu-audit stop || return 0
+		audit_action "disable failed" /etc/init.d/airoha-npu-audit disable || return 0
 	fi
-	running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null); [ "$running" = true ] || running=false
-	if { [ "$enabled" = 1 ] && [ "$running" != true ]; } || { [ "$enabled" = 0 ] && [ "$running" != false ]; }; then
-		echo '{"ok":false,"error":"auditor state did not match requested setting"}'; return
-	fi
+	running=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@.running')
+	case "$enabled:$running" in
+		1:true|0:false) ;;
+		*) oaf_error audit_state_mismatch; return ;;
+	esac
 	printf '{"ok":true,"running":%s}\n' "$running"
 }
 
@@ -2443,8 +2485,9 @@ sqm_config_json() {
 }
 
 get_sqm_status() {
-	local sqm_json status_json running="false" avail="false" qos_raw="" qos_esc="" cfg_json
+	local sqm_json status_json running="false" avail="false" qos_raw="" qos_esc="" cfg_json issue
 	cfg_json=$(sqm_config_json)
+	issue=$(sqm_prerequisite)
 	if [ -x /usr/sbin/airoha-npu-audit ]; then
 		sqm_json=$(/usr/sbin/airoha-npu-audit sqm-status --json 2>/dev/null)
 		status_json=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null)
@@ -2452,11 +2495,12 @@ get_sqm_status() {
 			running=$(printf '%s' "$status_json" | jsonfilter -q -e '@.running' 2>/dev/null)
 			[ "$running" = true ] || running=false
 		fi
-		if [ -e /sys/kernel/debug/airoha_npu_aux/shm ] && [ -e /sys/kernel/debug/ppe/npu_sqm_qos ]; then
-			avail=true
-		elif [ -n "$sqm_json" ]; then
-			avail=$(printf '%s' "$sqm_json" | jsonfilter -q -e '@.available' 2>/dev/null)
-			[ "$avail" = true ] || avail=false
+		if [ -z "$issue" ]; then
+			case "$(printf '%s' "$sqm_json" | jsonfilter -q -e '@.available')" in
+				true) avail=true ;;
+				false) [ "$running" = false ] && avail=true || issue=sqm_status_failed ;;
+				*) issue=sqm_status_failed; sqm_json='' ;;
+			esac
 		fi
 	fi
 	[ -n "$sqm_json" ] || sqm_json='{"available":false}'
@@ -2464,14 +2508,14 @@ get_sqm_status() {
 		qos_raw=$(cat /sys/kernel/debug/ppe/npu_sqm_qos 2>/dev/null | tr '\n' '|')
 		qos_esc=$(json_escape "$qos_raw")
 	fi
-	printf '{"available":%s,"running":%s,"sqm":%s,"config":%s,"qos_regs":"%s"}\n' \
-		"$avail" "$running" "$sqm_json" "$cfg_json" "$qos_esc"
+	printf '{"available":%s,"running":%s,"sqm":%s,"config":%s,"qos_regs":"%s","issue":"%s"}\n' \
+		"$avail" "$running" "$sqm_json" "$cfg_json" "$qos_esc" "$issue"
 }
 
 set_sqm_config() {
 	local input="$1" cfg key kind value
 	local enabled ul dl wan_port sched wred bucket bulk_idle bulk_game bt_idle bt_game load_thresh game_hold auto_demote demote_age rtt_base rtt_thresh
-	local running
+	local running issue
 	. /usr/share/libubox/jshn.sh
 	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
 	cfg=$(sqm_config_json)
@@ -2517,7 +2561,11 @@ set_sqm_config() {
 	audit_num "$demote_age" 500 30000 || { echo '{"ok":false,"error":"invalid demote_age_ms"}'; return; }
 	audit_num "$rtt_base" 1 500 || { echo '{"ok":false,"error":"invalid rtt_base_ms"}'; return; }
 	audit_num "$rtt_thresh" 1 500 || { echo '{"ok":false,"error":"invalid rtt_thresh_ms"}'; return; }
-	[ -x /usr/sbin/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor CLI unavailable"}'; return; }
+	[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
+	if [ "$enabled" = 1 ]; then
+		issue=$(sqm_prerequisite)
+		[ -z "$issue" ] || { oaf_error "$issue"; return; }
+	fi
 	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
 	uci -q get airoha_npu_audit.sqm >/dev/null 2>&1 || uci -q set airoha_npu_audit.sqm=sqm
 	if ! { uci -q set airoha_npu_audit.sqm.enabled="$enabled" &&
@@ -2544,24 +2592,26 @@ set_sqm_config() {
 		running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
 		if [ "$running" != true ]; then
 			uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
-			uci -q set airoha_npu_audit.global.enabled=1 && uci -q commit airoha_npu_audit
-			[ -x /etc/init.d/airoha-npu-audit ] && /etc/init.d/airoha-npu-audit enable >/dev/null 2>&1
-			[ -x /etc/init.d/airoha-npu-audit ] && /etc/init.d/airoha-npu-audit start >/dev/null 2>&1 || \
-				{ echo '{"ok":false,"error":"failed to start NPU audit engine"}'; return; }
+			uci -q set airoha_npu_audit.global.enabled=1 && uci -q commit airoha_npu_audit || { oaf_error "config write failed"; return; }
+			# The init script applies the saved SQM settings as part of start.
+			audit_action audit_start_failed /etc/init.d/airoha-npu-audit start || return 0
+			running=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@.running')
+			[ "$running" = true ] || { oaf_error audit_state_mismatch; return; }
+			[ "$("$OAF_CLI" sqm-status --json 2>/dev/null | jsonfilter -q -e '@.enabled')" = true ] || { oaf_error sqm_status_failed; return; }
+			audit_action "enable failed" /etc/init.d/airoha-npu-audit enable || return 0
+		else
+			audit_action "sqm-apply failed" "$OAF_CLI" sqm-apply \
+				--ul-kbps "$ul" --dl-kbps "$dl" \
+				--wan-port "$wan_port" --sched-mode "$sched" \
+				--wred "$wred" --bucket-kib "$bucket" \
+				--bulk-idle "$bulk_idle" --bulk-game "$bulk_game" \
+				--bt-idle "$bt_idle" --bt-game "$bt_game" \
+				--load-thresh "$load_thresh" --game-hold-ms "$game_hold" \
+				--auto-demote "$auto_demote" --demote-age-ms "$demote_age" \
+				--rtt-base-ms "$rtt_base" --rtt-thresh-ms "$rtt_thresh" || return 0
 		fi
-		/usr/sbin/airoha-npu-audit sqm-apply \
-			--ul-kbps "$ul" --dl-kbps "$dl" \
-			--wan-port "$wan_port" --sched-mode "$sched" \
-			--wred "$wred" --bucket-kib "$bucket" \
-			--bulk-idle "$bulk_idle" --bulk-game "$bulk_game" \
-			--bt-idle "$bt_idle" --bt-game "$bt_game" \
-			--load-thresh "$load_thresh" --game-hold-ms "$game_hold" \
-			--auto-demote "$auto_demote" --demote-age-ms "$demote_age" \
-			--rtt-base-ms "$rtt_base" --rtt-thresh-ms "$rtt_thresh" >/dev/null 2>&1 || \
-			{ echo '{"ok":false,"error":"sqm-apply failed"}'; return; }
 	else
-		/usr/sbin/airoha-npu-audit sqm-stop >/dev/null 2>&1 || \
-			{ echo '{"ok":false,"error":"sqm-stop failed"}'; return; }
+		audit_action "sqm-stop failed" "$OAF_CLI" sqm-stop || return 0
 	fi
 	printf '{"ok":true,"enabled":%s}\n' "$enabled"
 }

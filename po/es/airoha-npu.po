@@ -2634,3 +2634,79 @@ msgstr "conservar MAC de origen original"
 #: htdocs/luci-static/resources/view/airoha_npu/status.js
 msgid "resolved via IPv6 neighbor table"
 msgstr "resuelto mediante la tabla de vecinos IPv6"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Install the airoha-npu-audit package built for this firmware."
+msgstr "Instale el paquete airoha-npu-audit correspondiente a este firmware."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Restore /etc/init.d/airoha-npu-audit by reinstalling airoha-npu-audit."
+msgstr "Reinstale airoha-npu-audit para restaurar /etc/init.d/airoha-npu-audit."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Restore /lib/firmware/airoha/npu_audit.bin from the matching audit package."
+msgstr "Restaure /lib/firmware/airoha/npu_audit.bin desde el paquete correspondiente."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Mount debugfs at /sys/kernel/debug and refresh this page."
+msgstr "Monte debugfs en /sys/kernel/debug y actualice la página."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The NPU audit kernel interfaces are missing. Use a build with the auxiliary NPU and PPE DPI patches."
+msgstr "Faltan las interfaces del núcleo. Use un firmware con los parches de NPU auxiliar y PPE DPI."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The QDMA control interface is unavailable. Check /sys/kernel/debug/ppe/npu_sqm_qos and the SQM kernel patch."
+msgstr "Revise /sys/kernel/debug/ppe/npu_sqm_qos y el parche SQM del núcleo."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Run airoha-npu-audit sqm-status --json on the router and check that the CLI and firmware both support SQM ABI v4."
+msgstr "Ejecute airoha-npu-audit sqm-status --json y compruebe la compatibilidad de la CLI y el firmware con ABI v4."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "PPE initialization timed out. Check ppe_initialized in /sys/kernel/debug/ppe/config and the hardware flow offload setting."
+msgstr "Compruebe la descarga de flujos por hardware y ppe_initialized en /sys/kernel/debug/ppe/config."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Startup failed. Check the service output below or run /etc/init.d/airoha-npu-audit start over SSH for details."
+msgstr "Falló el inicio. Revise la salida o ejecute /etc/init.d/airoha-npu-audit start por SSH."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Check the live core states with airoha-npu-audit status before changing settings again."
+msgstr "Compruebe el estado de los núcleos con airoha-npu-audit status antes de cambiar los ajustes."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Could not save the configuration. Check free space and write access on /overlay."
+msgstr "Revise el espacio disponible y los permisos de escritura en /overlay."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "SQM apply failed. Check the QDMA register panel and the service output."
+msgstr "Falló la aplicación de SQM. Revise el panel de registros QDMA y la salida del servicio."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "SQM reset failed. Check the QDMA register panel before changing the limits."
+msgstr "Falló el reinicio de SQM. Revise el panel QDMA antes de cambiar los límites."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "LuCI could not complete the RPC request. Check the connection and your LuCI session, then refresh."
+msgstr "Compruebe la conexión y la sesión de LuCI y actualice la página."
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters."
+msgstr "Detener la auditoría también detiene SQM. Reiniciarla restablece los contadores."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The service could not enable autostart. Check /etc/rc.d and free space on /overlay."
+msgstr "Revise /etc/rc.d y el espacio en /overlay para habilitar el inicio automático."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The service could not disable autostart. Check /etc/rc.d and free space on /overlay."
+msgstr "Revise /etc/rc.d y el espacio en /overlay para deshabilitar el inicio automático."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Stopping the auditor failed. Check airoha-npu-audit status for the live core states."
+msgstr "Falló la parada. Consulte airoha-npu-audit status para ver el estado de los núcleos."
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Settings were saved. Check the live engine state."
+msgstr "Se guardó la configuración. Compruebe el estado actual del motor."

@@ -2533,3 +2533,79 @@ msgstr "保持原始源 MAC"
 #: htdocs/luci-static/resources/view/airoha_npu/status.js
 msgid "resolved via IPv6 neighbor table"
 msgstr "通过 IPv6 邻居表解析"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Install the airoha-npu-audit package built for this firmware."
+msgstr "请安装与当前固件配套的 airoha-npu-audit 软件包。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Restore /etc/init.d/airoha-npu-audit by reinstalling airoha-npu-audit."
+msgstr "缺少可执行的审计服务脚本。请重新安装 airoha-npu-audit，恢复 /etc/init.d/airoha-npu-audit。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Restore /lib/firmware/airoha/npu_audit.bin from the matching audit package."
+msgstr "审计固件缺失或为空。请从配套软件包恢复 /lib/firmware/airoha/npu_audit.bin。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Mount debugfs at /sys/kernel/debug and refresh this page."
+msgstr "请将 debugfs 挂载到 /sys/kernel/debug，然后刷新页面。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The NPU audit kernel interfaces are missing. Use a build with the auxiliary NPU and PPE DPI patches."
+msgstr "内核缺少审计接口。请选择包含辅助 NPU 和 PPE DPI 补丁的固件。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The QDMA control interface is unavailable. Check /sys/kernel/debug/ppe/npu_sqm_qos and the SQM kernel patch."
+msgstr "QDMA 控制接口不可用。请检查 /sys/kernel/debug/ppe/npu_sqm_qos 和固件中的 SQM 内核补丁。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Run airoha-npu-audit sqm-status --json on the router and check that the CLI and firmware both support SQM ABI v4."
+msgstr "请在路由器运行 airoha-npu-audit sqm-status --json，核对 CLI 与审计固件是否都支持 SQM ABI v4。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "PPE initialization timed out. Check ppe_initialized in /sys/kernel/debug/ppe/config and the hardware flow offload setting."
+msgstr "PPE 初始化超时。请检查硬件流量卸载设置，以及 /sys/kernel/debug/ppe/config 中的 ppe_initialized 是否为 1。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Startup failed. Check the service output below or run /etc/init.d/airoha-npu-audit start over SSH for details."
+msgstr "启动失败。请查看服务返回的信息，或通过 SSH 运行 /etc/init.d/airoha-npu-audit start 查看启动过程。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Check the live core states with airoha-npu-audit status before changing settings again."
+msgstr "运行状态与请求不一致。请先运行 airoha-npu-audit status 查看各核心状态。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Could not save the configuration. Check free space and write access on /overlay."
+msgstr "配置写入失败。请检查 /overlay 的可用空间和写权限。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "SQM apply failed. Check the QDMA register panel and the service output."
+msgstr "SQM 下发失败。请查看 QDMA 寄存器面板及服务返回的信息。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "SQM reset failed. Check the QDMA register panel before changing the limits."
+msgstr "SQM 复位失败。调整带宽前请先查看 QDMA 寄存器面板。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "LuCI could not complete the RPC request. Check the connection and your LuCI session, then refresh."
+msgstr "LuCI 未完成 RPC 请求。请检查连接和登录状态，然后刷新页面。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/audit.js
+msgid "Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters."
+msgstr "停止审计会同时停止硬件 SQM；重启审计会清零实时计数。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The service could not enable autostart. Check /etc/rc.d and free space on /overlay."
+msgstr "服务开机自启动设置失败。请检查 /etc/rc.d 和 /overlay 的剩余空间。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "The service could not disable autostart. Check /etc/rc.d and free space on /overlay."
+msgstr "关闭服务自启动失败。请检查 /etc/rc.d 和 /overlay 的剩余空间。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Stopping the auditor failed. Check airoha-npu-audit status for the live core states."
+msgstr "停止审计失败。请运行 airoha-npu-audit status 查看各核心状态。"
+
+#: htdocs/luci-static/resources/airoha_npu/diagnostics.js
+msgid "Settings were saved. Check the live engine state."
+msgstr "配置已保存，请核对引擎的实际运行状态。"

@@ -3,6 +3,7 @@
 'require poll';
 'require rpc';
 'require ui';
+'require airoha_npu.diagnostics as diagnostics';
 
 var callSnapshot = rpc.declare({
 	object: 'luci.airoha_npu',
@@ -2103,12 +2104,10 @@ function saveConfig(button) {
 			);
 		})
 		.then(function (result) {
-			if (!result || !result.ok)
-				throw new Error(
-					_(
-						'Could not apply settings. Check the auditor service and try again.',
-					),
-				);
+			if (!result || !result.ok) {
+				notify(diagnostics.describe(result), 'error');
+				return pollSnapshot(true);
+			}
 			if (revision === state.configRevision) {
 				state.configDirty = false;
 				setText('na-config-state', '');
@@ -2116,11 +2115,8 @@ function saveConfig(button) {
 			notify(_('Auditor settings applied'));
 			return pollSnapshot(true);
 		})
-		.catch(function () {
-			notify(
-				_('Could not apply settings. Check the auditor service and try again.'),
-				'error',
-			);
+		.catch(function (err) {
+			notify(diagnostics.describe({ error: 'transport', detail: err && err.message }), 'error');
 		})
 		.finally(function () {
 			button.disabled = false;
@@ -2143,11 +2139,11 @@ function toggleAuditor(button) {
 			);
 		})
 		.then(function (result) {
-			if (!result || !result.ok) throw new Error();
+			if (!result || !result.ok) notify(diagnostics.describe(result), 'error');
 			return pollSnapshot(true);
 		})
-		.catch(function () {
-			notify(_('Could not change auditor state. Please try again.'), 'error');
+		.catch(function (err) {
+			notify(diagnostics.describe({ error: 'transport', detail: err && err.message }), 'error');
 		})
 		.finally(function () {
 			button.disabled = false;
@@ -2797,6 +2793,7 @@ function dashboard(data) {
 						data.running === true ? _('Stop Auditor') : _('Start Auditor'),
 					),
 				]),
+				el('p', { class: 'na-muted' }, _('Stopping the auditor also stops hardware SQM. Restarting the auditor resets live counters.')),
 				el('div', { class: 'na-controls' }, [
 					el('label', { class: 'na-field' }, [
 						_('Enable Auditor'),

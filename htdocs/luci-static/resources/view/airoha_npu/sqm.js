@@ -4,6 +4,7 @@
 'require poll';
 'require rpc';
 'require ui';
+'require airoha_npu.diagnostics as diagnostics';
 
 var callSqmStatus = rpc.declare({
 	object: 'luci.airoha_npu',
@@ -285,12 +286,12 @@ function applyConfig() {
 			ui.addNotification(null, E('p', {}, _('NPU Hardware SQM settings applied.')), 'info');
 			return refresh(true);
 		} else {
-			ui.addNotification(null, E('p', {}, _('Failed to apply SQM settings: %s').format((res && res.error) || 'unknown error')), 'error');
+			ui.addNotification(null, E('p', {}, [document.createTextNode(diagnostics.describe(res))]), 'error');
 			render();
 		}
 	}).catch(function (err) {
 		state.saving = false;
-		ui.addNotification(null, E('p', {}, _('RPC error: %s').format(err && err.message || String(err))), 'error');
+		ui.addNotification(null, E('p', {}, [document.createTextNode(diagnostics.describe({ error: 'transport', detail: err && err.message }))]), 'error');
 		render();
 	});
 }
@@ -378,7 +379,7 @@ function render() {
 
 	if (!available) {
 		nodes.push(el('div', { class: 'ns-notice' },
-			_('ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running.')));
+			(d.issue ? document.createTextNode(diagnostics.describe({ error: d.issue, detail: d.detail })) : _('ABI v4 NPU Hardware SQM is not available on this board. Ensure airoha-npu-audit ABI v4 firmware is installed and running.'))));
 		dom.content(state.root, nodes);
 		return;
 	}
@@ -590,7 +591,7 @@ function refresh(force) {
 
 return view.extend({
 	load: function () {
-		return callSqmStatus().catch(function () { return {}; });
+		return callSqmStatus().catch(function (err) { return { issue: 'transport', detail: err && err.message }; });
 	},
 	render: function (initial) {
 		state.data = initial || {};
