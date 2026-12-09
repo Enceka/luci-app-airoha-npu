@@ -7,7 +7,9 @@
 			"path": "airoha_npu/status"
 		},
 		"depends": {
-			"acl": [ "luci-app-airoha-npu" ]
+			"acl": [
+				"luci-app-airoha-npu"
+			]
 		}
 	},
 	"admin/status/npu_audit": {
@@ -18,7 +20,9 @@
 			"path": "airoha_npu/audit"
 		},
 		"depends": {
-			"acl": [ "luci-app-airoha-npu" ]
+			"acl": [
+				"luci-app-airoha-npu"
+			]
 		}
 	},
 	"admin/status/npu_sqm": {
@@ -29,7 +33,22 @@
 			"path": "airoha_npu/sqm"
 		},
 		"depends": {
-			"acl": [ "luci-app-airoha-npu" ]
+			"acl": [
+				"luci-app-airoha-npu"
+			]
+		}
+	},
+	"admin/status/npu_diagnostics": {
+		"title": "NPU diagnostics",
+		"order": 18,
+		"action": {
+			"type": "view",
+			"path": "airoha_npu/health"
+		},
+		"depends": {
+			"acl": [
+				"luci-app-airoha-npu"
+			]
 		}
 	}
 }

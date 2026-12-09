@@ -2337,6 +2337,37 @@ sqm_prerequisite() {
 	fi
 }
 
+# Avoid cancelling the boot waiter or restarting the cores before PPE is ready.
+ppe_start_issue() {
+	grep -Eq '^ppe_initialized:[[:space:]]*0[[:space:]]*$' /sys/kernel/debug/ppe/config 2>/dev/null || return 0
+	if [ "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')" != 1 ] ||
+	   [ "$(uci -q get 'firewall.@defaults[0].flow_offloading')" != 1 ]; then
+		echo offload_disabled
+	else
+		echo ppe_not_ready
+	fi
+}
+
+get_diagnostics() (
+	. /usr/share/libubox/jshn.sh
+	json_init
+	json_add_string board "$(cat /tmp/sysinfo/board_name)"
+	json_add_string release "$(sed -n "s/^DISTRIB_REVISION='\(.*\)'/\1/p" /etc/openwrt_release)"
+	json_add_string packages "$(apk list --installed 2>/dev/null | grep -E '^(airoha-npu-audit|luci-app-airoha-npu|luci-i18n-airoha-npu-zh-cn)-' | cut -d' ' -f1)"
+	json_add_string ppe "$(sed -n 's/^ppe_initialized:[[:space:]]*//p' /sys/kernel/debug/ppe/config 2>/dev/null)"
+	json_add_string hardware_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')"
+	json_add_string software_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading')"
+	issue=$(audit_prerequisite)
+	[ -n "$issue" ] || issue=$(ppe_start_issue)
+	json_add_string audit_issue "$issue"
+	json_add_string sqm_issue "$(sqm_prerequisite)"
+	json_add_string log "$(logread 2>/dev/null | grep -Ei 'airoha-npu-audit|npu-history|ppe did not initialize' | tail -25 | tail -c 4096)"
+	meta=$(json_dump)
+	audit=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@')
+	printf '{"system":%s,"audit":%s,"sqm":%s}
+' "$meta" "${audit:-null}" "$(get_sqm_status)"
+)
+
 # Keep stderr for the operator and stdout exclusively for the rpcd JSON reply.
 audit_action() {
 	local error="$1" detail
@@ -2346,6 +2377,7 @@ audit_action() {
 		*'PPE did not initialize'*) error=ppe_not_ready ;;
 		*'sqm-apply:'*) error='sqm-apply failed' ;;
 	esac
+	logger -t airoha-npu-audit "$error: $(printf '%.512s' "$detail")"
 	detail=$(printf '%s' "$detail" | head -c 512 | tr '\n\r' '  ')
 	printf '{"ok":false,"error":"%s","detail":"%s","saved":true}\n' "$error" "$(json_escape "$detail")"
 	return 1
@@ -2374,6 +2406,7 @@ set_audit_config() {
 	audit_num "$samples" 1 63 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
 	if [ "$enabled" = 1 ]; then
 		issue=$(audit_prerequisite)
+		[ -n "$issue" ] || issue=$(ppe_start_issue)
 		[ -z "$issue" ] || { oaf_error "$issue"; return; }
 	else
 		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
@@ -2572,7 +2605,7 @@ set_sqm_config() {
 		issue=$(sqm_prerequisite)
 		[ -z "$issue" ] || { oaf_error "$issue"; return; }
 		running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null)
-		case "$running" in true|false) ;; *) oaf_error audit_state_mismatch; return ;; esac
+		case "$running" in true) ;; false) issue=$(ppe_start_issue); [ -z "$issue" ] || { oaf_error "$issue"; return; } ;; *) oaf_error audit_state_mismatch; return ;; esac
 	else
 		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
 	fi
@@ -2630,7 +2663,7 @@ set_sqm_config() {
 
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"ul_kbps":0,"dl_kbps":0,"wan_port":0,"sched_mode":"","wred":0,"bucket_kib":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"load_thresh_pct":0,"game_hold_ms":0,"auto_demote":0,"demote_age_ms":0,"rtt_base_ms":0,"rtt_thresh_ms":0}}'
+		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"ul_kbps":0,"dl_kbps":0,"wan_port":0,"sched_mode":"","wred":0,"bucket_kib":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"load_thresh_pct":0,"game_hold_ms":0,"auto_demote":0,"demote_age_ms":0,"rtt_base_ms":0,"rtt_thresh_ms":0}}'
 		;;
 	call)
 		case "$2" in
@@ -2665,6 +2698,7 @@ case "$1" in
 				read input
 				set_qdma_pool "$input"
 				;;
+			getDiagnostics) get_diagnostics ;;
 			getAuditSnapshot)
 				get_audit_snapshot
 				;;

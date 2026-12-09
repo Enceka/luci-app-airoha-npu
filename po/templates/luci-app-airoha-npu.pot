@@ -2360,3 +2360,42 @@ msgstr ""
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column."
 msgstr ""
+
+msgid "Enable hardware flow offloading in Network → Firewall, apply the firewall settings, then retry."
+msgstr ""
+
+msgid "Operation failed. Open NPU diagnostics for details."
+msgstr ""
+
+msgid "NPU diagnostics"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "Firmware version"
+msgstr ""
+
+msgid "Package versions"
+msgstr ""
+
+msgid "PPE initialized"
+msgstr ""
+
+msgid "Hardware flow offloading"
+msgstr ""
+
+msgid "Event ring capacity"
+msgstr ""
+
+msgid "Service log"
+msgstr ""
+
+msgid "Export diagnostics"
+msgstr ""
+
+msgid "QDMA registers"
+msgstr ""

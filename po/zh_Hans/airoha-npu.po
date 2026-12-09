@@ -2500,3 +2500,42 @@ msgstr "累计分类命中"
 #: htdocs/luci-static/resources/view/airoha_npu/sqm.js
 msgid "Entries come from the latest hardware flow table scan. Hits count classification events and persist after flows expire. Each bar shows the queue’s share of its column."
 msgstr "当前流表项取自最近一次硬件流表扫描。分类事件每命中一次就累计一次，流过期后仍保留计数。色条表示该队列占本列总数的比例。"
+
+msgid "Enable hardware flow offloading in Network → Firewall, apply the firewall settings, then retry."
+msgstr "请到「网络 → 防火墙」启用硬件流量分载，保存并应用防火墙设置后重试。"
+
+msgid "Operation failed. Open NPU diagnostics for details."
+msgstr "操作失败，请打开「状态 → NPU 诊断」查看详情。"
+
+msgid "NPU diagnostics"
+msgstr "NPU 诊断"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Model"
+msgstr "机型"
+
+msgid "Firmware version"
+msgstr "固件版本"
+
+msgid "Package versions"
+msgstr "软件包版本"
+
+msgid "PPE initialized"
+msgstr "PPE 初始化标志"
+
+msgid "Hardware flow offloading"
+msgstr "硬件流量分载"
+
+msgid "Event ring capacity"
+msgstr "实时事件环容量"
+
+msgid "Service log"
+msgstr "服务原始日志"
+
+msgid "Export diagnostics"
+msgstr "导出诊断报告"
+
+msgid "QDMA registers"
+msgstr "QDMA 寄存器"

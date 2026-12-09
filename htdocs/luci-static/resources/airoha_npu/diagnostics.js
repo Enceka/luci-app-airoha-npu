@@ -2,6 +2,7 @@
 'require baseclass';
 
 var messages = {
+	"offload_disabled": _("Enable hardware flow offloading in Network → Firewall, apply the firewall settings, then retry."),
 	"enable failed": _("The service could not enable autostart. Check /etc/rc.d and free space on /overlay."),
 	"disable failed": _("The service could not disable autostart. Check /etc/rc.d and free space on /overlay."),
 	"stop failed": _("Stopping the auditor failed. Check airoha-npu-audit status for the live core states."),
@@ -24,8 +25,8 @@ var messages = {
 return baseclass.extend({
 	describe: function (result) {
 		var code = result && result.error || 'transport';
-		var text = Object.prototype.hasOwnProperty.call(messages, code) ? messages[code] : code;
+		var text = Object.prototype.hasOwnProperty.call(messages, code) ? messages[code] : _("Operation failed. Open NPU diagnostics for details.");
 		if (result && result.saved) text += ' ' + _("Settings were saved. Check the live engine state.");
-		return result && result.detail ? text + ' — ' + result.detail : text;
+		return text;
 	}
 });
