@@ -2161,3 +2161,309 @@ msgstr "−120 s"
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1258
 msgid "−60s"
 msgstr "−60 s"
+
+msgid "NPU Hardware SQM"
+msgstr "SQM por hardware NPU"
+
+msgid "Pure NPU Core 4/5/6 · Zero ARM64 Data Plane"
+msgstr "NPU puro Core 4/5/6 · Cero plano de datos ARM64"
+
+msgid "Policy Summary"
+msgstr "Resumen de política"
+
+msgid "Gaming"
+msgstr "Juegos"
+
+msgid "Balanced"
+msgstr "Equilibrado"
+
+msgid "Max Speed"
+msgstr "Velocidad máxima"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "SQM Engine"
+msgstr "Motor SQM"
+
+msgid "Game Protection"
+msgstr "Protección de juegos"
+
+msgid "WAN Throughput"
+msgstr "Rendimiento WAN"
+
+msgid "Hardware Rewrites"
+msgstr "Reescrituras de hardware"
+
+msgid "8-Queue Hardware Scheduling"
+msgstr "Planificación hardware de 8 colas"
+
+msgid "SP2 + WRR6 · Live QDMA TX & WRED Drops"
+msgstr "SP2 + WRR6 · TX QDMA y descartes WRED en vivo"
+
+msgid "Shaper Bucket Utilization"
+msgstr "Uso de cubos de conformación"
+
+msgid "Bar = Live Rate · Line = Dynamic Cap"
+msgstr "Barra = tasa real · Línea = límite dinámico"
+
+msgid "Rate Adjustment Events"
+msgstr "Eventos de ajuste de tasa"
+
+msgid "Recorded automatically on NPU state transitions"
+msgstr "Registrado automáticamente en transiciones de estado NPU"
+
+msgid "Waiting for rate adjustment events..."
+msgstr "Esperando eventos de ajuste de tasa..."
+
+msgid "SQM Policy"
+msgstr "Política SQM"
+
+msgid "Enable NPU Hardware SQM"
+msgstr "Activar SQM por hardware NPU"
+
+msgid "Bandwidth & Hardware QoS"
+msgstr "Ancho de banda y QoS hardware"
+
+msgid "Download Bandwidth (Mbps)"
+msgstr "Ancho de banda de bajada (Mbps)"
+
+msgid "Upload Bandwidth (Mbps)"
+msgstr "Ancho de banda de subida (Mbps)"
+
+msgid "Token Bucket Size (KiB)"
+msgstr "Tamaño del cubo de tokens (KiB)"
+
+msgid "WAN Interface (Optional)"
+msgstr "Interfaz WAN (opcional)"
+
+msgid "Auto-detect"
+msgstr "Detección automática"
+
+msgid "Enable Hardware WRED"
+msgstr "Activar WRED por hardware"
+
+msgid "Advanced Tuning"
+msgstr "Ajuste avanzado"
+
+msgid "@bulk Idle Limit (%)"
+msgstr "Límite inactivo @bulk (%)"
+
+msgid "@bulk Game Limit (%)"
+msgstr "Límite en juego @bulk (%)"
+
+msgid "@bt Idle Limit (%)"
+msgstr "Límite inactivo @bt (%)"
+
+msgid "@bt Game Limit (%)"
+msgstr "Límite en juego @bt (%)"
+
+msgid "Elephant Demote Delay (s)"
+msgstr "Retardo de degradación de flujos grandes (s)"
+
+msgid "Game Hold Hysteresis (ms)"
+msgstr "Histéresis de protección de juego (ms)"
+
+msgid "Auto-Demote Unclassified Elephant Flows"
+msgstr "Degradar automáticamente flujos grandes sin clasificar"
+
+msgid "Optional 1Hz ICMP RTT Probe"
+msgstr "Sonda ICMP RTT opcional de 1 Hz"
+
+msgid "RTT Probe Target"
+msgstr "Destino de sonda RTT"
+
+msgid "RTT Spike Threshold (ms)"
+msgstr "Umbral de pico RTT (ms)"
+
+msgid "Wi-Fi WED DSCP WMM Marking"
+msgstr "Marcado DSCP WMM para Wi-Fi WED"
+
+msgid "Save & Apply"
+msgstr "Guardar y aplicar"
+
+msgid "Gaming & Accelerators"
+msgstr "Juegos y aceleradores"
+
+msgid "Voice / DNS / ICMP"
+msgstr "Voz / DNS / ICMP"
+
+msgid "Office & Collaboration"
+msgstr "Oficina y colaboración"
+
+msgid "Social & Messaging"
+msgstr "Social y mensajería"
+
+msgid "Web & Interactive"
+msgstr "Web e interactivo"
+
+msgid "Video Streaming"
+msgstr "Transmisión de vídeo"
+
+msgid "Cloud Sync & Bulk"
+msgstr "Sincronización en la nube y descargas"
+
+msgid "P2P & BitTorrent"
+msgstr "P2P y BitTorrent"
+
+msgid "Game Protect"
+msgstr "Protección de juego"
+
+msgid "Congestion"
+msgstr "Congestión"
+
+msgid "RTT Protect"
+msgstr "Protección RTT"
+
+msgid "Initialized"
+msgstr "Inicializado"
+
+msgid "Idle Recovery"
+msgstr "Recuperación inactiva"
+
+msgid "Game Flow Active"
+msgstr "Flujo de juego activo"
+
+msgid "High Load"
+msgstr "Carga alta"
+
+msgid "RTT Spike"
+msgstr "Pico de RTT"
+
+msgid "Active high-prio flows"
+msgstr "Flujos activos de alta prioridad"
+
+msgid "Peak caps"
+msgstr "Límites dinámicos"
+
+msgid "Demoted"
+msgstr "Degradados"
+
+msgid "Unlimited"
+msgstr "Sin límite"
+
+msgid "Preset"
+msgstr "Preajuste"
+
+msgid "Bucket"
+msgstr "Cubo"
+
+msgid "Download @bulk (QDMA0/1 Meter 64)"
+msgstr "Bajada @bulk (Medidor QDMA0/1 64)"
+
+msgid "Download @bt (QDMA0/1 Meter 65)"
+msgstr "Bajada @bt (Medidor QDMA0/1 65)"
+
+msgid "Upload @bulk (Meter 66)"
+msgstr "Subida @bulk (Medidor 66)"
+
+msgid "Upload @bt (Meter 67)"
+msgstr "Subida @bt (Medidor 67)"
+
+msgid "Failed to apply SQM policy: %s"
+msgstr "Error al aplicar la política SQM: %s"
+
+msgid "Pause Refresh"
+msgstr "Pausar actualización"
+
+msgid "Resume Refresh"
+msgstr "Reanudar actualización"
+
+msgid "Refresh Now"
+msgstr "Actualizar ahora"
+
+msgid "Hardware WRED"
+msgstr "WRED hardware"
+
+msgid "Elephant Auto-Demote"
+msgstr "Degradación automática"
+
+msgid "RTT Probe"
+msgstr "Sonda RTT"
+
+msgid "Bandwidth & Tuning"
+msgstr "Ancho de banda y ajuste"
+
+msgid "Starting..."
+msgstr "Iniciando..."
+
+msgid "Active Queue Drop"
+msgstr "Descarte activo de cola"
+
+msgid "After %ds load"
+msgstr "Tras %d s de carga"
+
+msgid "WAN Download"
+msgstr "Bajada WAN"
+
+msgid "WAN Upload / Game"
+msgstr "Subida WAN / Juegos"
+
+msgid "WAN Upload"
+msgstr "Subida WAN"
+
+msgid "Dynamic Bulk Shaper"
+msgstr "Conformador dinámico Bulk"
+
+msgid "SP2 + WRR6 · Particles = TX · Red Drop = WRED"
+msgstr "SP2 + WRR6 · Partículas = TX · Rojo = WRED"
+
+msgid "Throughput, Shaper & Suppression (60s)"
+msgstr "Rendimiento, límite y supresión (60 s)"
+
+msgid "Y-axis fixed to %d Mbps"
+msgstr "Eje Y fijo en %d Mbps"
+
+msgid "Throttling"
+msgstr "Limitando"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Idle Full Speed"
+msgstr "Velocidad máxima"
+
+msgid "Standby"
+msgstr "En espera"
+
+msgid "Suppression"
+msgstr "Supresión"
+
+msgid "Suppress"
+msgstr "Supresión"
+
+msgid "Util"
+msgstr "Uso"
+
+msgid "60s Peak"
+msgstr "Pico 60 s"
+
+msgid "Line"
+msgstr "Línea"
+
+msgid "Game flows"
+msgstr "Flujos juego"
+
+msgid "Rev Sync"
+msgstr "Sinc. inversa"
+
+msgid "Bulk Cap"
+msgstr "Límite Bulk"
+
+msgid "flows"
+msgstr "flujos"
+
+msgid "TX pkts"
+msgstr "Paq. TX"
+
+msgid "Download @bulk (Q1 · Meter 64)"
+msgstr "Bajada Bulk (Q1 · Medidor 64)"
+
+msgid "Download @bt (Q0 · Meter 65)"
+msgstr "Bajada BT / P2P (Q0 · Medidor 65)"
+
+msgid "Upload @bulk (Q1 · Meter 66)"
+msgstr "Subida Bulk (Q1 · Medidor 66)"
+
+msgid "Game Priority (Q7 · SP)"
+msgstr "Prioridad juegos (Q7 · SP)"

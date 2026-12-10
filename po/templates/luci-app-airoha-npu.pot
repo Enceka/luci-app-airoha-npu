@@ -2110,3 +2110,309 @@ msgstr ""
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1258
 msgid "−60s"
 msgstr ""
+
+msgid "NPU Hardware SQM"
+msgstr ""
+
+msgid "Pure NPU Core 4/5/6 · Zero ARM64 Data Plane"
+msgstr ""
+
+msgid "Policy Summary"
+msgstr ""
+
+msgid "Gaming"
+msgstr ""
+
+msgid "Balanced"
+msgstr ""
+
+msgid "Max Speed"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "SQM Engine"
+msgstr ""
+
+msgid "Game Protection"
+msgstr ""
+
+msgid "WAN Throughput"
+msgstr ""
+
+msgid "Hardware Rewrites"
+msgstr ""
+
+msgid "8-Queue Hardware Scheduling"
+msgstr ""
+
+msgid "SP2 + WRR6 · Live QDMA TX & WRED Drops"
+msgstr ""
+
+msgid "Shaper Bucket Utilization"
+msgstr ""
+
+msgid "Bar = Live Rate · Line = Dynamic Cap"
+msgstr ""
+
+msgid "Rate Adjustment Events"
+msgstr ""
+
+msgid "Recorded automatically on NPU state transitions"
+msgstr ""
+
+msgid "Waiting for rate adjustment events..."
+msgstr ""
+
+msgid "SQM Policy"
+msgstr ""
+
+msgid "Enable NPU Hardware SQM"
+msgstr ""
+
+msgid "Bandwidth & Hardware QoS"
+msgstr ""
+
+msgid "Download Bandwidth (Mbps)"
+msgstr ""
+
+msgid "Upload Bandwidth (Mbps)"
+msgstr ""
+
+msgid "Token Bucket Size (KiB)"
+msgstr ""
+
+msgid "WAN Interface (Optional)"
+msgstr ""
+
+msgid "Auto-detect"
+msgstr ""
+
+msgid "Enable Hardware WRED"
+msgstr ""
+
+msgid "Advanced Tuning"
+msgstr ""
+
+msgid "@bulk Idle Limit (%)"
+msgstr ""
+
+msgid "@bulk Game Limit (%)"
+msgstr ""
+
+msgid "@bt Idle Limit (%)"
+msgstr ""
+
+msgid "@bt Game Limit (%)"
+msgstr ""
+
+msgid "Elephant Demote Delay (s)"
+msgstr ""
+
+msgid "Game Hold Hysteresis (ms)"
+msgstr ""
+
+msgid "Auto-Demote Unclassified Elephant Flows"
+msgstr ""
+
+msgid "Optional 1Hz ICMP RTT Probe"
+msgstr ""
+
+msgid "RTT Probe Target"
+msgstr ""
+
+msgid "RTT Spike Threshold (ms)"
+msgstr ""
+
+msgid "Wi-Fi WED DSCP WMM Marking"
+msgstr ""
+
+msgid "Save & Apply"
+msgstr ""
+
+msgid "Gaming & Accelerators"
+msgstr ""
+
+msgid "Voice / DNS / ICMP"
+msgstr ""
+
+msgid "Office & Collaboration"
+msgstr ""
+
+msgid "Social & Messaging"
+msgstr ""
+
+msgid "Web & Interactive"
+msgstr ""
+
+msgid "Video Streaming"
+msgstr ""
+
+msgid "Cloud Sync & Bulk"
+msgstr ""
+
+msgid "P2P & BitTorrent"
+msgstr ""
+
+msgid "Game Protect"
+msgstr ""
+
+msgid "Congestion"
+msgstr ""
+
+msgid "RTT Protect"
+msgstr ""
+
+msgid "Initialized"
+msgstr ""
+
+msgid "Idle Recovery"
+msgstr ""
+
+msgid "Game Flow Active"
+msgstr ""
+
+msgid "High Load"
+msgstr ""
+
+msgid "RTT Spike"
+msgstr ""
+
+msgid "Active high-prio flows"
+msgstr ""
+
+msgid "Peak caps"
+msgstr ""
+
+msgid "Demoted"
+msgstr ""
+
+msgid "Unlimited"
+msgstr ""
+
+msgid "Preset"
+msgstr ""
+
+msgid "Bucket"
+msgstr ""
+
+msgid "Download @bulk (QDMA0/1 Meter 64)"
+msgstr ""
+
+msgid "Download @bt (QDMA0/1 Meter 65)"
+msgstr ""
+
+msgid "Upload @bulk (Meter 66)"
+msgstr ""
+
+msgid "Upload @bt (Meter 67)"
+msgstr ""
+
+msgid "Failed to apply SQM policy: %s"
+msgstr ""
+
+msgid "Pause Refresh"
+msgstr ""
+
+msgid "Resume Refresh"
+msgstr ""
+
+msgid "Refresh Now"
+msgstr ""
+
+msgid "Hardware WRED"
+msgstr ""
+
+msgid "Elephant Auto-Demote"
+msgstr ""
+
+msgid "RTT Probe"
+msgstr ""
+
+msgid "Bandwidth & Tuning"
+msgstr ""
+
+msgid "Starting..."
+msgstr ""
+
+msgid "Active Queue Drop"
+msgstr ""
+
+msgid "After %ds load"
+msgstr ""
+
+msgid "WAN Download"
+msgstr ""
+
+msgid "WAN Upload / Game"
+msgstr ""
+
+msgid "WAN Upload"
+msgstr ""
+
+msgid "Dynamic Bulk Shaper"
+msgstr ""
+
+msgid "SP2 + WRR6 · Particles = TX · Red Drop = WRED"
+msgstr ""
+
+msgid "Throughput, Shaper & Suppression (60s)"
+msgstr ""
+
+msgid "Y-axis fixed to %d Mbps"
+msgstr ""
+
+msgid "Throttling"
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Idle Full Speed"
+msgstr ""
+
+msgid "Standby"
+msgstr ""
+
+msgid "Suppression"
+msgstr ""
+
+msgid "Suppress"
+msgstr ""
+
+msgid "Util"
+msgstr ""
+
+msgid "60s Peak"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Game flows"
+msgstr ""
+
+msgid "Rev Sync"
+msgstr ""
+
+msgid "Bulk Cap"
+msgstr ""
+
+msgid "flows"
+msgstr ""
+
+msgid "TX pkts"
+msgstr ""
+
+msgid "Download @bulk (Q1 · Meter 64)"
+msgstr ""
+
+msgid "Download @bt (Q0 · Meter 65)"
+msgstr ""
+
+msgid "Upload @bulk (Q1 · Meter 66)"
+msgstr ""
+
+msgid "Game Priority (Q7 · SP)"
+msgstr ""

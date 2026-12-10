@@ -1,0 +1,881 @@
+'use strict';
+'require view';
+'require poll';
+'require rpc';
+'require ui';
+
+var callSqmStatus = rpc.declare({
+	object: 'luci.airoha_npu',
+	method: 'getSqmStatus',
+});
+
+var callSetSqmConfig = rpc.declare({
+	object: 'luci.airoha_npu',
+	method: 'setSqmConfig',
+	params: [
+		'enabled', 'preset', 'ul_kbps', 'dl_kbps',
+		'bulk_pct_idle', 'bulk_pct_game', 'bt_pct_idle', 'bt_pct_game',
+		'bucket_kib', 'auto_demote', 'auto_demote_sec', 'game_hold_ms',
+		'wred', 'rtt_probe', 'rtt_target', 'rtt_thresh_ms', 'dscp_mark', 'wan_if',
+	],
+});
+
+var PRESETS = {
+	gaming: { bulk_pct_idle: 90, bulk_pct_game: 50, bt_pct_idle: 60, bt_pct_game: 20, bucket_kib: 128, auto_demote: 1, wred: 1 },
+	balanced: { bulk_pct_idle: 95, bulk_pct_game: 60, bt_pct_idle: 70, bt_pct_game: 25, bucket_kib: 128, auto_demote: 1, wred: 1 },
+	speed: { bulk_pct_idle: 98, bulk_pct_game: 75, bt_pct_idle: 85, bt_pct_game: 45, bucket_kib: 256, auto_demote: 1, wred: 1 },
+};
+
+var QUEUES = [
+	{ qid: 7, tag: 'Q7 · @game', label: 'SP 最高 · 游戏', color: 'pur' },
+	{ qid: 6, tag: 'Q6 · @q0', label: 'SP 次高 · 通话/DNS', color: 'teal' },
+	{ qid: 5, tag: 'Q5 · @q1', label: 'WRR 32 · 办公协作', color: 'pri' },
+	{ qid: 4, tag: 'Q4 · @q2', label: 'WRR 24 · 社交通讯', color: 'ind' },
+	{ qid: 3, tag: 'Q3 · @q3', label: 'WRR 16 · 网页默认', color: 'ok' },
+	{ qid: 2, tag: 'Q2 · @q4', label: 'WRR 10 · 影音流媒', color: 'pink' },
+	{ qid: 1, tag: 'Q1 · @bulk', label: 'WRR 4 · 大流/下载', color: 'warn' },
+	{ qid: 0, tag: 'Q0 · @bt', label: 'WRR 1 · P2P/BT', color: 'err' },
+];
+
+var CSS = [
+	'.ns-root{--bg:#eef1f6;--card:#ffffff;--sub:#f3f5f9;--bd:#dce1ea;--fg:#151924;--fg2:#3b4356;--muted:#6b7386;--pri:#2a78d6;--ind:#6250d6;--ok:#008300;--warn:#eda100;--err:#e34948;--pur:#6250d6;--teal:#1baf7a;--pink:#e87ba4;--grid:#000000;--ga:.07;--r:12px;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;--sans:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;gap:14px;color:var(--fg)}',
+	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--bg:#14161b;--card:#1c1f26;--sub:#242832;--bd:#2d323d;--fg:#e8eaf0;--fg2:#b6bccb;--muted:#7a8294;--pri:#3987e5;--ind:#9085e9;--ok:#0ca30c;--warn:#c98500;--err:#e66767;--pur:#d55181;--teal:#199e70;--pink:#e66767;--grid:#ffffff;--ga:.06}}',
+	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--bg:#14161b;--card:#1c1f26;--sub:#242832;--bd:#2d323d;--fg:#e8eaf0;--fg2:#b6bccb;--muted:#7a8294;--pri:#3987e5;--ind:#9085e9;--ok:#0ca30c;--warn:#c98500;--err:#e66767;--pur:#d55181;--teal:#199e70;--pink:#e66767;--grid:#ffffff;--ga:.06}',
+	'.ns-root *{box-sizing:border-box}',
+	'.ns-root h2,.ns-root h3{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important;line-height:1.35;text-transform:none!important}',
+	'.ns-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}',
+	'.ns-head-l,.ns-head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+	'.ns-head h2{margin:0;font-size:18px;font-weight:700;border:0;padding:0}',
+	'.ns-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-family:var(--mono);background:var(--sub);border:1px solid var(--bd);color:var(--muted)}',
+	'.ns-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sub);border:1px solid var(--bd);color:var(--muted)}',
+	'.ns-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}',
+	'.ns-badge.ok{background:#15803d;border-color:#15803d;color:#fff}',
+	'.ns-badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--bd))}',
+	'.ns-badge.pri{color:var(--pri);border-color:color-mix(in srgb,var(--pri) 40%,var(--bd))}',
+	'.ns-badge.err{color:var(--err);border-color:color-mix(in srgb,var(--err) 40%,var(--bd))}',
+	'.ns-sbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r)}',
+	'.ns-summary{flex:1;min-width:220px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px}',
+	'.ns-summary strong{font-weight:700}',
+	'.ns-summary span{color:var(--fg2);font-family:var(--mono);font-size:12px}',
+	'.ns-presets{display:inline-flex;gap:4px;padding:3px;background:var(--sub);border:1px solid var(--bd);border-radius:8px}',
+	'.ns-btn{height:30px;padding:0 12px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--fg);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}',
+	'.ns-btn:hover{border-color:var(--pri)}',
+	'.ns-btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}',
+	'.ns-presets .ns-btn{height:26px;border:0;background:transparent;color:var(--muted);padding:0 10px}',
+	'.ns-presets .ns-btn.on{background:var(--pri);color:#fff}',
+	'.ns-fstrip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}',
+	'.ns-feat{--acc:var(--pri);position:relative;display:flex;align-items:center;gap:10px;min-width:0;width:100%;margin:0;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);text-align:start;font:inherit;cursor:pointer;transition:border-color .15s,opacity .15s}',
+	'.ns-feat:hover,.ns-feat:focus-within{border-color:var(--acc)}',
+	'.ns-feat.off{opacity:.72}',
+	'.ns-feat-ic{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:8px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}',
+	'.ns-feat-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+	'.ns-feat-cp{display:grid;flex:1;min-width:0;line-height:1.35}',
+	'.ns-feat-cp strong{font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.ns-feat-cp small{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.ns-feat-arr{color:var(--muted);font-size:18px;line-height:1;flex:none}',
+	'.ns-sw{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden;clip-path:inset(50%);opacity:0}',
+	'.ns-sw-track{position:relative;width:36px;height:20px;flex:0 0 36px;background:var(--bd);border:1px solid var(--bd);border-radius:999px;pointer-events:none;transition:background .2s,border-color .2s}',
+	'.ns-sw-track::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}',
+	'.ns-sw:checked + .ns-sw-track{background:#16a34a;border-color:#16a34a}',
+	'.ns-sw:checked + .ns-sw-track::after{transform:translateX(16px)}',
+	'.ns-sw:focus-visible + .ns-sw-track{outline:2px solid var(--pri);outline-offset:2px}',
+	'.ns-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}',
+	'.ns-c3{grid-column:span 3}.ns-c6{grid-column:span 6}.ns-c12{grid-column:span 12}',
+	'.ns-card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:14px 16px;min-width:0}',
+	'.ns-card h3{margin:0 0 10px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;border:0;padding:0}',
+	'.ns-card h3 .note{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}',
+	'.ns-kpi{border-top:3px solid var(--ac);padding-top:12px}',
+	'.ns-kpi .lbl{color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px}',
+	'.ns-kpi .st b{color:var(--ok);font-weight:500}',
+	'.ns-kpi .val{font:600 24px/1.2 var(--mono);margin:4px 0 2px;font-variant-numeric:tabular-nums}',
+	'.ns-kpi .val small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px;font-family:var(--sans)}',
+	'.ns-kpi .sub{color:var(--fg2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+	'.ns-kpi canvas{width:100%;height:42px;display:block;margin-top:6px}',
+	'.ns-root canvas{display:block;width:100%}',
+	'.ns-gauge{width:124px;height:46px;display:block;margin-top:4px}',
+	'.ns-gauge .gt{fill:none;stroke:var(--sub);stroke-width:10;stroke-linecap:round}',
+	'.ns-gauge .ga{fill:none;stroke:var(--pur);stroke-width:10;stroke-linecap:round;transition:stroke-dasharray .6s}',
+	'.ns-gauge text{fill:var(--fg);font:600 13px var(--mono);text-anchor:middle}',
+	'.ns-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--fg2);margin-top:8px}',
+	'.ns-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}',
+	'.ns-leg b{font-family:var(--mono);font-weight:500;color:var(--fg);margin-left:4px}',
+	'.ns-bl{margin:8px 0 18px}',
+	'.ns-bh{display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;gap:8px}',
+	'.ns-bh em{font-style:normal;font-family:var(--mono);color:var(--fg2)}',
+	'.ns-bt{position:relative;height:12px;border-radius:6px;background:var(--sub)}',
+	'.ns-bt b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .6s}',
+	'.ns-bt i{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--fg);border-radius:1px;transition:left .6s}',
+	'.ns-scale{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);margin-top:-6px}',
+	'.ns-feed{display:flex;flex-direction:column;gap:2px;height:210px;overflow:auto}',
+	'.ns-ev{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;align-items:center;padding:5px 8px;border-radius:6px;font-size:12px}',
+	'.ns-ev:nth-child(odd){background:var(--sub)}',
+	'.ns-ev .t{font-family:var(--mono);color:var(--muted)}',
+	'.ns-scrim{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:998;opacity:0;pointer-events:none;transition:opacity .2s}',
+	'.ns-scrim.open{opacity:1;pointer-events:auto}',
+	'.ns-drawer{position:fixed;top:0;right:0;height:100dvh;width:min(460px,100vw);background:var(--card);border-left:1px solid var(--bd);box-shadow:-16px 0 48px rgba(0,0,0,.32);z-index:999;transform:translateX(104%);transition:transform .24s ease;display:flex;flex-direction:column}',
+	'.ns-drawer.open{transform:translateX(0)}',
+	'.ns-dhead,.ns-dfoot{padding:14px 18px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;gap:10px}',
+	'.ns-dhead h3{margin:0;font-size:16px;font-weight:700;border:0;padding:0}',
+	'.ns-dfoot{border-bottom:0;border-top:1px solid var(--bd);justify-content:flex-end}',
+	'.ns-dbody{padding:16px 18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}',
+	'.ns-sec{display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--bd)}',
+	'.ns-sec:first-child{border-top:0;padding-top:0}',
+	'.ns-sec-t{font-size:12.5px;font-weight:700;color:var(--fg)}',
+	'.ns-fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+	'.ns-field{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted)}',
+	'.ns-field input[type=number],.ns-field input[type=text]{height:32px;padding:0 9px;border:1px solid var(--bd);border-radius:7px;background:var(--sub);color:var(--fg);font-family:var(--mono);font-size:12.5px;width:100%}',
+	'.ns-swrow{position:relative;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--sub);border:1px solid var(--bd);border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;user-select:none}',
+	'.ns-swrow:hover{border-color:var(--pri)}',
+	'.ns-det{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;background:var(--sub)}',
+	'.ns-det summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--fg);user-select:none}',
+	'.ns-det-body{display:flex;flex-direction:column;gap:10px;margin-top:12px}',
+	'@media(max-width:1100px){.ns-c3{grid-column:span 6}.ns-c6{grid-column:span 12}.ns-fstrip{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+	'@media(max-width:640px){.ns-fstrip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}',
+].join('\n');
+
+var MONO = 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+var SANS = '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+
+function fmtMbps(kbps) {
+	var n = Number(kbps) || 0;
+	return (n / 1000).toFixed(n >= 100000 ? 0 : 1);
+}
+
+function fmtRate(kbps) {
+	var n = Number(kbps) || 0;
+	if (n >= 1000) return (n / 1000).toFixed(1) + ' Mbps';
+	return n + ' kbps';
+}
+
+function fmtN(n) {
+	n = Number(n) || 0;
+	if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+	if (n >= 10000) return (n / 1000).toFixed(1) + 'k';
+	return n.toLocaleString();
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function amax(a) { var m = 0; for (var i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }
+function nowStamp() {
+	var d = new Date(), p = function(v) { return (v < 10 ? '0' : '') + v; };
+	return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+function hexAlpha(hex, a) {
+	hex = (hex || '#3987e5').trim();
+	if (hex[0] === '#') {
+		if (hex.length === 4) hex = '#' + hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3];
+		var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+		return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+	}
+	return hex;
+}
+
+function rr(ctx, x, y, w, h, r) {
+	if (w <= 0 || h <= 0) return false;
+	r = Math.min(r, w / 2, h / 2);
+	ctx.beginPath();
+	ctx.moveTo(x + r, y);
+	ctx.arcTo(x + w, y, x + w, y + h, r);
+	ctx.arcTo(x + w, y + h, x, y + h, r);
+	ctx.arcTo(x, y + h, x, y, r);
+	ctx.arcTo(x, y, x + w, y, r);
+	ctx.closePath();
+	return true;
+}
+
+function fitCanvas(c) {
+	var dpr = Math.min(window.devicePixelRatio || 1, 2);
+	var w = c.clientWidth || 300, h = c.clientHeight || 42;
+	if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+		c.width = Math.round(w * dpr);
+		c.height = Math.round(h * dpr);
+	}
+	var ctx = c.getContext('2d');
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	ctx.clearRect(0, 0, w, h);
+	return [ctx, w, h];
+}
+
+return view.extend({
+	load: function() {
+		return callSqmStatus().catch(function() { return null; });
+	},
+
+	render: function(initial) {
+		var HIST = 60;
+		var state = {
+			data: initial || {},
+			prevTx: null,
+			prevDrop: null,
+			qDeltaTx: [0, 0, 0, 0, 0, 0, 0, 0],
+			qDeltaDrop: [0, 0, 0, 0, 0, 0, 0, 0],
+			qTotalTx: [0, 0, 0, 0, 0, 0, 0, 0],
+			qFlows: [0, 0, 0, 0, 0, 0, 0, 0],
+			h: { rx: [], tx: [], cap: [], sup: [] },
+			lastAdjustCount: -1,
+			lastReason: null,
+			events: [],
+			saving: false,
+			paused: false,
+			supPct: 0,
+			dlMaxMbps: 300,
+		};
+		var lp = QUEUES.map(function() { return { acc: 0, p: [] }; });
+
+		var root = E('div', { 'class': 'ns-root' });
+		root.appendChild(E('style', {}, CSS));
+
+		function getPal() {
+			var cs = getComputedStyle(root);
+			var p = {};
+			['fg', 'fg2', 'muted', 'sub', 'bd', 'pri', 'ind', 'ok', 'warn', 'err', 'pur', 'teal', 'pink', 'grid'].forEach(function(k) {
+				p[k] = cs.getPropertyValue('--' + k).trim();
+			});
+			p.ga = parseFloat(cs.getPropertyValue('--ga')) || 0.06;
+			return p;
+		}
+
+		function svgIcon(d) {
+			var ns = 'http://www.w3.org/2000/svg';
+			var s = document.createElementNS(ns, 'svg');
+			s.setAttribute('viewBox', '0 0 24 24');
+			s.setAttribute('aria-hidden', 'true');
+			var p = document.createElementNS(ns, 'path');
+			p.setAttribute('d', d);
+			s.appendChild(p);
+			return s;
+		}
+
+		function makeSwitch(input) {
+			input.className = 'ns-sw';
+			return [input, E('span', { 'class': 'ns-sw-track', 'aria-hidden': 'true' })];
+		}
+
+		function featureCard(accent, title, pathD, onAction, isToggle) {
+			var sub = E('small', {}, '--');
+			var icon = E('span', { 'class': 'ns-feat-ic' }, [svgIcon(pathD)]);
+			var copy = E('span', { 'class': 'ns-feat-cp' }, [E('strong', {}, title), sub]);
+			if (isToggle) {
+				var cb = E('input', { 'type': 'checkbox', 'class': 'ns-sw', 'change': function() { onAction(cb.checked); } });
+				var card = E('label', { 'class': 'ns-feat', 'style': '--acc:' + accent }, [
+					icon, copy, cb, E('span', { 'class': 'ns-sw-track', 'aria-hidden': 'true' }),
+				]);
+				return { el: card, sub: sub, cb: cb };
+			}
+			var btn = E('button', { 'type': 'button', 'class': 'ns-feat', 'style': '--acc:' + accent, 'click': onAction }, [
+				icon, copy, E('span', { 'class': 'ns-feat-arr', 'aria-hidden': 'true' }, '›'),
+			]);
+			return { el: btn, sub: sub, cb: null };
+		}
+
+		// Header
+		var statusBadge = E('span', { 'class': 'ns-badge' }, _('Checking...'));
+		var modeBadge = E('span', { 'class': 'ns-badge' }, _('Idle'));
+		var pauseBtn = E('button', {
+			'type': 'button',
+			'class': 'ns-btn',
+			'click': function() {
+				state.paused = !state.paused;
+				pauseBtn.textContent = state.paused ? _('Resume Refresh') : _('Pause Refresh');
+			},
+		}, _('Pause Refresh'));
+		var refreshBtn = E('button', {
+			'type': 'button',
+			'class': 'ns-btn',
+			'click': function() { callSqmStatus().then(updateView); },
+		}, _('Refresh Now'));
+		root.appendChild(E('div', { 'class': 'ns-head' }, [
+			E('div', { 'class': 'ns-head-l' }, [E('h2', {}, _('NPU Hardware SQM')), statusBadge, modeBadge]),
+			E('div', { 'class': 'ns-head-r' }, [E('span', { 'class': 'ns-pill' }, _('2s')), pauseBtn, refreshBtn]),
+		]));
+
+		// Top Policy Summary Bar
+		var sumText = E('span', {}, '--');
+		var presetBtns = {};
+		var presetBox = E('div', { 'class': 'ns-presets' });
+		[['gaming', _('Gaming')], ['balanced', _('Balanced')], ['speed', _('Max Speed')]].forEach(function(item) {
+			var b = E('button', { 'type': 'button', 'class': 'ns-btn', 'click': function() { applyPreset(item[0], true); } }, item[1]);
+			presetBtns[item[0]] = b;
+			presetBox.appendChild(b);
+		});
+		var editBtn = E('button', { 'type': 'button', 'class': 'ns-btn pri', 'click': openDrawer }, _('Edit'));
+		root.appendChild(E('div', { 'class': 'ns-sbar' }, [
+			E('div', { 'class': 'ns-summary' }, [E('strong', {}, _('Policy Summary')), sumText]),
+			presetBox,
+			editBtn,
+		]));
+
+		// 5-Card Audit-Style Feature Toggle Strip
+		function quickToggle(patch) {
+			var cfg = Object.assign({}, state.data.config || {}, patch);
+			fillForm(cfg);
+			saveConfigObj(cfg);
+		}
+		var fcEngine = featureCard('#15835b', _('SQM Engine'), 'M2 12h5l3-8 4 16 3-8h5', function(on) { quickToggle({ enabled: on ? 1 : 0 }); }, true);
+		var fcWred = featureCard('#3987e5', _('Hardware WRED'), 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z', function(on) { quickToggle({ wred: on ? 1 : 0 }); }, true);
+		var fcDemote = featureCard('#b47916', _('Elephant Auto-Demote'), 'M3 7l6 6 4-4 8 8M17 17h4v-4', function(on) { quickToggle({ auto_demote: on ? 1 : 0 }); }, true);
+		var fcRtt = featureCard('#188a91', _('RTT Probe'), 'M12 6v6l4 2M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z', function(on) { quickToggle({ rtt_probe: on ? 1 : 0 }); }, true);
+		var fcTune = featureCard('#9261d6', _('Bandwidth & Tuning'), 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M11 16v4', openDrawer, false);
+		root.appendChild(E('div', { 'class': 'ns-fstrip' }, [fcEngine.el, fcWred.el, fcDemote.el, fcRtt.el, fcTune.el]));
+
+		// 4 KPI Cards (Gauge + 3 Sparklines matching luci-npu-realtime-design.html)
+		var svgNS = 'http://www.w3.org/2000/svg';
+		var gSvg = document.createElementNS(svgNS, 'svg');
+		gSvg.setAttribute('class', 'ns-gauge');
+		gSvg.setAttribute('viewBox', '0 0 124 66');
+		var gTrack = document.createElementNS(svgNS, 'path');
+		gTrack.setAttribute('class', 'gt'); gTrack.setAttribute('d', 'M12,60 A50,50 0 0 1 112,60');
+		var gArc = document.createElementNS(svgNS, 'path');
+		gArc.setAttribute('class', 'ga'); gArc.setAttribute('d', 'M12,60 A50,50 0 0 1 112,60'); gArc.setAttribute('stroke-dasharray', '0 200');
+		var gTx = document.createElementNS(svgNS, 'text');
+		gTx.setAttribute('x', '62'); gTx.setAttribute('y', '56'); gTx.textContent = '0%';
+		gSvg.appendChild(gTrack); gSvg.appendChild(gArc); gSvg.appendChild(gTx);
+
+		var stEng = E('span', { 'class': 'st' }), vEng = E('div', { 'class': 'val', 'style': 'font-size:21px' }, '--'), sEng = E('div', { 'class': 'sub' }, '--');
+		var stRx = E('span', { 'class': 'st' }), vRx = E('div', { 'class': 'val' }, '--'), sRx = E('div', { 'class': 'sub' }, '--'), scRx = E('canvas');
+		var stTx = E('span', { 'class': 'st' }), vTx = E('div', { 'class': 'val' }, '--'), sTx = E('div', { 'class': 'sub' }, '--'), scTx = E('canvas');
+		var stCap = E('span', { 'class': 'st' }), vCap = E('div', { 'class': 'val' }, '--'), sCap = E('div', { 'class': 'sub' }, '--'), scCap = E('canvas');
+
+		var lanesCanvas = E('canvas', { 'style': 'height:300px' });
+		var chBCanvas = E('canvas', { 'style': 'height:268px' });
+		var chBNote = E('span', { 'class': 'note' }, '--');
+		var legB = E('div', { 'class': 'ns-leg' });
+		var bulletsBox = E('div');
+		var adjBox = E('div', { 'class': 'ns-feed' }, [
+			E('div', { 'style': 'color:var(--muted);padding:40px 0;text-align:center' }, _('Waiting for rate adjustment events...')),
+		]);
+
+		root.appendChild(E('div', { 'class': 'ns-grid' }, [
+			E('div', { 'class': 'ns-card ns-kpi ns-c3', 'style': '--ac:var(--ok)' }, [
+				E('div', { 'class': 'lbl' }, [E('span', {}, _('SQM Engine')), stEng]), vEng, sEng, gSvg,
+			]),
+			E('div', { 'class': 'ns-card ns-kpi ns-c3', 'style': '--ac:var(--pri)' }, [
+				E('div', { 'class': 'lbl' }, [E('span', {}, _('WAN Download')), stRx]), vRx, sRx, scRx,
+			]),
+			E('div', { 'class': 'ns-card ns-kpi ns-c3', 'style': '--ac:var(--teal)' }, [
+				E('div', { 'class': 'lbl' }, [E('span', {}, _('WAN Upload / Game')), stTx]), vTx, sTx, scTx,
+			]),
+			E('div', { 'class': 'ns-card ns-kpi ns-c3', 'style': '--ac:var(--warn)' }, [
+				E('div', { 'class': 'lbl' }, [E('span', {}, _('Dynamic Bulk Shaper')), stCap]), vCap, sCap, scCap,
+			]),
+			E('div', { 'class': 'ns-card ns-c6' }, [
+				E('h3', {}, [E('span', {}, _('8-Queue Hardware Scheduling')), E('span', { 'class': 'note' }, _('SP2 + WRR6 · Particles = TX · Red Drop = WRED'))]),
+				lanesCanvas,
+			]),
+			E('div', { 'class': 'ns-card ns-c6' }, [
+				E('h3', {}, [E('span', {}, _('Throughput, Shaper & Suppression (60s)')), chBNote]),
+				chBCanvas,
+				legB,
+			]),
+			E('div', { 'class': 'ns-card ns-c6' }, [
+				E('h3', {}, [E('span', {}, _('Shaper Bucket Utilization')), E('span', { 'class': 'note' }, _('Bar = Live Rate · Line = Dynamic Cap'))]),
+				bulletsBox,
+			]),
+			E('div', { 'class': 'ns-card ns-c6' }, [
+				E('h3', {}, [E('span', {}, _('Rate Adjustment Events')), E('span', { 'class': 'note' }, _('Recorded automatically on NPU state transitions'))]),
+				adjBox,
+			]),
+		]));
+
+		// Right-hand SQM Policy Drawer
+		var scrim = E('div', { 'class': 'ns-scrim', 'click': closeDrawer });
+		var dPresetBtns = {};
+		var dPresetBox = E('div', { 'class': 'ns-presets' });
+		[['gaming', _('Gaming')], ['balanced', _('Balanced')], ['speed', _('Max Speed')]].forEach(function(item) {
+			var b = E('button', { 'type': 'button', 'class': 'ns-btn', 'click': function() { applyPreset(item[0], false); } }, item[1]);
+			dPresetBtns[item[0]] = b;
+			dPresetBox.appendChild(b);
+		});
+
+		var fEnabled = E('input', { 'type': 'checkbox' });
+		var fDlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '10' });
+		var fUlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '10' });
+		var fBucket = E('input', { 'type': 'number', 'min': '16', 'max': '1024', 'step': '16' });
+		var fWred = E('input', { 'type': 'checkbox' });
+		var fWanIf = E('input', { 'type': 'text', 'placeholder': _('Auto-detect') });
+		var fBulkIdle = E('input', { 'type': 'number', 'min': '10', 'max': '100' });
+		var fBulkGame = E('input', { 'type': 'number', 'min': '10', 'max': '100' });
+		var fBtIdle = E('input', { 'type': 'number', 'min': '5', 'max': '100' });
+		var fBtGame = E('input', { 'type': 'number', 'min': '5', 'max': '100' });
+		var fAutoDemote = E('input', { 'type': 'checkbox' });
+		var fDemoteSec = E('input', { 'type': 'number', 'min': '1', 'max': '15' });
+		var fGameHold = E('input', { 'type': 'number', 'min': '500', 'max': '30000', 'step': '500' });
+		var fRttProbe = E('input', { 'type': 'checkbox' });
+		var fRttTarget = E('input', { 'type': 'text', 'placeholder': '223.5.5.5' });
+		var fRttThresh = E('input', { 'type': 'number', 'min': '1', 'max': '500' });
+		var fDscp = E('input', { 'type': 'checkbox' });
+		var currentPreset = 'balanced';
+		var saveBtn = E('button', { 'type': 'button', 'class': 'ns-btn pri', 'click': saveDrawer }, _('Save & Apply'));
+
+		var drawer = E('aside', { 'class': 'ns-drawer', 'aria-hidden': 'true' }, [
+			E('div', { 'class': 'ns-dhead' }, [
+				E('h3', {}, _('SQM Policy')),
+				E('button', { 'type': 'button', 'class': 'ns-btn', 'click': closeDrawer }, _('Close')),
+			]),
+			E('div', { 'class': 'ns-dbody' }, [
+				E('div', { 'class': 'ns-sec' }, [
+					dPresetBox,
+					E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Enable NPU Hardware SQM'))].concat(makeSwitch(fEnabled))),
+				]),
+				E('div', { 'class': 'ns-sec' }, [
+					E('div', { 'class': 'ns-sec-t' }, _('Bandwidth & Hardware QoS')),
+					E('div', { 'class': 'ns-fgrid' }, [
+						E('label', { 'class': 'ns-field' }, [E('span', {}, _('Download Bandwidth (Mbps)')), fDlMbps]),
+						E('label', { 'class': 'ns-field' }, [E('span', {}, _('Upload Bandwidth (Mbps)')), fUlMbps]),
+						E('label', { 'class': 'ns-field' }, [E('span', {}, _('Token Bucket Size (KiB)')), fBucket]),
+						E('label', { 'class': 'ns-field' }, [E('span', {}, _('WAN Interface (Optional)')), fWanIf]),
+					]),
+					E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Enable Hardware WRED'))].concat(makeSwitch(fWred))),
+				]),
+				E('details', { 'class': 'ns-det' }, [
+					E('summary', {}, _('Advanced Tuning')),
+					E('div', { 'class': 'ns-det-body' }, [
+						E('div', { 'class': 'ns-fgrid' }, [
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bulk Idle Limit (%)')), fBulkIdle]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bulk Game Limit (%)')), fBulkGame]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bt Idle Limit (%)')), fBtIdle]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bt Game Limit (%)')), fBtGame]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('Elephant Demote Delay (s)')), fDemoteSec]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('Game Hold Hysteresis (ms)')), fGameHold]),
+						]),
+						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Auto-Demote Unclassified Elephant Flows'))].concat(makeSwitch(fAutoDemote))),
+						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Optional 1Hz ICMP RTT Probe'))].concat(makeSwitch(fRttProbe))),
+						E('div', { 'class': 'ns-fgrid' }, [
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('RTT Probe Target')), fRttTarget]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('RTT Spike Threshold (ms)')), fRttThresh]),
+						]),
+						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Wi-Fi WED DSCP WMM Marking'))].concat(makeSwitch(fDscp))),
+					]),
+				]),
+			]),
+			E('div', { 'class': 'ns-dfoot' }, [
+				E('button', { 'type': 'button', 'class': 'ns-btn', 'click': closeDrawer }, _('Cancel')),
+				saveBtn,
+			]),
+		]);
+		root.appendChild(scrim);
+		root.appendChild(drawer);
+
+		function drawSpark(c, arr, colorKey, floor) {
+			var pal = getPal(), f = fitCanvas(c), ctx = f[0], w = f[1], h = f[2];
+			var n = arr.length;
+			if (n < 2) return;
+			var mx = Math.max(floor, amax(arr)), cc = pal[colorKey] || pal.pri, off = HIST - n;
+			var X = function(i) { return (i + off) / (HIST - 1) * (w - 4) + 1; };
+			var Y = function(v) { return h - 3 - (v / mx) * (h - 8); };
+			ctx.beginPath();
+			for (var i = 0; i < n; i++) i ? ctx.lineTo(X(i), Y(arr[i])) : ctx.moveTo(X(i), Y(arr[i]));
+			ctx.strokeStyle = cc; ctx.lineWidth = 1.5; ctx.stroke();
+			ctx.lineTo(X(n - 1), h); ctx.lineTo(X(0), h); ctx.closePath();
+			var g = ctx.createLinearGradient(0, 0, 0, h);
+			g.addColorStop(0, hexAlpha(cc, 0.32)); g.addColorStop(1, hexAlpha(cc, 0));
+			ctx.fillStyle = g; ctx.fill();
+			ctx.beginPath(); ctx.arc(X(n - 1), Y(arr[n - 1]), 2.6, 0, 7); ctx.fillStyle = cc; ctx.fill();
+		}
+
+		function drawDualChart() {
+			var pal = getPal(), f = fitCanvas(chBCanvas), ctx = f[0], w = f[1], h = f[2];
+			var pl = 46, pr = 46, pt = 12, pb = 24, cw = w - pl - pr, ch = h - pt - pb;
+			var mx0 = Math.max(10, state.dlMaxMbps), mx1 = 100;
+			var gc = hexAlpha(pal.grid, pal.ga);
+			ctx.font = '11px ' + MONO; ctx.textBaseline = 'middle';
+			for (var i = 0; i <= 4; i++) {
+				var y = pt + ch * i / 4;
+				ctx.strokeStyle = gc; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+				ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + cw, y); ctx.stroke(); ctx.setLineDash([]);
+				ctx.fillStyle = pal.muted; ctx.textAlign = 'right';
+				ctx.fillText(Math.round(mx0 * (1 - i / 4)) + 'M', pl - 6, y);
+				ctx.textAlign = 'left';
+				ctx.fillText(Math.round(mx1 * (1 - i / 4)) + '%', pl + cw + 6, y);
+			}
+			ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+			[-60, -45, -30, -15, 0].forEach(function(s) {
+				ctx.fillText(s ? (s + 's') : _('Now'), pl + cw * (1 + s / HIST), pt + ch + 7);
+			});
+			var X = function(idx) { return pl + cw * idx / (HIST - 1); };
+			var series = [
+				{ d: state.h.rx, c: 'pri', area: 0.28, lw: 2, peak: 1, ax: 0 },
+				{ d: state.h.tx, c: 'teal', lw: 1.6, ax: 0 },
+				{ d: state.h.cap, c: 'warn', dash: 1, lw: 1.5, ax: 0 },
+				{ d: state.h.sup, c: 'pur', area: 0.18, lw: 1.2, ax: 1 },
+			];
+			series.forEach(function(s) {
+				var d = s.d;
+				if (d.length < 2) return;
+				var off = HIST - d.length, m = s.ax ? mx1 : mx0, cc = pal[s.c] || pal.pri;
+				var Y = function(v) { return pt + ch - (Math.min(v, m) / m) * ch; };
+				ctx.beginPath();
+				for (var j = 0; j < d.length; j++) j ? ctx.lineTo(X(j + off), Y(d[j])) : ctx.moveTo(X(j + off), Y(d[j]));
+				ctx.strokeStyle = cc; ctx.lineWidth = s.lw || 1.6;
+				if (s.dash) ctx.setLineDash([6, 4]);
+				ctx.stroke(); ctx.setLineDash([]);
+				if (s.area) {
+					ctx.lineTo(X(HIST - 1), pt + ch); ctx.lineTo(X(off), pt + ch); ctx.closePath();
+					var g = ctx.createLinearGradient(0, pt, 0, pt + ch);
+					g.addColorStop(0, hexAlpha(cc, s.area)); g.addColorStop(1, hexAlpha(cc, 0));
+					ctx.fillStyle = g; ctx.fill();
+				}
+				if (s.peak) {
+					var pi = 0;
+					for (var k = 1; k < d.length; k++) if (d[k] > d[pi]) pi = k;
+					if (d[pi] > 0.1) {
+						var px = X(pi + off), py = Y(d[pi]), rt = px > pl + cw - 80;
+						ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, 7); ctx.fill();
+						ctx.font = '11px ' + MONO; ctx.textBaseline = 'bottom'; ctx.textAlign = rt ? 'right' : 'left';
+						ctx.fillText(d[pi].toFixed(1) + 'M', px + (rt ? -6 : 6), py - 3);
+					}
+				}
+				ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X(HIST - 1), Y(d[d.length - 1]), 3, 0, 7); ctx.fill();
+			});
+		}
+
+		function drawLanes(dt) {
+			if (!lanesCanvas.isConnected) return;
+			var pal = getPal(), f = fitCanvas(lanesCanvas), ctx = f[0], w = f[1], h = f[2];
+			var lh = h / 8, L0 = Math.min(152, w * 0.34), R0 = w - Math.min(164, w * 0.34);
+			var maxD = Math.max(1, amax(state.qDeltaTx));
+			QUEUES.forEach(function(q, i) {
+				var qid = q.qid, cy = i * lh + lh / 2, cc = pal[q.color] || pal.pri;
+				var dtx = state.qDeltaTx[qid] || 0, ddr = state.qDeltaDrop[qid] || 0;
+				var fl = state.qFlows[qid] || 0, tot = state.qTotalTx[qid] || 0;
+
+				ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(6, cy - 5, 4, 0, 7); ctx.fill();
+				ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+				ctx.fillStyle = pal.fg; ctx.font = '600 12px ' + SANS; ctx.fillText(q.tag, 16, cy - 5);
+				ctx.fillStyle = pal.muted; ctx.font = '11px ' + SANS; ctx.fillText(q.label, 16, cy + 10);
+
+				ctx.fillStyle = pal.sub;
+				if (rr(ctx, L0, cy - 9, R0 - L0, 18, 9)) ctx.fill();
+				var u = dtx > 0 ? clamp(dtx / maxD, 0.08, 1) : (fl > 0 ? 0.06 : 0);
+				if (u > 0) {
+					ctx.fillStyle = hexAlpha(cc, 0.22);
+					if (rr(ctx, L0, cy - 9, (R0 - L0) * u, 18, 9)) ctx.fill();
+				}
+
+				var laneP = lp[i];
+				if (dtx > 0 || fl > 0) laneP.acc += dt * (dtx > 0 ? clamp(1.5 + dtx / 40, 1.5, 16) : 0.7);
+				while (laneP.acc >= 1) {
+					laneP.acc -= 1;
+					var dropProb = ddr > 0 ? clamp(ddr / Math.max(1, dtx + ddr), 0.15, 0.7) : 0;
+					laneP.p.push({ x: 0, dr: dropProb > 0 && Math.random() < dropProb });
+				}
+				var sp = i < 2 ? 0.65 : 0.38;
+				for (var k = laneP.p.length - 1; k >= 0; k--) {
+					var pt = laneP.p[k];
+					pt.x += dt * sp;
+					if (pt.x >= 1 || (pt.dr && pt.x > 0.8)) laneP.p.splice(k, 1);
+				}
+				if (laneP.p.length > 40) laneP.p.splice(0, laneP.p.length - 40);
+				laneP.p.forEach(function(pt) {
+					var px = L0 + 9 + pt.x * Math.max(0, R0 - L0 - 18);
+					var a = 1, col = cc, dy = 0;
+					if (pt.dr && pt.x > 0.5) {
+						col = pal.err; a = clamp(1 - (pt.x - 0.5) * 3.3, 0, 1); dy = (pt.x - 0.5) * 28;
+					}
+					ctx.globalAlpha = a; ctx.fillStyle = col;
+					ctx.beginPath(); ctx.arc(px, cy + dy, 3, 0, 7); ctx.fill();
+				});
+				ctx.globalAlpha = 1;
+
+				ctx.textAlign = 'right';
+				ctx.fillStyle = pal.fg; ctx.font = '600 12px ' + MONO; ctx.fillText(fmtN(Math.round(dtx / 2)) + '/s', w - 74, cy - 5);
+				ctx.fillStyle = pal.muted; ctx.font = '11px ' + SANS; ctx.fillText(fl + ' ' + _('flows'), w - 74, cy + 10);
+				ctx.fillStyle = ddr > 0 ? pal.err : pal.fg2; ctx.font = '12px ' + MONO; ctx.fillText(fmtN(tot), w - 2, cy - 5);
+				ctx.fillStyle = pal.muted; ctx.font = '11px ' + SANS; ctx.fillText(ddr > 0 ? ('↓' + fmtN(ddr)) : _('TX pkts'), w - 2, cy + 10);
+			});
+		}
+
+		function syncPresetButtons(name) {
+			currentPreset = name || 'balanced';
+			Object.keys(presetBtns).forEach(function(k) {
+				presetBtns[k].classList.toggle('on', k === currentPreset);
+				dPresetBtns[k].classList.toggle('on', k === currentPreset);
+			});
+		}
+
+		function fillForm(cfg) {
+			if (!cfg) return;
+			syncPresetButtons(cfg.preset || 'balanced');
+			fEnabled.checked = Number(cfg.enabled) === 1;
+			fDlMbps.value = Math.round((Number(cfg.dl_kbps) || 500000) / 1000);
+			fUlMbps.value = Math.round((Number(cfg.ul_kbps) || 100000) / 1000);
+			fBucket.value = Number(cfg.bucket_kib) || 128;
+			fWred.checked = Number(cfg.wred) !== 0;
+			fWanIf.value = cfg.wan_if || '';
+			fBulkIdle.value = Number(cfg.bulk_pct_idle) || 95;
+			fBulkGame.value = Number(cfg.bulk_pct_game) || 60;
+			fBtIdle.value = Number(cfg.bt_pct_idle) || 70;
+			fBtGame.value = Number(cfg.bt_pct_game) || 25;
+			fAutoDemote.checked = Number(cfg.auto_demote) !== 0;
+			fDemoteSec.value = Number(cfg.auto_demote_sec) || 3;
+			fGameHold.value = Number(cfg.game_hold_ms) || 3000;
+			fRttProbe.checked = Number(cfg.rtt_probe) === 1;
+			fRttTarget.value = cfg.rtt_target || '223.5.5.5';
+			fRttThresh.value = Number(cfg.rtt_thresh_ms) || 15;
+			fDscp.checked = Number(cfg.dscp_mark) === 1;
+		}
+
+		function openDrawer() {
+			fillForm(state.data.config);
+			scrim.classList.add('open');
+			drawer.classList.add('open');
+			drawer.setAttribute('aria-hidden', 'false');
+		}
+
+		function closeDrawer() {
+			scrim.classList.remove('open');
+			drawer.classList.remove('open');
+			drawer.setAttribute('aria-hidden', 'true');
+		}
+
+		function applyPreset(name, immediate) {
+			var p = PRESETS[name];
+			if (!p) return;
+			syncPresetButtons(name);
+			fBulkIdle.value = p.bulk_pct_idle; fBulkGame.value = p.bulk_pct_game;
+			fBtIdle.value = p.bt_pct_idle; fBtGame.value = p.bt_pct_game;
+			fBucket.value = p.bucket_kib; fAutoDemote.checked = !!p.auto_demote; fWred.checked = !!p.wred;
+			if (immediate) saveDrawer();
+		}
+
+		function saveConfigObj(c) {
+			if (state.saving) return;
+			state.saving = true; saveBtn.disabled = true;
+			[fcEngine, fcWred, fcDemote, fcRtt].forEach(function(fc) { fc.cb.disabled = true; });
+			callSetSqmConfig(
+				Number(c.enabled) ? 1 : 0, c.preset || currentPreset || 'balanced',
+				Number(c.ul_kbps) || 0, Number(c.dl_kbps) || 0,
+				Number(c.bulk_pct_idle) || 95, Number(c.bulk_pct_game) || 60,
+				Number(c.bt_pct_idle) || 70, Number(c.bt_pct_game) || 25,
+				Number(c.bucket_kib) || 128, Number(c.auto_demote) ? 1 : 0,
+				Number(c.auto_demote_sec) || 3, Number(c.game_hold_ms) || 3000,
+				Number(c.wred) ? 1 : 0, Number(c.rtt_probe) ? 1 : 0,
+				String(c.rtt_target || '223.5.5.5').trim(), Number(c.rtt_thresh_ms) || 15,
+				Number(c.dscp_mark) ? 1 : 0, String(c.wan_if || '').trim()
+			).then(function(res) {
+				if (!res || !res.ok) {
+					ui.addNotification(null, E('p', {}, _('Failed to apply SQM policy: %s').format((res && res.error) || _('unknown error'))), 'danger');
+				} else {
+					closeDrawer();
+					return callSqmStatus().then(updateView);
+				}
+			}).catch(function(err) {
+				ui.addNotification(null, E('p', {}, String(err)), 'danger');
+			}).finally(function() {
+				state.saving = false; saveBtn.disabled = false;
+				[fcEngine, fcWred, fcDemote, fcRtt].forEach(function(fc) { fc.cb.disabled = false; });
+			});
+		}
+
+		function saveDrawer() {
+			saveConfigObj({
+				enabled: fEnabled.checked ? 1 : 0, preset: currentPreset,
+				ul_kbps: Math.max(0, Math.round((Number(fUlMbps.value) || 0) * 1000)),
+				dl_kbps: Math.max(0, Math.round((Number(fDlMbps.value) || 0) * 1000)),
+				bulk_pct_idle: Number(fBulkIdle.value) || 95, bulk_pct_game: Number(fBulkGame.value) || 60,
+				bt_pct_idle: Number(fBtIdle.value) || 70, bt_pct_game: Number(fBtGame.value) || 25,
+				bucket_kib: Number(fBucket.value) || 128, auto_demote: fAutoDemote.checked ? 1 : 0,
+				auto_demote_sec: Number(fDemoteSec.value) || 3, game_hold_ms: Number(fGameHold.value) || 3000,
+				wred: fWred.checked ? 1 : 0, rtt_probe: fRttProbe.checked ? 1 : 0,
+				rtt_target: (fRttTarget.value || '223.5.5.5').trim(), rtt_thresh_ms: Number(fRttThresh.value) || 15,
+				dscp_mark: fDscp.checked ? 1 : 0, wan_if: (fWanIf.value || '').trim(),
+			});
+		}
+
+		function modeLabel(m) {
+			if (m === 'game') return [_('Game Protect'), 'pri'];
+			if (m === 'congestion') return [_('Congestion'), 'warn'];
+			if (m === 'rtt') return [_('RTT Protect'), 'err'];
+			return [_('Idle'), 'ok'];
+		}
+
+		function reasonLabel(r) {
+			var map = {
+				init: _('Initialized'), idle_recover: _('Idle Recovery'),
+				game_active: _('Game Flow Active'), high_load: _('High Load'),
+				rtt_spike: _('RTT Spike'), disabled: _('Disabled'),
+			};
+			return map[r] || r || _('None');
+		}
+
+		function pushH(k, v) {
+			state.h[k].push(v);
+			if (state.h[k].length > HIST) state.h[k].shift();
+		}
+
+		function updateView(resp) {
+			if (!resp) return;
+			state.data = resp;
+			var st = resp.status || {}, sqm = st.sqm || {}, cfg = resp.config || {};
+			if (!drawer.classList.contains('open')) fillForm(cfg);
+
+			var active = !!sqm.active;
+			statusBadge.className = 'ns-badge ' + (active ? 'ok' : '');
+			statusBadge.textContent = active ? _('Running') : _('Stopped');
+			var ml = modeLabel(sqm.mode_name || 'idle');
+			modeBadge.className = 'ns-badge ' + (active ? ml[1] : '');
+			modeBadge.textContent = ml[0];
+
+			var presetNames = { gaming: _('Gaming'), balanced: _('Balanced'), speed: _('Max Speed') };
+			sumText.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps) +
+				' · SP2+WRR6 · WRED ' + (Number(cfg.wred) ? _('ON') : _('OFF')) +
+				' · ' + _('Preset') + ': ' + (presetNames[cfg.preset] || cfg.preset || _('Balanced')) +
+				' · ' + _('Bucket') + ' ' + (cfg.bucket_kib || 128) + ' KiB';
+
+			var enCfg = Number(cfg.enabled) === 1, wredCfg = Number(cfg.wred) !== 0;
+			var demCfg = Number(cfg.auto_demote) !== 0, rttCfg = Number(cfg.rtt_probe) === 1;
+			fcEngine.cb.checked = enCfg; fcEngine.el.classList.toggle('off', !enCfg);
+			fcEngine.sub.textContent = active ? _('Running') : (enCfg ? _('Starting...') : _('Stopped'));
+			fcWred.cb.checked = wredCfg; fcWred.el.classList.toggle('off', !wredCfg);
+			fcWred.sub.textContent = wredCfg ? _('Active Queue Drop') : _('Disabled');
+			fcDemote.cb.checked = demCfg; fcDemote.el.classList.toggle('off', !demCfg);
+			fcDemote.sub.textContent = demCfg ? (_('After %ds load').format(Number(cfg.auto_demote_sec) || 3)) : _('Disabled');
+			fcRtt.cb.checked = rttCfg; fcRtt.el.classList.toggle('off', !rttCfg);
+			fcRtt.sub.textContent = rttCfg ? ((cfg.rtt_target || '223.5.5.5') + (sqm.rtt_ms ? (' · ' + sqm.rtt_ms + ' ms') : '')) : _('Disabled');
+			fcTune.sub.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps);
+
+			// Compute metrics + history
+			var dlMax = Math.max(10, (Number(cfg.dl_kbps) || 300000) / 1000);
+			var ulMax = Math.max(10, (Number(cfg.ul_kbps) || 100000) / 1000);
+			state.dlMaxMbps = dlMax;
+			var rxM = (Number(sqm.wan_rx_kbps) || 0) / 1000;
+			var txM = (Number(sqm.wan_tx_kbps) || 0) / 1000;
+			var capM = (Number(sqm.qdma0_bulk_kbps) || 0) / 1000;
+			var btM = (Number(sqm.qdma0_bt_kbps) || 0) / 1000;
+			var idleCapM = dlMax * (Number(cfg.bulk_pct_idle) || 95) / 100;
+			var idleBtM = dlMax * (Number(cfg.bt_pct_idle) || 70) / 100;
+			var supPct = (active && idleCapM > 0 && capM > 0) ? clamp((1 - capM / idleCapM) * 100, 0, 100) : 0;
+			state.supPct = supPct;
+
+			pushH('rx', rxM); pushH('tx', txM); pushH('cap', capM); pushH('sup', supPct);
+
+			// KPI 1: Engine + Gauge
+			var throttling = active && supPct > 2;
+			stEng.innerHTML = throttling ? '<b style="color:var(--warn)">● ' + _('Throttling') + '</b>' :
+				(active ? '<b>● ' + _('Normal') + '</b>' : '<span style="color:var(--muted)">● ' + _('Stopped') + '</span>');
+			vEng.textContent = !active ? _('Stopped') : (throttling ? ml[0] : (rxM > 1 ? _('Idle Full Speed') : _('Standby')));
+			sEng.textContent = 'SP2+WRR6 · WRED ' + (wredCfg ? _('ON') : _('OFF')) + ' · ' + _('Suppression') + ' ' + Math.round(supPct) + '%';
+			var GL = Math.PI * 50;
+			gArc.setAttribute('stroke-dasharray', (GL * supPct / 100).toFixed(1) + ' 200');
+			gTx.textContent = _('Suppress') + ' ' + Math.round(supPct) + '%';
+
+			// KPI 2: WAN RX
+			stRx.textContent = _('Util') + ' ' + Math.min(100, Math.round((rxM / dlMax) * 100)) + '%';
+			vRx.innerHTML = rxM.toFixed(1) + '<small>Mbps ↓</small>';
+			sRx.textContent = _('60s Peak') + ' ' + amax(state.h.rx).toFixed(1) + ' · ' + _('Line') + ' ' + dlMax.toFixed(0) + ' Mbps';
+			drawSpark(scRx, state.h.rx, 'pri', 10);
+
+			// KPI 3: WAN TX / Game
+			stTx.textContent = _('Game flows') + ' ' + (sqm.game_flows || 0);
+			vTx.innerHTML = txM.toFixed(1) + '<small>Mbps ↑</small>';
+			sTx.textContent = _('Demoted') + ' ' + fmtN(sqm.auto_demoted) + ' · ' + _('Rev Sync') + ' ' + fmtN(sqm.foe_rev_sync);
+			drawSpark(scTx, state.h.tx, 'teal', 2);
+
+			// KPI 4: Dynamic Bulk Cap
+			stCap.textContent = 'FOE ' + fmtN(sqm.foe_rewrite_ok);
+			vCap.innerHTML = capM.toFixed(1) + '<small>/ ' + idleCapM.toFixed(0) + ' Mbps</small>';
+			sCap.textContent = 'BT ' + btM.toFixed(0) + ' / ' + idleBtM.toFixed(0) + ' · WED ' + fmtN(sqm.wed_qid_skipped);
+			drawSpark(scCap, state.h.cap, 'warn', dlMax);
+
+			// Queue hardware counters for animated Canvas lanes
+			var qtx = [0, 0, 0, 0, 0, 0, 0, 0], qdr = [0, 0, 0, 0, 0, 0, 0, 0];
+			for (var b = 0; b < 2; b++) {
+				if (sqm.queue_tx && sqm.queue_tx[b]) for (var i = 0; i < 8; i++) qtx[i] += Number(sqm.queue_tx[b][i]) || 0;
+				if (sqm.queue_drop && sqm.queue_drop[b]) for (var j = 0; j < 8; j++) qdr[j] += Number(sqm.queue_drop[b][j]) || 0;
+			}
+			for (var q = 0; q < 8; q++) {
+				state.qDeltaTx[q] = state.prevTx ? Math.max(0, qtx[q] - state.prevTx[q]) : 0;
+				state.qDeltaDrop[q] = state.prevDrop ? Math.max(0, qdr[q] - state.prevDrop[q]) : 0;
+				state.qTotalTx[q] = qtx[q];
+				state.qFlows[q] = (sqm.class_flows && sqm.class_flows[q]) || 0;
+			}
+			state.prevTx = qtx.slice();
+			state.prevDrop = qdr.slice();
+
+			// Chart B + Legend
+			chBNote.textContent = _('Y-axis fixed to %d Mbps').format(Math.round(dlMax));
+			drawDualChart();
+			legB.innerHTML =
+				'<span><i style="background:var(--pri)"></i>' + _('WAN Download') + '<b>' + rxM.toFixed(1) + 'M</b></span>' +
+				'<span><i style="background:var(--teal)"></i>' + _('WAN Upload') + '<b>' + txM.toFixed(1) + 'M</b></span>' +
+				'<span><i style="background:var(--warn)"></i>' + _('Bulk Cap') + '<b>' + capM.toFixed(1) + 'M</b></span>' +
+				'<span><i style="background:var(--pur)"></i>' + _('Suppression') + '<b>' + Math.round(supPct) + '%</b></span>';
+
+			// Bullet charts
+			var ulCapM = (Number(sqm.ul_bulk_kbps) || 0) / 1000;
+			var bullets = [
+				{ name: _('Download @bulk (Q1 · Meter 64)'), cur: rxM, cap: capM, max: dlMax, c: 'warn' },
+				{ name: _('Download @bt (Q0 · Meter 65)'), cur: Math.min(rxM, btM), cap: btM, max: dlMax, c: 'err' },
+				{ name: _('Upload @bulk (Q1 · Meter 66)'), cur: txM, cap: ulCapM, max: ulMax, c: 'pri' },
+				{ name: _('Game Priority (Q7 · SP)'), cur: (sqm.game_flows > 0 ? Math.min(rxM, 5) : 0), cap: 0, max: dlMax, c: 'pur' },
+			];
+			bulletsBox.innerHTML = '';
+			bullets.forEach(function(item) {
+				var curPct = clamp((item.cur / item.max) * 100, 0, 100);
+				var capPct = clamp((item.cap / item.max) * 100, 0, 100);
+				var util = item.cap > 0 ? Math.min(100, Math.round((item.cur / item.cap) * 100)) + '%' : _('Unlimited');
+				bulletsBox.appendChild(E('div', { 'class': 'ns-bl' }, [
+					E('div', { 'class': 'ns-bh' }, [
+						E('span', {}, item.name),
+						E('em', {}, item.cur.toFixed(1) + ' / ' + (item.cap ? (item.cap.toFixed(1) + ' Mbps (' + util + ')') : _('Unlimited'))),
+					]),
+					E('div', { 'class': 'ns-bt' }, [
+						E('b', { 'style': 'width:' + curPct.toFixed(1) + '%;background:var(--' + item.c + ')' }),
+						item.cap ? E('i', { 'style': 'left:' + capPct.toFixed(1) + '%' }) : E('span', {}),
+					]),
+				]));
+			});
+			bulletsBox.appendChild(E('div', { 'class': 'ns-scale' }, [
+				E('span', {}, '0'),
+				E('span', {}, Math.round(dlMax * 0.25)),
+				E('span', {}, Math.round(dlMax * 0.5)),
+				E('span', {}, Math.round(dlMax * 0.75)),
+				E('span', {}, Math.round(dlMax) + ' Mbps'),
+			]));
+
+			// Rate Adjustment Event Stream
+			var adjCnt = Number(sqm.adjust_count) || 0, reason = sqm.reason_name || 'none';
+			if (reason !== 'none' && (adjCnt !== state.lastAdjustCount || reason !== state.lastReason)) {
+				state.lastAdjustCount = adjCnt; state.lastReason = reason;
+				var col = reason === 'game_active' ? 'pri' : (reason === 'high_load' ? 'warn' : (reason === 'rtt_spike' ? 'err' : 'ok'));
+				state.events.unshift({
+					ts: nowStamp(),
+					c: col,
+					m: reasonLabel(reason) + ' · ↓@bulk ' + capM.toFixed(1) + 'M / ↓@bt ' + btM.toFixed(1) + 'M · ↑@bulk ' + ulCapM.toFixed(1) + 'M (WAN ↓' + rxM.toFixed(1) + 'M ↑' + txM.toFixed(1) + 'M)',
+				});
+				if (state.events.length > 16) state.events.length = 16;
+				adjBox.innerHTML = '';
+				state.events.forEach(function(ev) {
+					adjBox.appendChild(E('div', { 'class': 'ns-ev' }, [
+						E('span', { 'class': 't' }, ev.ts),
+						E('span', { 'style': 'color:var(--' + ev.c + ')' }, ev.m),
+					]));
+				});
+			}
+		}
+
+		updateView(state.data);
+
+		var lastTs = 0;
+		function anim(ts) {
+			if (!root.isConnected) return;
+			var dt = Math.min(0.1, lastTs ? (ts - lastTs) / 1000 : 0.016);
+			lastTs = ts;
+			drawLanes(dt);
+			requestAnimationFrame(anim);
+		}
+		requestAnimationFrame(anim);
+
+		poll.add(function() {
+			if (state.paused) return;
+			return callSqmStatus().then(updateView).catch(function() {});
+		}, 2);
+
+		return root;
+	},
+
+	handleSaveApply: null,
+	handleSave: null,
+	handleReset: null,
+});

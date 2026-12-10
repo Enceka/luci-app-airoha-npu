@@ -2516,9 +2516,94 @@ set_audit_rules() (
 	printf '{"ok":true,"count":%s,"hot_reloaded":%s}\n' "$count" "$hot"
 )
 
+get_sqm_status() {
+	local raw enabled preset ul dl bulk_idle bulk_game bt_idle bt_game bucket demote demote_sec hold wred rtt_probe rtt_target rtt_thresh dscp wan_if
+	if [ -x "$OAF_CLI" ]; then
+		raw=$("$OAF_CLI" sqm-status --json 2>/dev/null)
+	fi
+	[ -n "$raw" ] || raw='{"available":false,"running":false}'
+	enabled=$(uci -q get airoha_npu_audit.@sqm[0].enabled || echo 0)
+	preset=$(uci -q get airoha_npu_audit.@sqm[0].preset || echo balanced)
+	ul=$(uci -q get airoha_npu_audit.@sqm[0].ul_kbps || echo 100000)
+	dl=$(uci -q get airoha_npu_audit.@sqm[0].dl_kbps || echo 500000)
+	bulk_idle=$(uci -q get airoha_npu_audit.@sqm[0].bulk_pct_idle || echo 95)
+	bulk_game=$(uci -q get airoha_npu_audit.@sqm[0].bulk_pct_game || echo 60)
+	bt_idle=$(uci -q get airoha_npu_audit.@sqm[0].bt_pct_idle || echo 70)
+	bt_game=$(uci -q get airoha_npu_audit.@sqm[0].bt_pct_game || echo 25)
+	bucket=$(uci -q get airoha_npu_audit.@sqm[0].bucket_kib || echo 128)
+	demote=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote || echo 1)
+	demote_sec=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote_sec || echo 3)
+	hold=$(uci -q get airoha_npu_audit.@sqm[0].game_hold_ms || echo 3000)
+	wred=$(uci -q get airoha_npu_audit.@sqm[0].wred || echo 1)
+	rtt_probe=$(uci -q get airoha_npu_audit.@sqm[0].rtt_probe || echo 0)
+	rtt_target=$(uci -q get airoha_npu_audit.@sqm[0].rtt_target || echo 223.5.5.5)
+	rtt_thresh=$(uci -q get airoha_npu_audit.@sqm[0].rtt_thresh_ms || echo 15)
+	dscp=$(uci -q get airoha_npu_audit.@sqm[0].dscp_mark || echo 0)
+	wan_if=$(uci -q get airoha_npu_audit.@sqm[0].wan_if || echo '')
+	printf '{"status":%s,"config":{"enabled":%s,"preset":"%s","ul_kbps":%s,"dl_kbps":%s,"bulk_pct_idle":%s,"bulk_pct_game":%s,"bt_pct_idle":%s,"bt_pct_game":%s,"bucket_kib":%s,"auto_demote":%s,"auto_demote_sec":%s,"game_hold_ms":%s,"wred":%s,"rtt_probe":%s,"rtt_target":"%s","rtt_thresh_ms":%s,"dscp_mark":%s,"wan_if":"%s"}}\n' \
+		"$raw" "$enabled" "$preset" "$ul" "$dl" "$bulk_idle" "$bulk_game" "$bt_idle" "$bt_game" \
+		"$bucket" "$demote" "$demote_sec" "$hold" "$wred" "$rtt_probe" "$rtt_target" "$rtt_thresh" "$dscp" "$wan_if"
+}
+
+set_sqm_config() (
+	local input="$1" enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game
+	local bucket_kib auto_demote auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if
+	. /usr/share/libubox/jshn.sh
+	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
+	json_get_vars enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game \
+		bucket_kib auto_demote auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if
+	[ -n "$enabled" ] || enabled=0
+	[ -n "$preset" ] || preset=balanced
+	[ -n "$ul_kbps" ] || ul_kbps=100000
+	[ -n "$dl_kbps" ] || dl_kbps=500000
+	[ -n "$bulk_pct_idle" ] || bulk_pct_idle=95
+	[ -n "$bulk_pct_game" ] || bulk_pct_game=60
+	[ -n "$bt_pct_idle" ] || bt_pct_idle=70
+	[ -n "$bt_pct_game" ] || bt_pct_game=25
+	[ -n "$bucket_kib" ] || bucket_kib=128
+	[ -n "$auto_demote" ] || auto_demote=1
+	[ -n "$auto_demote_sec" ] || auto_demote_sec=3
+	[ -n "$game_hold_ms" ] || game_hold_ms=3000
+	[ -n "$wred" ] || wred=1
+	[ -n "$rtt_probe" ] || rtt_probe=0
+	[ -n "$rtt_target" ] || rtt_target=223.5.5.5
+	[ -n "$rtt_thresh_ms" ] || rtt_thresh_ms=15
+	[ -n "$dscp_mark" ] || dscp_mark=0
+	case "$enabled" in 0|1) ;; *) echo '{"ok":false,"error":"invalid enabled"}'; return ;; esac
+	case "$preset" in gaming|balanced|speed|custom) ;; *) echo '{"ok":false,"error":"invalid preset"}'; return ;; esac
+	case "$rtt_target" in *[![:alnum:].:-]*) echo '{"ok":false,"error":"invalid rtt_target"}'; return ;; esac
+	case "$wan_if" in *[![:alnum:]._-]*) echo '{"ok":false,"error":"invalid wan_if"}'; return ;; esac
+	if ! uci -q get airoha_npu_audit.@sqm[0] >/dev/null 2>&1; then
+		uci -q set airoha_npu_audit.sqm_global=sqm || { echo '{"ok":false,"error":"uci init failed"}'; return; }
+	fi
+	uci -q set "airoha_npu_audit.@sqm[0].enabled=$enabled"
+	uci -q set "airoha_npu_audit.@sqm[0].preset=$preset"
+	uci -q set "airoha_npu_audit.@sqm[0].ul_kbps=$ul_kbps"
+	uci -q set "airoha_npu_audit.@sqm[0].dl_kbps=$dl_kbps"
+	uci -q set "airoha_npu_audit.@sqm[0].bulk_pct_idle=$bulk_pct_idle"
+	uci -q set "airoha_npu_audit.@sqm[0].bulk_pct_game=$bulk_pct_game"
+	uci -q set "airoha_npu_audit.@sqm[0].bt_pct_idle=$bt_pct_idle"
+	uci -q set "airoha_npu_audit.@sqm[0].bt_pct_game=$bt_pct_game"
+	uci -q set "airoha_npu_audit.@sqm[0].bucket_kib=$bucket_kib"
+	uci -q set "airoha_npu_audit.@sqm[0].auto_demote=$auto_demote"
+	uci -q set "airoha_npu_audit.@sqm[0].auto_demote_sec=$auto_demote_sec"
+	uci -q set "airoha_npu_audit.@sqm[0].game_hold_ms=$game_hold_ms"
+	uci -q set "airoha_npu_audit.@sqm[0].wred=$wred"
+	uci -q set "airoha_npu_audit.@sqm[0].rtt_probe=$rtt_probe"
+	uci -q set "airoha_npu_audit.@sqm[0].rtt_target=$rtt_target"
+	uci -q set "airoha_npu_audit.@sqm[0].rtt_thresh_ms=$rtt_thresh_ms"
+	uci -q set "airoha_npu_audit.@sqm[0].dscp_mark=$dscp_mark"
+	uci -q set "airoha_npu_audit.@sqm[0].wan_if=$wan_if"
+	uci -q commit airoha_npu_audit || { echo '{"ok":false,"error":"uci commit failed"}'; return; }
+	if [ -x /etc/init.d/airoha-npu-audit ]; then
+		/etc/init.d/airoha-npu-audit reload >/dev/null 2>&1 || { echo '{"ok":false,"error":"sqm reload failed"}'; return; }
+	fi
+	echo '{"ok":true}'
+)
+
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getHistory":{"before":0,"search":"","client":"","domain":"","category":"","app":"","protocol":"","hosts":[]},"setHistory":{"hours":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"}}'
+		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getHistory":{"before":0,"search":"","client":"","domain":"","category":"","app":"","protocol":"","hosts":[]},"setHistory":{"hours":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"preset":"str","ul_kbps":0,"dl_kbps":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"bucket_kib":0,"auto_demote":0,"auto_demote_sec":0,"game_hold_ms":0,"wred":0,"rtt_probe":0,"rtt_target":"str","rtt_thresh_ms":0,"dscp_mark":0,"wan_if":"str"}}'
 		;;
 	call)
 		case "$2" in
@@ -2558,10 +2643,13 @@ case "$1" in
 			getAuditSnapshot)
 				get_audit_snapshot
 				;;
+			getSqmStatus)
+				get_sqm_status
+				;;
 			readOafFile)
 				read_oaf_file "$(cat)"
 				;;
-			setHistory|setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules)
+			setHistory|setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules|setSqmConfig)
 				input=$(cat)
 				if mkdir /var/lock/luci-airoha-audit 2>/dev/null; then
 					trap 'rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
@@ -2572,6 +2660,7 @@ case "$1" in
 						uploadOafFile) upload_oaf_file "$input" ;;
 						compileOafDb) compile_oaf_db ;;
 						clearOafRules) clear_oaf_rules "$input" ;;
+						setSqmConfig) set_sqm_config "$input" ;;
 					esac
 				else
 					echo '{"ok":false,"error":"audit configuration busy"}'

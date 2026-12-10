@@ -2138,3 +2138,309 @@ msgstr "−120 秒"
 #: htdocs/luci-static/resources/view/airoha_npu/audit.js:1258
 msgid "−60s"
 msgstr "−60 秒"
+
+msgid "NPU Hardware SQM"
+msgstr "NPU 硬件 SQM"
+
+msgid "Pure NPU Core 4/5/6 · Zero ARM64 Data Plane"
+msgstr "纯 NPU Core 4/5/6 · 零 ARM64 数据面"
+
+msgid "Policy Summary"
+msgstr "策略摘要"
+
+msgid "Gaming"
+msgstr "游戏"
+
+msgid "Balanced"
+msgstr "均衡"
+
+msgid "Max Speed"
+msgstr "极速"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "SQM Engine"
+msgstr "SQM 引擎"
+
+msgid "Game Protection"
+msgstr "游戏保护"
+
+msgid "WAN Throughput"
+msgstr "WAN 实时吞吐"
+
+msgid "Hardware Rewrites"
+msgstr "硬件流表改写"
+
+msgid "8-Queue Hardware Scheduling"
+msgstr "8 级硬件队列调度"
+
+msgid "SP2 + WRR6 · Live QDMA TX & WRED Drops"
+msgstr "SP2 + WRR6 · 实时 QDMA 出队与 WRED 丢弃"
+
+msgid "Shaper Bucket Utilization"
+msgstr "限速桶占用"
+
+msgid "Bar = Live Rate · Line = Dynamic Cap"
+msgstr "色条 = 实际速率 · 竖线 = 当前动态上限"
+
+msgid "Rate Adjustment Events"
+msgstr "调速事件"
+
+msgid "Recorded automatically on NPU state transitions"
+msgstr "NPU 状态切换或调速原因变化时自动记录"
+
+msgid "Waiting for rate adjustment events..."
+msgstr "等待调速事件..."
+
+msgid "SQM Policy"
+msgstr "SQM 策略"
+
+msgid "Enable NPU Hardware SQM"
+msgstr "启用 NPU 硬件 SQM"
+
+msgid "Bandwidth & Hardware QoS"
+msgstr "带宽与硬件 QoS"
+
+msgid "Download Bandwidth (Mbps)"
+msgstr "下行带宽 (Mbps)"
+
+msgid "Upload Bandwidth (Mbps)"
+msgstr "上行带宽 (Mbps)"
+
+msgid "Token Bucket Size (KiB)"
+msgstr "令牌桶突发大小 (KiB)"
+
+msgid "WAN Interface (Optional)"
+msgstr "WAN 接口（可选）"
+
+msgid "Auto-detect"
+msgstr "自动检测"
+
+msgid "Enable Hardware WRED"
+msgstr "启用硬件 WRED"
+
+msgid "Advanced Tuning"
+msgstr "高级调优"
+
+msgid "@bulk Idle Limit (%)"
+msgstr "@bulk 闲时上限 (%)"
+
+msgid "@bulk Game Limit (%)"
+msgstr "@bulk 游戏保护上限 (%)"
+
+msgid "@bt Idle Limit (%)"
+msgstr "@bt 闲时上限 (%)"
+
+msgid "@bt Game Limit (%)"
+msgstr "@bt 游戏保护上限 (%)"
+
+msgid "Elephant Demote Delay (s)"
+msgstr "大流自动降级时长 (秒)"
+
+msgid "Game Hold Hysteresis (ms)"
+msgstr "游戏保护保持时间 (ms)"
+
+msgid "Auto-Demote Unclassified Elephant Flows"
+msgstr "无规则大流自动降级"
+
+msgid "Optional 1Hz ICMP RTT Probe"
+msgstr "可选 1Hz ICMP RTT 探针"
+
+msgid "RTT Probe Target"
+msgstr "RTT 探测目标"
+
+msgid "RTT Spike Threshold (ms)"
+msgstr "RTT 膨胀触发阈值 (ms)"
+
+msgid "Wi-Fi WED DSCP WMM Marking"
+msgstr "Wi-Fi WED DSCP WMM 标记"
+
+msgid "Save & Apply"
+msgstr "保存并应用"
+
+msgid "Gaming & Accelerators"
+msgstr "游戏对战 / 加速器"
+
+msgid "Voice / DNS / ICMP"
+msgstr "实时通话 / DNS / ICMP"
+
+msgid "Office & Collaboration"
+msgstr "办公协作"
+
+msgid "Social & Messaging"
+msgstr "社交通讯"
+
+msgid "Web & Interactive"
+msgstr "网页资讯 / 默认交互"
+
+msgid "Video Streaming"
+msgstr "影音流媒"
+
+msgid "Cloud Sync & Bulk"
+msgstr "云盘同步 / 高速下载"
+
+msgid "P2P & BitTorrent"
+msgstr "P2P 雷区 / 迅雷 BT"
+
+msgid "Game Protect"
+msgstr "游戏保护"
+
+msgid "Congestion"
+msgstr "高载拥塞"
+
+msgid "RTT Protect"
+msgstr "RTT 保护"
+
+msgid "Initialized"
+msgstr "已初始化"
+
+msgid "Idle Recovery"
+msgstr "闲时恢复满速"
+
+msgid "Game Flow Active"
+msgstr "检测到游戏流"
+
+msgid "High Load"
+msgstr "高载压制"
+
+msgid "RTT Spike"
+msgstr "RTT 膨胀压制"
+
+msgid "Active high-prio flows"
+msgstr "活跃高优流数"
+
+msgid "Peak caps"
+msgstr "动态上限"
+
+msgid "Demoted"
+msgstr "自动降级"
+
+msgid "Unlimited"
+msgstr "不限速"
+
+msgid "Preset"
+msgstr "预设"
+
+msgid "Bucket"
+msgstr "令牌桶"
+
+msgid "Download @bulk (QDMA0/1 Meter 64)"
+msgstr "下行 @bulk (QDMA0/1 桶 64)"
+
+msgid "Download @bt (QDMA0/1 Meter 65)"
+msgstr "下行 @bt (QDMA0/1 桶 65)"
+
+msgid "Upload @bulk (Meter 66)"
+msgstr "上行 @bulk (桶 66)"
+
+msgid "Upload @bt (Meter 67)"
+msgstr "上行 @bt (桶 67)"
+
+msgid "Failed to apply SQM policy: %s"
+msgstr "应用 SQM 策略失败：%s"
+
+msgid "Pause Refresh"
+msgstr "暂停刷新"
+
+msgid "Resume Refresh"
+msgstr "继续刷新"
+
+msgid "Refresh Now"
+msgstr "立即刷新"
+
+msgid "Hardware WRED"
+msgstr "硬件 WRED"
+
+msgid "Elephant Auto-Demote"
+msgstr "无规则大流降级"
+
+msgid "RTT Probe"
+msgstr "RTT 探针"
+
+msgid "Bandwidth & Tuning"
+msgstr "带宽与高级调优"
+
+msgid "Starting..."
+msgstr "启动中..."
+
+msgid "Active Queue Drop"
+msgstr "主动队列丢弃"
+
+msgid "After %ds load"
+msgstr "持续 %d 秒后降级"
+
+msgid "WAN Download"
+msgstr "WAN 下行"
+
+msgid "WAN Upload / Game"
+msgstr "WAN 上行 / 游戏流"
+
+msgid "WAN Upload"
+msgstr "WAN 上行"
+
+msgid "Dynamic Bulk Shaper"
+msgstr "大流动态限速桶"
+
+msgid "SP2 + WRR6 · Particles = TX · Red Drop = WRED"
+msgstr "SP2 + WRR6 · 粒子 = 出队包 · 红色下坠 = WRED 丢弃"
+
+msgid "Throughput, Shaper & Suppression (60s)"
+msgstr "吞吐、限速桶与压制强度（60 秒）"
+
+msgid "Y-axis fixed to %d Mbps"
+msgstr "纵轴固定为线速 %d Mbps"
+
+msgid "Throttling"
+msgstr "调速中"
+
+msgid "Normal"
+msgstr "正常"
+
+msgid "Idle Full Speed"
+msgstr "闲时满速"
+
+msgid "Standby"
+msgstr "空闲待命"
+
+msgid "Suppression"
+msgstr "压制强度"
+
+msgid "Suppress"
+msgstr "压制"
+
+msgid "Util"
+msgstr "线速占用"
+
+msgid "60s Peak"
+msgstr "60 秒峰值"
+
+msgid "Line"
+msgstr "线速"
+
+msgid "Game flows"
+msgstr "游戏流"
+
+msgid "Rev Sync"
+msgstr "反向同步"
+
+msgid "Bulk Cap"
+msgstr "大流限速桶"
+
+msgid "flows"
+msgstr "流"
+
+msgid "TX pkts"
+msgstr "累计出队"
+
+msgid "Download @bulk (Q1 · Meter 64)"
+msgstr "Bulk 下载 (Q1 · 桶 64)"
+
+msgid "Download @bt (Q0 · Meter 65)"
+msgstr "BT / P2P 下载 (Q0 · 桶 65)"
+
+msgid "Upload @bulk (Q1 · Meter 66)"
+msgstr "Bulk 上行 (Q1 · 桶 66)"
+
+msgid "Game Priority (Q7 · SP)"
+msgstr "游戏保障 (Q7 · SP)"
