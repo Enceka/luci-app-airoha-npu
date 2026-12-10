@@ -809,7 +809,6 @@ discover_gdms() {
 		SW_PORTS_RAW="${SW_PORTS_RAW} ${lbl}"
 	done
 
-	detect_wed
 
 	local gdm_id gdm_node gdm_st pse_port enabled role ifaces mac first_if sp oper
 	local items="" smac_items=""
@@ -919,9 +918,11 @@ discover_gdms() {
 
 # Load or build immutable hardware info cache (only on live rootfs, ROOT="").
 load_static_cache() {
+	detect_wed
 	if [ -z "$ROOT" ] && [ -r "$STATIC_CACHE" ]; then
 		. "$STATIC_CACHE" 2>/dev/null
-		if [ "$C_CACHE_VER" = "3" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ]; then
+		if [ "$C_CACHE_VER" = "3" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ] &&
+		   [ "$C_HAS_WIFI" = "$HAS_WIFI" ] && [ "$C_WED_ACTIVE" = "$WED_ACTIVE" ]; then
 			return 0
 		fi
 	fi
@@ -2053,7 +2054,7 @@ audit_config_json() {
 	flood=$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null); samples=$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null)
 	[ "$enabled" = 1 ] || enabled=0; case "$dpi" in 0|1|2) ;; *) dpi=1 ;; esac
 	audit_num "$port" 5 255 || port=20; audit_num "$fanout" 5 255 || fanout=30
-	audit_num "$flood" 16 4096 || flood=128; audit_num "$samples" 1 64 || samples=8
+	audit_num "$flood" 16 4096 || flood=128; audit_num "$samples" 1 63 || samples=8
 	printf '{"enabled":%s,"dpi_mode":%s,"port_scan_thresh":%s,"fanout_thresh":%s,"flow_flood_thresh":%s,"max_sample_pkts":%s}' "$enabled" "$dpi" "$port" "$fanout" "$flood" "$samples"
 }
 
@@ -2103,21 +2104,51 @@ audit_oaf_files_json() {
 	printf '{"db_exists":%s,"db_size":%s,"cfg_exists":%s,"cfg_size":%s}' "$db" "$db_size" "$cfg" "$cfg_size"
 }
 
+history_hours() {
+	local hours=$(uci -q get airoha_history.main.hours)
+	audit_num "$hours" 0 720 && printf '%d' "$hours" || printf 0
+}
+
+set_history() {
+	local hours
+	. /usr/share/libubox/jshn.sh
+	json_load "$1" || { oaf_error archive_failed; return; }
+	json_get_type kind hours
+	json_get_var hours hours
+	[ "$kind" = int ] && audit_num "$hours" 0 720 || { oaf_error archive_failed; return; }
+	uci -q set airoha_history.main.hours="$hours" && uci -q commit airoha_history &&
+		/etc/init.d/airoha-history restart || { oaf_error archive_failed; return; }
+	if [ "$hours" = 0 ]; then
+		rm -f /srv/airoha-history/events.db /srv/airoha-history/events.db-journal /tmp/airoha-history-state || { oaf_error archive_failed; return; }
+	fi
+	printf '{"ok":true,"hours":%s}\n' "$hours"
+}
+
 get_audit_snapshot() {
-	local snap cfg rules available running hosts files
+	local snap cfg rules available running hosts files issue
 	if [ -x "$OAF_CLI" ]; then
-		snap=$($OAF_CLI snapshot --json --limit 200 2>/dev/null) || snap='{"available":true,"running":false}'
+		snap=$($OAF_CLI snapshot --json --limit 512 2>/dev/null) || snap=''
 	else
 		snap='{"available":false,"running":false}'
 	fi
 	snap=$(printf '%s' "$snap" | jsonfilter -q -e '@' 2>/dev/null)
 	available=$(printf '%s' "$snap" | jsonfilter -q -e '@.available' 2>/dev/null)
 	running=$(printf '%s' "$snap" | jsonfilter -q -e '@.running' 2>/dev/null)
-	case "$available:$running" in true:true|true:false|false:false) ;; *) snap='{"available":true,"running":false}' ;; esac
+	case "$available:$running" in
+		true:true|true:false) ;;
+		false:false)
+			issue=$(audit_prerequisite)
+			if [ -z "$issue" ] && ! grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts; then
+				issue=debugfs_missing
+			fi
+			[ -z "$issue" ] || snap=$(printf '{"available":false,"running":false,"issue":"%s"}' "$issue")
+			;;
+		*) snap='{"available":false,"running":null,"issue":"audit_state_mismatch"}' ;;
+	esac
 	cfg=$(audit_config_json); rules=$(audit_rules_json)
 	hosts=$(audit_dhcp_json); files=$(audit_oaf_files_json)
 	snap=${snap%\}}
-	printf '%s,"config":%s,"uci_rules":%s,"dhcp_hosts":%s,"oaf_files":%s}\n' "$snap" "$cfg" "$rules" "${hosts:-\{\}}" "$files"
+	printf '%s,"config":%s,"uci_rules":%s,"dhcp_hosts":%s,"oaf_files":%s,"history_hours":%s}\n' "$snap" "$cfg" "$rules" "${hosts:-\{\}}" "$files" "$(history_hours)"
 }
 
 oaf_error() {
@@ -2154,25 +2185,37 @@ oaf_reload() {
 	printf '%s' "$result"
 }
 
+oaf_running() {
+	[ "$($OAF_CLI status --json 2>/dev/null | jsonfilter -q -e '@.running')" = true ]
+}
+
 oaf_install() {
 	local target="$1" candidate="$2" database="$OAF_DB" config="$OAF_CFG" result
 	case "$target" in
 		db) database=$candidate ;;
 		cfg) config=$candidate ;;
 	esac
-	result=$(oaf_reload "$database" "$config") || {
-		case "$target" in
-			db) oaf_error 'invalid oaf.db' ;;
-			cfg) oaf_error 'could not hot-reload OAF rules' ;;
-		esac
-		return 1
-	}
-	if ! mv -f "$candidate" "$file"; then
-		oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
-		oaf_error 'could not replace OAF file'
-		return 1
+	if oaf_running; then
+		result=$(oaf_reload "$database" "$config") || {
+			case "$target" in
+				db) oaf_error 'invalid oaf.db' ;;
+				cfg) oaf_error 'could not hot-reload OAF rules' ;;
+			esac
+			return 1
+		}
+		if ! mv -f "$candidate" "$file"; then
+			oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
+			oaf_error 'could not replace OAF file'
+			return 1
+		fi
+		oaf=$result
+	else
+		if ! mv -f "$candidate" "$file"; then
+			oaf_error 'could not replace OAF file'
+			return 1
+		fi
+		oaf='{"ok":true,"hot_reloaded":false}'
 	fi
-	oaf=$result
 }
 
 upload_oaf_file() (
@@ -2273,19 +2316,97 @@ clear_oaf_rules() (
 	esac
 	[ -f "$OAF_DB" ] || database=''
 	[ -f "$OAF_CFG" ] || config=''
-	oaf=$(oaf_reload "$database" "$config") || { oaf_error 'could not hot-reload OAF rules'; return; }
-	if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
-		oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
-		oaf_error 'could not remove OAF file'
-		return
+	if oaf_running; then
+		oaf=$(oaf_reload "$database" "$config") || { oaf_error 'could not hot-reload OAF rules'; return; }
+		if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
+			oaf_reload "$OAF_DB" "$OAF_CFG" >/dev/null
+			oaf_error 'could not remove OAF file'
+			return
+		fi
+	else
+		if ! { { [ "$target" = cfg ] || rm -f "$OAF_DB"; } && { [ "$target" = db ] || rm -f "$OAF_CFG"; }; }; then
+			oaf_error 'could not remove OAF file'
+			return
+		fi
+		oaf='{"ok":true,"hot_reloaded":false}'
 	fi
 	[ "$target" = cfg ] || rm -f /tmp/.airoha_oaf_upload_db.tmp
 	[ "$target" = db ] || rm -f /tmp/.airoha_oaf_upload_cfg.tmp
 	printf '{"ok":true,"oaf":%s}\n' "$oaf"
 )
 
+# Return the first missing prerequisite so the UI can give a specific remedy.
+audit_prerequisite() {
+	if grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts &&
+	   { [ ! -e /sys/kernel/debug/airoha_npu_aux/shm ] || [ ! -e /sys/kernel/debug/ppe/audit_dpi_mode ]; }; then
+		echo audit_hooks_missing; return
+	fi
+	[ -x "$OAF_CLI" ] || { echo audit_cli_missing; return; }
+	[ -x /etc/init.d/airoha-npu-audit ] || { echo audit_service_missing; return; }
+	[ -s /lib/firmware/airoha/npu_audit.bin ] || { echo audit_firmware_missing; return; }
+}
+
+# Avoid cancelling the boot waiter or restarting the cores before PPE is ready.
+ppe_start_issue() {
+	local config=/sys/kernel/debug/ppe/config
+	if [ ! -r "$config" ]; then
+		if grep -qs ' /sys/kernel/debug debugfs ' /proc/mounts; then
+			echo ppe_flag_missing
+		fi
+		return 0
+	fi
+	case "$(sed -n 's/^ppe_initialized:[[:space:]]*//p' "$config")" in
+		1) return 0 ;;
+		0) ;;
+		*) echo ppe_flag_missing; return ;;
+	esac
+	if [ "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')" != 1 ] ||
+	   [ "$(uci -q get 'firewall.@defaults[0].flow_offloading')" != 1 ]; then
+		echo offload_disabled
+	else
+		echo ppe_waiting
+	fi
+}
+
+get_diagnostics() (
+	. /usr/share/libubox/jshn.sh
+	json_init
+	json_add_int captured_at "$(date +%s)"
+	json_add_string board "$(cat /tmp/sysinfo/board_name)"
+	json_add_string release "$(sed -n "s/^DISTRIB_REVISION='\(.*\)'/\1/p" /etc/openwrt_release)"
+	json_add_string packages "$(apk list --installed 2>/dev/null | grep -E '^(airoha-npu-audit|luci-app-airoha-npu|luci-i18n-airoha-npu-zh-cn)-' | cut -d' ' -f1)"
+	json_add_string ppe "$(sed -n 's/^ppe_initialized:[[:space:]]*//p' /sys/kernel/debug/ppe/config 2>/dev/null)"
+	json_add_string hardware_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')"
+	json_add_string software_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading')"
+	issue=$(audit_prerequisite)
+	[ -n "$issue" ] || issue=$(ppe_start_issue)
+	json_add_string audit_issue "$issue"
+	json_add_string history_running "$(ubus call service list '{"name":"airoha-history"}' 2>/dev/null | jsonfilter -q -e '@["airoha-history"].instances.*.running')"
+	json_add_string storage_free_kib "$(df -Pk / | awk 'END {print $4}')"
+	json_add_int history_hours "$(history_hours)"
+	json_add_string history_error "$(cat /tmp/airoha-history-state 2>/dev/null)"
+	json_add_string log "$(logread 2>/dev/null | grep -Ei 'airoha-npu-audit|airoha-history|ppe did not initialize' | tail -25 | tail -c 4096)"
+	meta=$(json_dump)
+	audit=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@')
+	printf '{"system":%s,"audit":%s}\n' "$meta" "${audit:-null}"
+)
+
+# Keep stderr for the operator and stdout exclusively for the rpcd JSON reply.
+audit_action() {
+	local error="$1" detail
+	shift
+	detail=$("$@" 2>&1 >/dev/null) && return 0
+	case "$detail" in
+		*'PPE did not initialize'*) error=ppe_not_ready ;;
+	esac
+	logger -t airoha-npu-audit "$error: $(printf '%.512s' "$detail")"
+	detail=$(printf '%s' "$detail" | head -c 512 | tr '\n\r' '  ')
+	printf '{"ok":false,"error":"%s","detail":"%s","saved":true}\n' "$error" "$(json_escape "$detail")"
+	return 1
+}
+
 set_audit_config() {
-	local input="$1" enabled dpi port fanout flood samples running key kind value cfg
+	local input="$1" enabled dpi port fanout flood samples running key kind value cfg issue
 	. /usr/share/libubox/jshn.sh
 	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
 	cfg=$(audit_config_json)
@@ -2304,9 +2425,15 @@ set_audit_config() {
 	audit_num "$port" 5 255 || { echo '{"ok":false,"error":"invalid port_scan_thresh"}'; return; }
 	audit_num "$fanout" 5 255 || { echo '{"ok":false,"error":"invalid fanout_thresh"}'; return; }
 	audit_num "$flood" 16 4096 || { echo '{"ok":false,"error":"invalid flow_flood_thresh"}'; return; }
-	audit_num "$samples" 1 64 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
-	[ -x /usr/sbin/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor unavailable"}'; return; }
-	[ -x /etc/init.d/airoha-npu-audit ] || { echo '{"ok":false,"error":"auditor service unavailable"}'; return; }
+	audit_num "$samples" 1 63 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
+	if [ "$enabled" = 1 ]; then
+		issue=$(audit_prerequisite)
+		[ -n "$issue" ] || issue=$(ppe_start_issue)
+		[ -z "$issue" ] || { oaf_error "$issue"; return; }
+	else
+		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
+		[ -x /etc/init.d/airoha-npu-audit ] || { oaf_error audit_service_missing; return; }
+	fi
 	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
 	uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
 	if ! { uci -q set airoha_npu_audit.global.enabled="$enabled" && uci -q set airoha_npu_audit.global.dpi_mode="$dpi" &&
@@ -2316,16 +2443,17 @@ set_audit_config() {
 		echo '{"ok":false,"error":"config write failed"}'; return
 	fi
 	if [ "$enabled" = 1 ]; then
-		/etc/init.d/airoha-npu-audit enable >/dev/null 2>&1 || { echo '{"ok":false,"error":"enable failed"}'; return; }
-		/etc/init.d/airoha-npu-audit restart >/dev/null 2>&1 || { echo '{"ok":false,"error":"restart failed"}'; return; }
+		audit_action audit_start_failed /etc/init.d/airoha-npu-audit restart || return 0
+		audit_action "enable failed" /etc/init.d/airoha-npu-audit enable || return 0
 	else
-		/etc/init.d/airoha-npu-audit stop >/dev/null 2>&1 || { echo '{"ok":false,"error":"stop failed"}'; return; }
-		/etc/init.d/airoha-npu-audit disable >/dev/null 2>&1 || { echo '{"ok":false,"error":"disable failed"}'; return; }
+		audit_action "stop failed" /etc/init.d/airoha-npu-audit stop || return 0
+		audit_action "disable failed" /etc/init.d/airoha-npu-audit disable || return 0
 	fi
-	running=$(/usr/sbin/airoha-npu-audit status --json 2>/dev/null | jsonfilter -q -e '@.running' 2>/dev/null); [ "$running" = true ] || running=false
-	if { [ "$enabled" = 1 ] && [ "$running" != true ]; } || { [ "$enabled" = 0 ] && [ "$running" != false ]; }; then
-		echo '{"ok":false,"error":"auditor state did not match requested setting"}'; return
-	fi
+	running=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@.running')
+	case "$enabled:$running" in
+		1:true|0:false) ;;
+		*) oaf_error audit_state_mismatch; return ;;
+	esac
 	printf '{"ok":true,"running":%s}\n' "$running"
 }
 
@@ -2355,17 +2483,18 @@ set_audit_rules() (
 	done
 	umask 077
 	tmp=$(mktemp -d /etc/config/.airoha-audit.XXXXXX) || { echo '{"ok":false,"error":"temporary config failed"}'; return; }
-	trap 'rm -rf "$tmp"; [ -z "$rules_tmp" ] || rm -f "$rules_tmp"; rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
+	trap 'rm -rf "$tmp"; [ -z "$rules_tmp" ] || rm -f "$rules_tmp"' EXIT
 	mkdir "$tmp/delta" || { echo '{"ok":false,"error":"temporary delta failed"}'; return; }
-	{
-		printf "config audit 'global'\n"
-		printf "\toption enabled '%s'\n" "$(uci -q get airoha_npu_audit.global.enabled 2>/dev/null || echo 0)"
-		printf "\toption dpi_mode '%s'\n" "$(uci -q get airoha_npu_audit.global.dpi_mode 2>/dev/null || echo 1)"
-		printf "\toption port_scan_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.port_scan_thresh 2>/dev/null || echo 20)"
-		printf "\toption fanout_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.fanout_thresh 2>/dev/null || echo 30)"
-		printf "\toption flow_flood_thresh '%s'\n" "$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null || echo 128)"
-		printf "\toption max_sample_pkts '%s'\n" "$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null || echo 8)"
-	} > "$tmp/airoha_npu_audit" || { echo '{"ok":false,"error":"config write failed"}'; return; }
+	# Stage the entire package and replace only its rule sections.
+	if [ -f /etc/config/airoha_npu_audit ]; then
+		cp /etc/config/airoha_npu_audit "$tmp/airoha_npu_audit" || { oaf_error 'config write failed'; return; }
+	else
+		printf "config audit 'global'\n" > "$tmp/airoha_npu_audit" || { oaf_error 'config write failed'; return; }
+	fi
+	while uci -c "$tmp" -t "$tmp/delta" -q get 'airoha_npu_audit.@rule[0]' >/dev/null; do
+		uci -c "$tmp" -t "$tmp/delta" -q delete 'airoha_npu_audit.@rule[0]' || { oaf_error 'config write failed'; return; }
+	done
+	uci -c "$tmp" -t "$tmp/delta" -q commit airoha_npu_audit || { oaf_error 'config write failed'; return; }
 	rules_tmp=$(mktemp /var/run/airoha-npu-audit.rules.XXXXXX) || { echo '{"ok":false,"error":"rules file failed"}'; return; }
 	for index in $keys; do
 		json_select "$index"; json_get_vars enabled type severity value; json_select ..
@@ -2375,7 +2504,6 @@ set_audit_rules() (
 			printf '%s %s %s\n' "$type" "$severity" "$value" >> "$rules_tmp" || { echo '{"ok":false,"error":"rules file write failed"}'; return; }
 		fi
 	done
-	uci -c "$tmp" -P "$tmp/delta" -q commit airoha_npu_audit >/dev/null 2>&1 || true
 	if ! mv -f "$tmp/airoha_npu_audit" /etc/config/airoha_npu_audit; then
 		echo '{"ok":false,"error":"config commit failed"}'; return
 	fi
@@ -2390,7 +2518,7 @@ set_audit_rules() (
 
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{},"setQdmaPool":{"desc":"int"},"getAuditSnapshot":{},"setAuditConfig":{"enabled":"int","dpi_mode":"int","port_scan_thresh":"int","fanout_thresh":"int","flow_flood_thresh":"int","max_sample_pkts":"int"},"setAuditRules":{"rules":"array"},"readOafFile":{"target":"str","offset":"int","length":"int"},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"}}'
+		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getHistory":{"before":0,"search":"","client":"","domain":"","category":"","app":"","protocol":"","hosts":[]},"setHistory":{"hours":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"}}'
 		;;
 	call)
 		case "$2" in
@@ -2425,17 +2553,20 @@ case "$1" in
 				read input
 				set_qdma_pool "$input"
 				;;
+			getHistory) ucode /usr/libexec/airoha-history.uc query ;;
+			getDiagnostics) get_diagnostics ;;
 			getAuditSnapshot)
 				get_audit_snapshot
 				;;
 			readOafFile)
 				read_oaf_file "$(cat)"
 				;;
-			setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules)
+			setHistory|setAuditConfig|setAuditRules|uploadOafFile|compileOafDb|clearOafRules)
 				input=$(cat)
 				if mkdir /var/lock/luci-airoha-audit 2>/dev/null; then
 					trap 'rmdir /var/lock/luci-airoha-audit 2>/dev/null' EXIT
 					case "$2" in
+						setHistory) set_history "$input" ;;
 						setAuditConfig) set_audit_config "$input" ;;
 						setAuditRules) set_audit_rules "$input" ;;
 						uploadOafFile) upload_oaf_file "$input" ;;

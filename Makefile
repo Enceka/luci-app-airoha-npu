@@ -25,7 +25,7 @@ LUCI_DESCRIPTION:=Status page for Airoha EN7581 and AN7583 SoCs: NPU state and \
 	need the busybox devmem applet (CONFIG_BUSYBOX_CONFIG_DEVMEM=y), which is off \
 	in a default build; without it the rest of the page still works. The PPE \
 	table needs CONFIG_KERNEL_DEBUG_FS.
-LUCI_DEPENDS:=+luci-base +jsonfilter @TARGET_airoha
+LUCI_DEPENDS:=+luci-base +jsonfilter +sqlite3-cli +ucode-mod-fs @TARGET_airoha
 
 include $(TOPDIR)/feeds/luci/luci.mk
 

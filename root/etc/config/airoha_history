@@ -1,0 +1,2 @@
+config history 'main'
+	option hours '0'
