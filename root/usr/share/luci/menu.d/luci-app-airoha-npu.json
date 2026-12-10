@@ -20,5 +20,16 @@
 		"depends": {
 			"acl": [ "luci-app-airoha-npu" ]
 		}
+	},
+	"admin/status/npu_diagnostics": {
+		"title": "NPU diagnostics",
+		"order": 18,
+		"action": {
+			"type": "view",
+			"path": "airoha_npu/health"
+		},
+		"depends": {
+			"acl": [ "luci-app-airoha-npu" ]
+		}
 	}
 }

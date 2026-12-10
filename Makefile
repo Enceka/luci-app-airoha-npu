@@ -11,6 +11,9 @@ LUCI_NAME:=luci-app-airoha-npu
 PKG_VERSION:=1.4.0
 PKG_RELEASE:=2
 
+# csstidy removes the container queries used by the diagnostics view.
+LUCI_MINIFY_CSS:=0
+
 PKG_LICENSE:=Apache-2.0
 PKG_LICENSE_FILES:=LICENSE
 
