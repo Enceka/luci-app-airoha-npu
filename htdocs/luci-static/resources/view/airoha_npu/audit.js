@@ -3,11 +3,17 @@
 'require poll';
 'require rpc';
 'require ui';
+'require airoha_npu.diagnostics as diagnostics';
 
 var callSnapshot = rpc.declare({
 	object: 'luci.airoha_npu',
 	method: 'getAuditSnapshot',
 });
+var historyRead = rpc.declare({ object: 'luci.airoha_npu', method: 'getHistory',
+	params: ['before', 'search', 'client', 'domain', 'category', 'app', 'protocol', 'hosts'] });
+var historySave = rpc.declare({ object: 'luci.airoha_npu', method: 'setHistory', params: ['hours'] });
+var archive = { selected: false, before: 0, previous: [], rows: [], key: '', filters: '', more: false };
+
 var callConfig = rpc.declare({
 	object: 'luci.airoha_npu',
 	method: 'setAuditConfig',
@@ -49,34 +55,94 @@ var callClear = rpc.declare({
 var css = [
 	'.na-root{--na-bg:var(--surface-color,var(--background-color-high,#fff));--na-sub:var(--surface-muted,var(--background-color-medium,#f5f7fa));--na-fg:var(--text-color-highest,#172033);--na-muted:var(--text-color-medium,#64748b);--na-border:var(--border-color,#d8dee9);--na-primary:var(--primary-color-high,#2563eb);display:flex;flex-direction:column;gap:14px;color:var(--na-fg)}',
 	'.na-root *{box-sizing:border-box}.na-card{background:var(--na-bg);border:1px solid var(--na-border);border-radius:12px;padding:16px;min-width:0;box-shadow:0 6px 22px rgba(15,23,42,.04)}.na-title{font-size:15px;font-weight:700;margin:0}.na-subtitle,.na-muted,.na-connection{font-size:11px;color:var(--na-muted)}.na-subtitle{margin:4px 0 0}.na-toolbar,.na-header,.na-header-main,.na-toolbar-group{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.na-toolbar,.na-header{justify-content:space-between}.na-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}',
-	'.na-controls{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:15px}.na-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--na-muted);min-width:0}.na-field input,.na-field select,.na-toolbar input,.na-toolbar select{height:32px;min-width:0;margin:0;padding:0 8px;background:var(--na-bg);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px}.na-field input[type=checkbox]{width:18px;height:18px}.na-btn{height:32px;padding:0 11px;border:1px solid var(--na-border);border-radius:6px;background:var(--na-bg);color:var(--na-fg);cursor:pointer;white-space:nowrap}.na-btn:hover{border-color:var(--na-primary)}.na-btn-primary{background:var(--na-primary);border-color:var(--na-primary);color:#fff}.na-btn:disabled{opacity:.55;cursor:wait}.na-dirty{color:#b45309;font-size:11px;font-weight:600}',
+	'.na-field{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--na-muted);min-width:0}.na-field input,.na-field select,.na-toolbar input,.na-toolbar select{height:32px;min-width:0;margin:0;padding:0 8px;background:var(--na-bg);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px}.na-field input[type=checkbox]{width:18px;height:18px}.na-btn{height:32px;padding:0 11px;border:1px solid var(--na-border);border-radius:6px;background:var(--na-bg);color:var(--na-fg);cursor:pointer;white-space:nowrap}.na-btn:hover{border-color:var(--na-primary)}.na-btn-primary{background:var(--na-primary);border-color:var(--na-primary);color:#fff}.na-btn:disabled{opacity:.55;cursor:wait}.na-dirty{color:#b45309;font-size:11px;font-weight:600}',
 	'.na-status{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#64748b;color:#fff}.na-status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.na-status.na-ok{background:#15803d}.na-status.na-warn{background:#b45309}.na-status.na-err{background:#b91c1c}',
 	'.na-chart-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin-bottom:6px;min-width:0}.na-kpis,.na-legend,.na-tags,.na-filter-bar{display:flex;flex-wrap:wrap;gap:5px}.na-kpi{display:inline-flex;gap:4px;align-items:baseline;padding:2px 6px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:6px;font-size:11px}.na-legend-item{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;border-radius:6px;padding:2px 4px;background:transparent;color:var(--na-fg);font-size:11px;cursor:pointer}.na-legend-item:hover,.na-legend-item.na-selected{border-color:var(--na-border);background:var(--na-sub)}.na-swatch{width:7px;height:7px;flex:0 0 7px;border-radius:50%;display:inline-block}.na-chart-text{font-size:10px;fill:var(--na-muted)}.na-chart-grid{stroke:var(--na-border);stroke-dasharray:3 5;stroke-width:1}.na-chart-line{fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.na-empty{padding:22px;text-align:center;color:var(--na-muted);font-size:12px}.na-donut-center{font-size:24px;font-weight:700;fill:var(--na-fg)}.na-donut-caption{font-size:11px;fill:var(--na-muted)}',
-	'.na-bar-list{display:flex;flex-direction:column;gap:9px}.na-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) auto;gap:8px;align-items:center;padding:4px;border-radius:6px;cursor:pointer}.na-bar-row:hover{background:var(--na-sub)}.na-bar-host{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-bar-track{height:8px;border-radius:99px;background:var(--na-border);overflow:hidden}.na-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#7c3aed)}.na-bar-count{font-size:11px;color:var(--na-muted)}.na-client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}.na-client{border:1px solid var(--na-border);border-radius:9px;padding:11px;background:var(--na-sub);cursor:pointer;transition:transform .15s,border-color .15s}.na-client:hover{transform:translateY(-2px);border-color:var(--na-primary)}.na-client.na-selected{border-color:var(--na-primary);box-shadow:0 0 0 2px rgba(37,99,235,.15)}.na-client-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.na-client-ip{font-weight:700;font-size:13px}.na-client-body{display:flex;gap:10px;align-items:center;margin-top:9px}.na-gauge{width:62px;height:62px;flex:0 0 62px}.na-gauge-track{stroke:var(--na-border);stroke-width:7;fill:none}.na-gauge-value{stroke-width:7;fill:none;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}.na-gauge-text{font-size:14px;font-weight:700;fill:var(--na-fg);text-anchor:middle;dominant-baseline:middle}.na-client-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:1}.na-stat{font-size:10px;color:var(--na-muted)}.na-stat strong{display:block;color:var(--na-fg);font-size:13px}.na-tag{display:inline-flex;padding:3px 6px;border-radius:999px;background:rgba(217,119,6,.14);color:#b45309;font-size:10px;font-weight:700}.na-tag.red{background:rgba(220,38,38,.14);color:#b91c1c}.na-filter-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 8px;background:rgba(37,99,235,.12);color:var(--na-primary);font-size:11px}.na-filter-chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-weight:700;padding:0}',
+	'.na-bar-list{display:flex;flex-direction:column;gap:9px}.na-bar-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,2fr) auto;gap:8px;align-items:center;padding:4px;border-radius:6px;cursor:pointer}.na-bar-row:hover{background:var(--na-sub)}.na-bar-host{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-bar-track{height:8px;border-radius:99px;background:var(--na-border);overflow:hidden}.na-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#7c3aed)}.na-bar-count{font-size:11px;color:var(--na-muted)}.na-tag{display:inline-flex;padding:3px 6px;border-radius:999px;border:1px solid var(--na-warning);background:var(--na-sub);color:var(--na-fg);font-size:10px;font-weight:700}.na-tag.red{border-color:var(--na-critical)}.na-filter-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 8px;background:rgba(37,99,235,.12);color:var(--na-primary);font-size:11px}.na-filter-chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-weight:700;padding:0}',
 	'.na-table{overflow:auto;border:1px solid var(--na-border);border-radius:8px}.na-table table{width:100%;border-collapse:collapse;min-width:760px;font-size:12px;margin:0;background:var(--na-bg);color:var(--na-fg)}.na-table th,.na-table td{text-align:left;padding:8px;border-bottom:1px solid var(--na-border);white-space:nowrap}.na-table th{background:var(--na-sub);color:var(--na-muted);font-weight:600}.na-table tr:last-child td{border-bottom:0}.na-table .na-host{white-space:normal;overflow-wrap:anywhere;min-width:160px}.na-badge{display:inline-block;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:700;background:#64748b;color:#fff}.na-badge.ok{background:#15803d}.na-badge.warn{background:#b45309}.na-badge.err{background:#b91c1c}.na-badge.quic{background:#7c3aed}.na-rule-row input,.na-rule-row select{height:29px;margin:0}.na-rule-row td{vertical-align:middle}.na-notice{padding:18px;border-left:4px solid var(--na-primary);background:var(--na-sub);border-radius:8px}.na-alert-title{font-size:13px;margin:0 0 8px}',
 	'@media(max-width:800px){.na-grid{grid-template-columns:1fr}}@media(max-width:560px){.na-card{padding:12px}}',
 	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .na-root{--na-bg:var(--surface-color,var(--background-color-high,#252526));--na-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--na-fg:var(--text-color-highest,#e6e6e6);--na-muted:var(--text-color-medium,#adb5bd);--na-border:var(--border-color,#454545)}}:root[data-argon-mode="dark"] .na-root,[data-darkmode="true"] .na-root{--na-bg:var(--surface-color,var(--background-color-high,#252526));--na-sub:var(--surface-muted,var(--background-color-medium,#1e1e1e));--na-fg:var(--text-color-highest,#e6e6e6);--na-muted:var(--text-color-medium,#adb5bd);--na-border:var(--border-color,#454545)}',
-	'.na-card{border-radius:8px}.na-root .na-table tr,.na-root .na-table td{background:transparent;color:inherit}.na-bar-fill{display:block}.na-alert-title{margin-top:12px}.na-bar-row:focus-visible,.na-client:focus-visible{outline:2px solid var(--na-primary)}@media(prefers-reduced-motion:reduce){.na-client{transition:none}}',
+	'.na-card{border-radius:8px}.na-root .na-table tr,.na-root .na-table td{background:transparent;color:inherit}.na-bar-fill{display:block}.na-alert-title{margin-top:12px}.na-bar-row:focus-visible{outline:2px solid var(--na-primary)}',
 	'.na-root,.na-grid>*{min-width:0}.na-root .na-table{max-width:100%}.na-root .na-table table{width:100%}.na-bar-row{width:100%;text-align:left;background:transparent;color:var(--na-fg);border:0}.na-bar-row[aria-pressed="true"]{background:var(--na-sub)}.na-toolbar-group,.na-toolbar-group input{max-width:100%}@media(max-width:560px){.na-bar-row{grid-template-columns:minmax(0,1fr) minmax(24px,1fr) auto}}',
 	'.na-tabs{display:flex;flex-wrap:wrap;gap:0 4px;margin:0;border-bottom:1px solid var(--na-border)}.na-tabs .na-btn{border:0;border-bottom:2px solid transparent;border-radius:0;height:32px;background:none}.na-tabs [aria-selected="true"]{color:var(--na-primary);border-bottom-color:currentColor;font-weight:700}.na-pane{display:grid;gap:12px;min-width:0}.na-pane[hidden]{display:none}.na-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.na-summary{padding:11px 13px;border-top:2px solid var(--na-accent);overflow-wrap:anywhere}.na-summary strong{display:block;font-size:19px;margin:2px 0 3px;font-variant-numeric:tabular-nums}.na-summary small{display:block;color:var(--na-muted);line-height:1.4}.na-summary h3{margin:0;font-size:11px;color:var(--na-muted)}',
+	'#na-pane-overview [hidden]{display:none!important}.na-summary-head{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.na-summary-head .na-active{border-color:var(--na-accent);color:var(--na-fg)}.na-summary-head .na-active::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--na-accent)}.na-spark{display:block;width:100%;height:30px;margin:3px 0 5px}.na-spark polyline{stroke:var(--na-accent);stroke-width:1.8;fill:none;stroke-linejoin:round}.na-summary small{font-variant-numeric:tabular-nums}',
 	'.na-block{margin-top:12px}.na-stack{display:grid;gap:8px}.na-link{border:0;background:none;color:var(--na-primary);padding:2px 0;cursor:pointer;text-align:left}.na-link:hover{text-decoration:underline}.na-meta{display:block;font-size:11px;color:var(--na-muted);overflow-wrap:anywhere}.na-app{background:#0f766e}.na-category{background:#475569}.na-rule-editor{width:100%;min-height:180px;resize:vertical;padding:10px;background:var(--na-sub);color:var(--na-fg);border:1px solid var(--na-border);border-radius:6px;font-family:monospace}.na-file-actions{padding-top:10px}.na-file-actions .na-btn{height:auto;min-height:32px;white-space:normal}.na-file-actions input{max-width:100%;color:var(--na-fg)}.na-transfer{color:var(--na-muted);font-size:11px}.na-pill-line{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.na-domain{display:grid;grid-template-columns:minmax(0,1fr) minmax(30px,.5fr);width:100%;gap:8px;align-items:center}.na-domain span{overflow-wrap:anywhere}.na-domain .na-bar-count{display:block}.na-chart-legend{display:flex;gap:7px;flex-wrap:wrap;margin:5px 0}.na-bar-track.na-share{display:inline-block;width:70px;vertical-align:middle;margin-right:6px}',
 	'.na-root h2.na-title,.na-root h3.na-title,.na-root .na-summary h3{padding:0;background:none;border:0;box-shadow:none;color:inherit;line-height:1.35}.na-root .na-summary h3{color:var(--na-muted)}.na-root .na-summary small.na-pill-line{display:flex;margin-top:2px}.na-root .na-header .na-title{font-size:17px}',
-	'.na-root.cbi-map{container-type:inline-size;width:100%;max-width:100%;margin:0;gap:10px}.na-root .na-header,.na-root .na-header-main,.na-header .na-toolbar-group{gap:8px;min-width:0}.na-connection,.na-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--na-border);border-radius:99px;background:var(--na-sub);font-size:10.5px;font-variant-numeric:tabular-nums}.na-header .na-btn{height:29px;padding:0 8px}.na-control-strip{padding:7px 13px;margin:0}.na-control-strip summary{cursor:pointer;font-size:12px}.na-controls{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin-top:8px}.na-controls .na-btn{white-space:normal}',
+	'.na-root.cbi-map{container-type:inline-size;width:100%;max-width:100%;margin:0;gap:10px}.na-root .na-header,.na-root .na-header-main,.na-header .na-toolbar-group{gap:8px;min-width:0}.na-connection,.na-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--na-border);border-radius:99px;background:var(--na-sub);font-size:10.5px;font-variant-numeric:tabular-nums}.na-header .na-btn{height:29px;padding:0 8px}',
 	'.na-root .na-legend-item,.na-root .na-link,.na-root .na-domain{height:auto;min-height:0;line-height:1.35}.na-root .na-legend-item{min-height:22px}.na-root .na-badge{line-height:1.2}.na-root .na-legend-item:focus-visible,.na-root .na-link:focus-visible,.na-root .na-btn:focus-visible{outline:2px solid var(--na-primary);outline-offset:-2px}.na-root .na-kpi{line-height:1.3}',
-	'.na-pipeline-card,.na-overview-card{padding:12px 14px;line-height:1.35;overflow-wrap:anywhere}.na-pipeline-card .na-chart-head{margin-bottom:8px}.na-stages{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch}.na-stage,.na-core{display:grid;align-content:start;gap:3px;padding:8px 10px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;min-width:0}.na-stage strong,.na-core strong{font-size:12px}.na-stage .na-muted{font-variant-numeric:tabular-nums}.na-arrow{width:24px;height:12px;align-self:center;fill:none;stroke:var(--na-primary);stroke-width:1.5;opacity:.45}.na-arrow.na-running{opacity:1}.na-arrow.na-running .na-flow{stroke-dasharray:4 3;animation:na-flow .8s linear infinite}@keyframes na-flow{to{stroke-dashoffset:-7}}.na-ring-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.na-ring-meters .na-bar-track{height:3px}.na-ring-meters .na-bar-fill{background:#0d9488}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.na-core{padding:5px 8px}.na-core .na-pill{background:var(--na-bg);padding:1px 4px}.na-core-dot{display:inline-block;width:7px;height:7px;margin-right:4px;background:#94a3b8;border-radius:50%;vertical-align:1px}.na-core-dot.na-running{background:#16a34a}',
-	'.na-analytics{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:stretch}.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.na-plot svg{display:block;width:100%}.na-throughput{height:175px}.na-throughput-legend{gap:3px 10px}.na-throughput-legend .na-legend-item{padding:0;font-size:11.5px;cursor:default}.na-composition{display:flex;flex-direction:column}.na-segmented{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px}.na-segmented .na-legend-item[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na-border);color:var(--na-primary);font-weight:700}.na-donut-wrap{display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center;gap:14px;flex:1}.na-donut svg{display:block;width:140px;max-width:100%;height:auto;margin:auto}.na-donut-legend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-content:center;min-width:0;font-variant-numeric:tabular-nums}.na-donut-legend button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;gap:inherit;text-align:right;width:100%}.na-donut-legend button>span:first-child{display:flex;align-items:center;gap:5px;text-align:left;min-width:0}.na-composition-footer{border-top:1px solid var(--na-border);padding-top:6px;margin-top:6px}.na-composition-footer .na-legend-item,.na-app-chip{background:var(--na-sub);border-color:var(--na-border)}',
-	'.na-device-matrix{display:grid;gap:6px}.na-device-row{display:grid;gap:6px;padding:9px 10px;border:1px solid var(--na-border);border-radius:8px;background:var(--na-sub);min-width:0}.na-device-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;min-width:0}.na-device-head .na-link{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;font-size:12px}.na-device-head .na-pill,.na-app-chip{background:var(--na-bg)}.na-device-meter{display:flex}.na-device-meter>span{min-width:0}.na-app-chip{max-width:100%;text-align:left}.na-app-chip .na-swatch{align-self:center}.na-matrix-footer{display:flex;justify-content:flex-end;margin-top:5px;font-size:11px}.na-timeline{height:68px}.na-timeline-legend{display:flex;gap:3px 9px;flex-wrap:wrap;margin:2px 0 0}.na-timeline-legend .na-meta{display:inline-flex;align-items:center;gap:4px;font-size:10px}.na-domain-heading{border-top:1px solid var(--na-border);margin-top:7px;padding-top:6px}.na-domain-heading .na-title{font-size:12px}.na-root .na-domain{grid-template-columns:minmax(0,1.35fr) 88px auto;gap:8px;padding:5px 6px;line-height:1.2}.na-domain-label{display:flex;align-items:center;gap:5px;min-width:0}.na-root .na-ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.na-domain-label .na-badge{max-width:46%;padding:2px 4px}.na-domain .na-bar-track{height:6px}.na-domain .na-bar-count{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.na-domain-list{display:grid;gap:1px}',
-	'.na-root .na-preview .na-table table{min-width:0;table-layout:fixed}.na-root .na-preview .na-table th,.na-root .na-preview .na-table td{padding:5px 7px;white-space:normal;overflow-wrap:anywhere;min-width:0}.na-preview th:nth-child(1){width:13%}.na-preview th:nth-child(4){width:23%}.na-preview th:nth-child(5){width:15%}.na-preview th:nth-child(6){width:12%}.na-preview .na-table tr:nth-child(even){background:var(--na-sub)}',
-	'@container (max-width:690px){.na-analytics,.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1fr)}.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:520px){.na-stages{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);row-gap:5px}.na-arrow:nth-child(4){display:none}.na-stage{padding:4px 6px;gap:1px}.na-core-grid{gap:4px;margin-top:5px}.na-core{padding:4px;gap:2px}.na-core strong,.na-stage strong{font-size:11px}.na-core .na-pill-line{gap:2px}.na-core .na-pill{border:0;padding:0;background:none;font-size:9px;line-height:1.2}.na-summary{padding:8px 9px}.na-domain{font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1fr) minmax(24px,55px) auto;gap:5px}.na-donut-wrap{grid-template-columns:minmax(0,128px) minmax(0,1fr);gap:8px}}',
-	'@container (max-width:480px){.na-preview thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-preview table,.na-preview tbody{display:block}.na-preview tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-preview tr:last-child,.na-root .na-preview .na-table td{border-bottom:0}.na-preview td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:10px}.na-preview td[colspan]{grid-column:1/-1}}@media(prefers-reduced-motion:reduce){.na-arrow .na-flow{animation:none}}',
-	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{width:100%;max-width:100%}.na-root .na-throughput-legend .na-legend-item{min-height:0}.na-root .na-status{line-height:1.35}.na-overview-card .na-empty{padding:10px}.na-device-head .na-link .na-muted{color:var(--na-muted)}@container (max-width:520px){.na-pipeline-card{padding:7px 10px}.na-pipeline-card .na-chart-head{margin-bottom:4px}.na-stage{padding:3px 6px}.na-core-grid{margin-top:4px}.na-core strong,.na-stage strong{line-height:1.2}}',
+	'.na-pipeline-card,.na-overview-card{padding:12px 14px;line-height:1.35;overflow-wrap:anywhere}.na-pipeline-card .na-chart-head{margin-bottom:8px}.na-stages{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr) 24px minmax(0,1fr);align-items:stretch}.na-stage,.na-core{display:grid;align-content:start;gap:3px;padding:8px 10px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px;min-width:0}.na-stage strong,.na-core strong{font-size:12px}.na-stage .na-muted{font-variant-numeric:tabular-nums}.na-arrow,.na-branches{fill:none;stroke:var(--na-primary);stroke-width:var(--na-flow-width,1px);opacity:.5}.na-arrow{width:24px;height:12px;align-self:center}.na-branches{display:block;width:100%;height:20px}.na-short-branch{display:none}.na-moving .na-arrow,.na-moving .na-branches{opacity:1}.na-moving .na-flow{stroke-dasharray:4 3;animation:na-flow var(--na-flow-period,2s) linear infinite}@keyframes na-flow{to{stroke-dashoffset:-7}}.na-ring-meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.na-ring-meters .na-bar-track{height:3px}.na-ring-meters .na-bar-fill{background:var(--na-teal)}.na-core-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.na-core{padding:5px 8px}.na-core .na-pill{background:var(--na-bg);padding:1px 4px}.na-core-dot{display:inline-block;width:7px;height:7px;margin-right:4px;background:var(--na-muted);border-radius:50%;vertical-align:1px}.na-core-dot.na-running{background:var(--na-success)}',
+	'.na-analytics{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:stretch}.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.na-plot svg{display:block;width:100%}.na-trend-card{display:flex;flex-direction:column}.na-throughput{position:relative;flex:1;min-height:200px}.na-throughput svg{position:absolute;inset:0;height:100%}.na-trend-series:first-child path{stroke-width:2.25}.na-trend-peak circle{fill:var(--na-primary);stroke:var(--na-bg);stroke-width:1.5}.na-trend-peak text{fill:var(--na-fg);paint-order:stroke;stroke:var(--na-bg);stroke-width:3;stroke-linejoin:round}.na-throughput-legend{gap:3px 10px}.na-throughput-legend .na-legend-item{padding:0;font-size:11.5px;cursor:default}.na-composition{display:flex;flex-direction:column}.na-segmented{display:flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:7px}.na-segmented .na-legend-item[aria-pressed="true"]{background:var(--na-bg);border-color:var(--na-border);color:var(--na-primary);font-weight:700}.na-donut-wrap{display:grid;grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:5px}.na-donut svg{display:block;width:100%;height:auto}.na-ring-base{stroke:var(--na-border)}.na-has-total .na-ring-base{stroke:var(--na-muted)}.na-ring-classified{stroke:var(--na-teal)}.na-coverage-key{display:grid;gap:5px}.na-coverage-key>span{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px}.na-breakdown{display:grid;gap:2px}.na-root .na-breakdown-row{grid-template-columns:minmax(0,1fr) minmax(16px,.8fr) auto;font-size:11px;gap:6px;line-height:1.3}.na-breakdown-row .na-bar-track{height:5px}.na-breakdown-row .na-bar-fill{background:var(--na-bar-accent)}div.na-breakdown-row{cursor:default}.na-composition-footer .na-meta{margin-bottom:4px}.na-composition-footer{border-top:1px solid var(--na-border);padding-top:6px;margin-top:6px}.na-composition-footer .na-legend-item{background:var(--na-sub);border-color:var(--na-border)}',
+	'.na-matrix-footer{display:flex;justify-content:flex-end;margin-top:5px;font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1.35fr) 88px auto;gap:8px;padding:5px 6px;line-height:1.2}.na-domain-label{display:flex;align-items:center;gap:5px;min-width:0}.na-root .na-ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.na-domain-label .na-badge{max-width:46%;padding:2px 4px}.na-domain .na-bar-track{height:6px}.na-domain .na-bar-count{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}.na-domain-list{display:grid;gap:1px}',
+	'.na-heatmap{--na-heat-label:clamp(54px,15%,90px)}.na-heat-grid{display:grid;gap:4px}.na-heat-row{display:grid;grid-template-columns:var(--na-heat-label) minmax(0,1fr);align-items:center;gap:6px}.na-heat-label{font-size:11px;overflow-wrap:anywhere}.na-heat-bins{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:1px;min-width:0}.na-root button.na-heat-cell{display:block;position:relative;width:100%;min-width:0;height:24px;min-height:0;padding:0;margin:0;border:0;border-radius:2px;background:var(--na-sub);box-shadow:none;cursor:pointer}.na-heat-cell::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--na-heat-color);opacity:var(--na-intensity,0)}.na-root .na-heat-cell:hover,.na-root .na-heat-cell:focus-visible{outline:2px solid var(--na-fg);z-index:1}.na-heat-axis,.na-heat-scale{display:flex;align-items:center;gap:6px;color:var(--na-muted);font-size:10px;font-variant-numeric:tabular-nums}.na-heat-axis{justify-content:space-between;margin-inline-start:calc(var(--na-heat-label) + 6px)}.na-heat-scale{justify-content:flex-end}.na-heat-ramp{width:76px;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--na-sub),var(--na-primary))}.na-zero .na-heat-ramp{background:var(--na-sub)}',
+	'.na-root{--na-critical:var(--error-color,#c7444a)}.na-preview{container-type:inline-size;min-width:0}.na-preview-controls{min-width:0;max-width:100%;justify-content:flex-start;gap:5px}.na-root .na-preview-controls select,.na-flow-picker select{max-width:min(100%,190px)}.na-preview-controls small:empty{display:none}.na-root .na-feed{display:grid;gap:2px;list-style:none;margin:0;padding:0}.na-root .na-feed-row{display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) minmax(0,.85fr) minmax(0,1.4fr) minmax(0,.9fr);gap:2px 6px;margin:0;padding:6px 3px;border-bottom:1px solid var(--na-border);font-size:11.5px}.na-feed-row>*{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.na-feed-row small,.na-feed-app{color:var(--na-muted)}.na-feed-row small{font-variant-numeric:tabular-nums}.na-feed-row .na-badge{justify-self:start}.na-feed-domain{font-family:monospace}.na-arrived{animation:na-arrival 1.15s ease-out}@keyframes na-arrival{0%{opacity:.2}0%,35%{background:var(--na-sub);background:color-mix(in srgb,var(--na-primary) 16%,var(--na-bg));box-shadow:inset 2px 0 var(--na-primary)}100%{opacity:1;background:transparent;box-shadow:none}}@media(prefers-reduced-motion:reduce){.na-arrived{animation:none}}',
+	'.na-feed-row .na-badge{border-inline-start:3px solid var(--na-accent);background:var(--na-sub);background:color-mix(in srgb,var(--na-accent) 15%,var(--na-bg));color:var(--na-fg)}@container(max-width:420px){.na-root .na-feed-row{grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr)}.na-feed-domain{grid-column:2}.na-feed-app{grid-column:3}}',
+	'.na-flow-graph{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;min-width:0}.na-flow-nodes{display:grid;grid-auto-rows:1fr;align-items:center;min-width:0}.na-flow-graph svg{display:block;width:100%;height:100%;min-width:0}.na-root .na-flow-node{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;width:100%;height:30px;min-height:0;margin:0;padding:2px 5px;border:0;border-radius:4px;background:var(--na-sub);color:var(--na-fg);text-align:start;font:inherit;font-size:11.5px;cursor:pointer;box-shadow:none}.na-root .na-flow-node[data-side=left]{border-right:5px solid var(--na-accent)}.na-root .na-flow-node[data-side=right]{border-left:5px solid var(--na-accent)}.na-flow-node small{max-width:48%;flex:none;overflow:hidden;text-overflow:ellipsis;color:var(--na-muted);font-variant-numeric:tabular-nums}.na-root .na-flow-node.na-selected,.na-root .na-flow-node:focus-visible{outline:2px solid var(--na-primary);outline-offset:-2px}.na-root .na-flow-node:hover{color:var(--na-primary)}.na-flow-band{opacity:.42}.na-flow-band.na-dim{opacity:.1}.na-flow-band.na-related,.na-flow-band:hover{opacity:.88}.na-flow-picker{margin-top:6px}',
+	'.na-root .na-profile-table{width:100%;min-width:0;max-width:100%;overflow-x:auto}.na-root .na-profile-table[hidden],.na-profile-table [hidden]{display:none!important}.na-profile-row{cursor:pointer;font-variant-numeric:tabular-nums}.na-profile-row .na-link{max-width:18em;white-space:normal;overflow-wrap:anywhere;font-weight:600}.na-root .na-profile-row:hover td,.na-root .na-profile-row:focus-within td{background:var(--na-sub)}.na-root .na-profile-row.na-selected td{background:var(--na-sub);background:color-mix(in srgb,var(--na-primary) 14%,var(--na-bg))}.na-profile-row.na-selected td:first-child{box-shadow:inset 3px 0 var(--na-primary)}.na-client-mix,.na-risk-track{height:7px;background:var(--na-border);border-radius:4px;overflow:hidden}.na-risk-track{display:inline-block;vertical-align:middle;width:40px;margin-inline-end:5px}.na-risk-track i{display:block;height:100%}.na-client-mix{display:flex;min-width:92px;max-width:170px}.na-rate-spark{width:84px;height:24px;vertical-align:middle;margin-inline-end:5px;color:var(--na-primary)}.na-rate-spark polyline{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}.na-rate-spark circle{fill:currentColor}.na-remote-toggle::before{content:"▸";margin-inline-end:5px}.na-remote-toggle[aria-expanded=true]::before{content:"▾"}',
+	'@container (max-width:690px){.na-analytics,.na-analytics.na-analytics-activity{grid-template-columns:minmax(0,1fr)}.na-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}@container (max-width:520px){.na-stages{grid-template-columns:minmax(0,1fr);row-gap:2px}.na-arrow{justify-self:center;transform:rotate(90deg);width:13px;height:13px}.na-short-branch{display:block}.na-wide-branch{display:none}.na-stage{padding:4px 6px;gap:1px}.na-core-grid{gap:4px}.na-core{padding:4px;gap:2px}.na-core strong,.na-stage strong{font-size:11px}.na-core .na-pill-line{gap:2px}.na-core .na-pill{border:0;padding:0;background:none;font-size:9px;line-height:1.2}.na-summary{padding:8px 9px}.na-domain{font-size:11px}.na-root .na-domain{grid-template-columns:minmax(0,1fr) minmax(24px,55px) auto;gap:5px}.na-donut-wrap{grid-template-columns:minmax(0,110px) minmax(0,1fr);gap:8px}}',
+	'@container (max-width:400px){.na-heat-bins{gap:0}.na-strip{grid-template-columns:minmax(0,1fr)}.na-donut-wrap{gap:6px}}',
+	'@media(prefers-reduced-motion:reduce){.na-moving .na-flow{animation:none}}',
+	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{width:100%;max-width:100%}.na-root .na-throughput-legend .na-legend-item{min-height:0}.na-root .na-status{line-height:1.35}.na-overview-card .na-empty{padding:10px}@container (max-width:520px){.na-pipeline-card{padding:7px 10px}.na-pipeline-card .na-chart-head{margin-bottom:4px}.na-stage{padding:3px 6px}.na-core strong,.na-stage strong{line-height:1.2}}',
 	'.na-root .na-link,.na-root .na-tabs [aria-selected="true"],.na-root .na-segmented [aria-pressed="true"]{color:var(--link-color,var(--na-primary))}',
+	'.na-root{--na-ctrl-h:34px;--na-ctrl-h-sm:30px}',
+	'.na-root .na-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 11px!important;margin:0!important;border-radius:7px!important;font-size:12px!important;font-weight:600;line-height:1!important;box-shadow:none!important}',
+	'.na-root .na-toolbar input,.na-root .na-toolbar select{height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;border-radius:7px!important;font-size:12px!important;padding:0 9px!important;margin:0!important}',
+	'.na-root{--na-success:var(--success-color,#15835b);--na-warning:var(--warning-color,#b47916);--na-purple:#9261d6;--na-teal:#188a91;--na-scrim:rgba(0,0,0,.48)}',
+	'.na-root{--na-indigo:#6775c9;--na-rose:#bb5275}',
+	'.na-settings-bar,.na-settings-line{display:flex;align-items:center;gap:10px;min-width:0}.na-settings-line{flex:1;padding:8px 12px;background:var(--na-bg);border:1px solid var(--na-border);border-radius:9px;font-size:12px}.na-settings-line strong,.na-settings-bar>.na-btn{flex:none}.na-settings-line .na-ellipsis{color:var(--na-muted)}.na-settings-line .na-dirty{margin-left:auto;white-space:nowrap}.na-settings-line .na-dirty:empty{display:none}',
+	'.na-feature-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.na-root .na-feature{--na-accent:var(--na-primary);position:relative;display:flex;align-items:center;gap:8px;min-width:0;width:100%;height:auto;margin:0;padding:9px 10px;border:1px solid var(--na-border);border-radius:9px;background:var(--na-bg);color:var(--na-fg);text-align:start;font:inherit;cursor:pointer}.na-root .na-feature:hover,.na-root .na-feature:focus-within{border-color:var(--na-accent)}.na-root .na-feature:focus-visible{outline:2px solid var(--na-primary)}.na-feature.na-off{opacity:.65}',
+	'.na-root .na-feature-engine{--na-accent:var(--na-success)}.na-root .na-feature-behavior{--na-accent:var(--na-warning)}.na-root .na-feature-oaf{--na-accent:var(--na-purple)}.na-root .na-feature-history{--na-accent:var(--na-teal)}.na-feature-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;color:var(--na-accent);background:var(--na-sub);background:color-mix(in srgb,var(--na-accent) 14%,var(--na-bg))}.na-feature-arrow{color:var(--na-muted);font-size:18px}.na-feature-copy{display:grid;flex:1;min-width:0;line-height:1.4}.na-feature-copy strong,.na-feature-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.na-feature-copy strong{font-size:12px}.na-feature-copy small{font-size:11px;color:var(--na-muted)}',
+	'.na-root .na-drawer{position:fixed;inset:0 0 0 auto;width:min(420px,100%);max-width:none;height:100%;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;border-left:1px solid var(--na-border);background:var(--na-bg);color:var(--na-fg);box-shadow:-12px 0 44px var(--na-scrim);overflow:hidden}.na-drawer[open]{display:flex;flex-direction:column;animation:na-slide-in .2s ease-out}.na-root .na-drawer:not([open]),.na-drawer [hidden]{display:none!important}.na-drawer::backdrop{background:var(--na-scrim,rgba(0,0,0,.48))}@keyframes na-slide-in{from{transform:translateX(100%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.na-drawer[open]{animation:none}}',
+	'.na-drawer-head,.na-drawer-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:14px 16px}.na-drawer-head{border-bottom:1px solid var(--na-border)}.na-drawer-foot{justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--na-border)}.na-drawer-foot .na-dirty{margin-right:auto}.na-drawer-body{display:grid;align-content:start;gap:16px;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px}.na-audit-fields,.na-settings-group{display:grid;gap:10px;min-width:0}.na-audit-fields{gap:16px}.na-settings-group~.na-settings-group,.na-audit-fields+.na-settings-group{padding-top:14px;border-top:1px solid var(--na-border)}.na-settings-group .na-title{font-size:13px}.na-settings-group .na-subtitle{margin:0}.na-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.na-field-grid small{font-weight:400}.na-settings-group .na-link{justify-self:start}',
+	'@container (max-width:1050px){.na-feature-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}@container (max-width:640px){.na-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.na-root .na-feature{gap:5px;padding:8px}.na-feature-icon{width:24px;height:24px}.na-settings-line{gap:6px;padding:7px}}@media(max-width:640px){.na-root .na-drawer{width:100%;border:0}}',
+	'.na-root .na-field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.5px;font-weight:600;color:var(--na-muted);line-height:1.35}',
+	'.na-root .na-field input:not([type=checkbox]),.na-root .na-field select{height:var(--na-ctrl-h)!important;min-height:var(--na-ctrl-h)!important;width:100%!important;padding:0 10px!important;border-radius:7px!important;font-size:12.5px!important;margin:0!important}',
+	'.na-switch-box{display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--na-ctrl-h);padding:0 10px;border-radius:7px;border:1px solid var(--na-border);background:var(--na-sub);font-size:12px;font-weight:600;color:var(--na-fg);cursor:pointer;user-select:none}',
+	'.na-switch-box:hover{border-color:var(--na-primary)}',
+	'.na-root .na-switch-box{position:relative}',
+	'.na-root .na-switch{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden;clip-path:inset(50%);opacity:0}',
+	'.na-switch-track{position:relative;width:34px;height:19px;flex:0 0 34px;background:var(--na-border);border:1px solid var(--na-border);border-radius:999px;pointer-events:none}',
+	'.na-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .2s}',
+	'.na-switch:checked + .na-switch-track{background:#16a34a;border-color:#16a34a}',
+	'.na-switch:checked + .na-switch-track::after{transform:translateX(15px)}',
+	'.na-switch:focus-visible + .na-switch-track{outline:2px solid var(--na-primary);outline-offset:2px}',
+	'.na-root .na-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;padding:4px;background:var(--na-bg);border:1px solid var(--na-border);border-radius:10px;box-shadow:0 4px 14px rgba(15,23,42,.04)}',
+	'.na-root .na-tabs::-webkit-scrollbar{display:none}',
+	'.na-root .na-tabs .na-btn{border:0!important;border-radius:7px!important;height:var(--na-ctrl-h)!important;min-height:var(--na-ctrl-h)!important;padding:0 14px!important;background:transparent!important;color:var(--na-muted)!important;flex-shrink:0}',
+	'.na-root .na-tabs .na-btn:hover{background:var(--na-sub)!important;color:var(--na-fg)!important}',
+	'.na-root .na-tabs [aria-selected="true"]{background:var(--na-primary)!important;color:#fff!important;font-weight:700}',
+	'.na-proto-pills{display:flex;flex-wrap:wrap;gap:4px;padding:3px;background:var(--na-sub);border:1px solid var(--na-border);border-radius:8px}',
+	'.na-proto-pills .na-btn{height:28px!important;min-height:28px!important;border:0!important;background:transparent!important;color:var(--na-muted)!important;border-radius:6px!important;padding:0 9px!important}',
+	'.na-proto-pills .na-btn[aria-pressed="true"]{background:var(--na-primary)!important;color:#fff!important}',
+	'.na-ranking-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}',
+	'.na-ranking-card{min-width:0}',
+	'.na-rank-row{grid-template-columns:minmax(150px,1.2fr) minmax(90px,1.8fr) auto!important}',
+	'.na-rank-name{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}',
+	'.na-rank-name small{color:var(--na-muted);font-size:10px;overflow:hidden;text-overflow:ellipsis}',
+	'.na-rank-row .na-bar-count{min-width:72px}',
+	'.na-file-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 0;border-bottom:1px solid var(--na-border)}.na-file-row:last-child{border-bottom:0}.na-file-row .na-file-actions{padding:0}.na-file-info{min-width:0;overflow-wrap:anywhere}.na-root .na-rule-editor{width:100%;min-height:128px;box-sizing:border-box;border:1px solid var(--na-border);border-radius:8px;padding:10px;font-family:ui-monospace,monospace}',
+	'.na-root .na-danger{border-color:#ef4444!important;color:#ef4444!important}.na-root .na-rule-value{width:100%;min-width:120px;box-sizing:border-box}.na-rule-switch{display:inline-flex;position:relative;align-items:center;cursor:pointer;min-height:28px}',
+	'.na-tab-count{padding:2px 6px;border-radius:999px;background:var(--na-border);color:var(--na-fg);font-size:10px;font-variant-numeric:tabular-nums}.na-root .na-tabs .na-btn{display:inline-flex;align-items:center;gap:6px}',
+	'.na-root .na-rule-table table{min-width:600px}.na-rule-row td:nth-child(5),.na-rule-row td:last-child{text-align:right}',
+	'@container (max-width:600px){.na-root .na-rule-table table,.na-rule-table tbody{display:block;min-width:0}.na-rule-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.na-rule-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--na-border)}.na-rule-table td{border:0;white-space:normal}.na-rule-table td::before{content:attr(data-label);display:block;color:var(--na-muted);font-size:11px}.na-rule-table td:nth-child(4){grid-column:1/-1;grid-row:3}.na-rule-table select{max-width:100%}}',
+	'.na-rank-name{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}',
+	'.na-rank-name small{color:var(--na-muted);font-size:10px;overflow:hidden;text-overflow:ellipsis}',
+	'.na-rank-row{grid-template-columns:minmax(150px,1.2fr) minmax(90px,1.8fr) auto!important}',
+	'@container (max-width:680px){.na-ranking-grid{grid-template-columns:1fr}.na-rank-row{grid-template-columns:minmax(110px,1fr) minmax(50px,1fr) auto!important}}',
+	'@container (max-width:920px){.na-root .na-grid{grid-template-columns:1fr}}',
+	'@container (max-width:600px){.na-root{--na-ctrl-h:38px;--na-ctrl-h-sm:34px}.na-root .na-card{padding:12px}.na-root .na-toolbar-group{width:100%}.na-root .na-toolbar input,.na-root .na-toolbar select{flex:1 1 130px}}',
 ].join('');
 
 var state = {
 	data: {},
 	root: null,
 	configDirty: false,
+	configEdits: {},
+	retentionDirty: false,
+	retentionRevision: 0,
+	lastDpiMode: 1,
+	lastHistoryHours: 12,
+	settingsBusy: '',
+	drawerOpener: null,
 	rulesDirty: false,
 	configRevision: 0,
 	rulesRevision: 0,
@@ -92,10 +158,19 @@ var state = {
 	paused: false,
 	fileBusy: false,
 	cfgDirty: false,
+	cfgLoaded: false,
+	cfgLoadAttempted: false,
 	fileRevision: 0,
 	history: [],
+	lastActive: {},
+	heatBuckets: new Map(),
+	heatSequence: null,
+	liveRing: null,
+	clientRates: new Map(),
+	previewClient: '',
+	previewFrozen: null,
+	previewPending: 0,
 	counters: {},
-	initializedCounters: false,
 	lastTime: 0,
 	uptime: 0,
 	running: false,
@@ -181,6 +256,24 @@ function dhcp(data, ip) {
 	var hosts = data.dhcp_hosts || {};
 	return Object.prototype.hasOwnProperty.call(hosts, ip) ? text(hosts[ip]) : '';
 }
+function isLanClient(data, ip) {
+	if (!ip) return false;
+	if (Object.prototype.hasOwnProperty.call(data.dhcp_hosts || {}, ip)) return true;
+	if (/^(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):/i.test(ip)) return true;
+	if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)) return false;
+	var octets = ip.split('.').map(Number);
+	if (octets.some(function (octet) { return octet > 255; })) return false;
+	var first = octets[0], second = octets[1];
+	return first === 10 || (first === 172 && second >= 16 && second <= 31) ||
+		(first === 192 && second === 168) || (first === 100 && second >= 64 && second <= 127) ||
+		(first === 169 && second === 254);
+}
+function lanClientCount(data) {
+	if (!Array.isArray(data.clients)) return null;
+	return new Set(data.clients.filter(function (client) {
+		return isLanClient(data, client.ip);
+	}).map(function (client) { return client.ip; })).size;
+}
 function clientIdentity(data, ip, address) {
 	var host = dhcp(data, ip);
 	return host
@@ -219,79 +312,178 @@ function jumpToStream(key, value, client) {
 	state[key] = value;
 	if (client) state.client = client;
 	find('na-search').value = '';
+	archive.selected = !!state.data.history_hours && !(state.data.events || []).some(eventMatches);
+	archive.key = '';
+	archive.filters = '';
+	find('na-source').value = archive.selected ? 'archive' : 'live';
 	selectTab('stream', true);
 }
 function notify(message, type) {
 	ui.addNotification(null, el('p', {}, message), type || 'info');
 }
-function configEdited() {
+function updateDirty() {
+	var label = state.configDirty || state.retentionDirty ? _('Unsaved changes') : '';
+	setText('na-config-state', label);
+	setText('na-summary-dirty', label);
+}
+function configEdited(event) {
 	state.configDirty = true;
-	state.configRevision++;
-	setText('na-config-state', _('Unsaved changes'));
+	state.configEdits[event.target.id] = ++state.configRevision;
+	updateDirty();
+}
+function retentionEdited() {
+	state.retentionDirty = true;
+	state.retentionRevision++;
+	updateDirty();
 }
 function rulesEdited() {
 	state.rulesDirty = true;
 	state.rulesRevision++;
 	setText('na-rules-state', _('Unsaved changes'));
 }
-function deltaCounter(name, current) {
-	if (current === null || current === undefined) return 0;
-	current = n(current) >>> 0;
-	if (!state.initializedCounters || state.counters[name] === undefined) {
-		state.counters[name] = current;
-		return 0;
-	}
-	var delta = (current - state.counters[name]) >>> 0;
-	state.counters[name] = current;
-	return delta;
-}
 function stats(data) {
 	return data.stats || {};
 }
-function recordSample(data) {
-	var values = stats(data);
-	var now = Date.now();
-	var uptime = n(values.uptime_ms);
-	var reset = data.running !== state.running || uptime < state.uptime;
-	if (reset) {
-		state.counters = {};
-		state.initializedCounters = false;
+function coveragePercent(oaf) {
+	if (!oaf || oaf.classified_events == null || oaf.unclassified_events == null) return null;
+	var total = n(oaf.classified_events) + n(oaf.unclassified_events);
+	return total ? 100 * n(oaf.classified_events) / total : null;
+}
+function overviewNotice(data) {
+	return data.available !== true ? _('Snapshot unavailable')
+		: data.running !== true ? _('Waiting for auditor') : '';
+}
+function eventKey(event) {
+	if (event.seq != null) return 'seq:' + (n(event.seq) >>> 0);
+	return JSON.stringify(Object.keys(event).filter(function (field) {
+		return field !== 'seq' && event[field] !== undefined;
+	}).sort().map(function (field) { return [field, event[field]]; }));
+}
+function newInRing(previous, event, key) {
+	return previous && (event.seq == null ? !previous.fallback.has(key)
+		: previous.sequence == null || ((event.seq - previous.sequence) | 0) > 0);
+}
+function recentFirst(ring, first, second) {
+	var newer = second.event, older = first.event;
+	return newer.seq != null && older.seq != null ? (newer.seq - older.seq) | 0
+		: (eventTime(ring.data, newer, true, ring.time) || n(newer.ts_ms)) -
+			(eventTime(ring.data, older, true, ring.time) || n(older.ts_ms));
+}
+function recordActivity(data, now) {
+	var previous = state.liveRing, written = (data.rings || {}).l7_write_idx;
+	if (!state.running) {
+		state.clientRates.clear();
+		if (data.available === true && data.running === false) state.liveRing = null;
+		return;
 	}
-	var elapsed = state.lastTime ? (now - state.lastTime) / 1000 : 0;
-	if (!reset && elapsed < 0.5 && state.initializedCounters) return;
-	var bytes = 0;
-	['gdm_rx_bytes', 'gdm_tx_bytes'].forEach(function (key) {
-		var counters = values[key];
-		if (!Array.isArray(counters)) counters = counters == null ? [] : [counters];
-		counters.forEach(function (counter, index) {
-			bytes += deltaCounter(key + index, counter);
-		});
+	var uptime = stats(data).uptime_ms;
+	if (previous && (now < previous.time || (previous.uptime != null && uptime != null && n(uptime) < n(previous.uptime)) ||
+		(previous.written != null && written != null && ((written - previous.written) | 0) < 0))) previous = null;
+	if (!previous || now - previous.time > 120000) state.clientRates.clear();
+	var keys = new Set(), counts = new Map();
+	var ring = { data: data, time: now, epoch: previous ? previous.epoch : {},
+		rows: [], uptime: uptime, written: written, fallback: new Set(previous && previous.fallback), sequence: previous && previous.sequence };
+	(data.events || []).forEach(function (event) {
+		var key = eventKey(event);
+		if (keys.has(key)) return;
+		keys.add(key);
+		ring.rows.push({ key: key, event: event });
+		if (event.seq == null) { ring.fallback.delete(key); ring.fallback.add(key); }
+		var arrived = newInRing(previous, event, key);
+		if (arrived && event.src_ip) countKey(counts, event.src_ip);
+		if (state.previewFrozen && (arrived || !previous)) state.previewPending++;
+		if (event.seq != null && (ring.sequence == null || ((event.seq - ring.sequence) | 0) > 0))
+			ring.sequence = n(event.seq) >>> 0;
 	});
-	var rx = deltaCounter('rx16_pkts', values.rx16_pkts);
-	var dpiPackets = deltaCounter('rx16_crsn_dpi', values.rx16_crsn_dpi);
-	var dpi = deltaCounter('dpi_clears_ok', values.dpi_clears_ok);
-	var scans = deltaCounter('core4_scans', (data.hdr || {}).core4_scans);
-	var divisor = elapsed > 0 && data.running === true ? elapsed : Infinity;
-	state.history.push({
-		throughput: (bytes * 8) / 1000000 / divisor,
-		rx16Rate: rx / divisor,
-		dpiPacketRate: dpiPackets / divisor,
-		dpiRate: dpi / divisor,
-		scanRate: scans / divisor,
-		foeBound: n(values.foe_bound_total),
-		time: now,
+	while (ring.fallback.size > 1024) ring.fallback.delete(ring.fallback.values().next().value);
+	ring.rows.sort(recentFirst.bind(null, ring));
+	if (state.previewFrozen) {
+		ring.queuedClient = state.previewClient;
+		ring.queuedRows = previewBatch(ring, ring.queuedClient,
+			previous && previous.queuedClient === ring.queuedClient ? previous.queuedRows : []);
+	}
+	state.liveRing = ring;
+	(data.clients || []).forEach(function (client) {
+		if (!client.ip) return;
+		var series = state.clientRates.get(client.ip);
+		if (!series || now - series.seen > 120000) {
+			series = { points: new Array(20), next: 0 };
+			state.clientRates.set(client.ip, series);
+		}
+		series.seen = now;
 	});
-	if (state.history.length > 60) state.history.shift();
-	state.history = state.history.filter(function (sample) {
-		return now - sample.time <= 120000;
+	state.clientRates.forEach(function (series, ip) {
+		if (now - series.seen > 120000) state.clientRates.delete(ip);
+		else if (previous && Array.isArray(data.events) && Array.isArray(previous.data.events) && now - previous.time <= 40000) {
+			series.points[series.next] = { time: now, hits: counts.get(ip) || 0 };
+			series.next = (series.next + 1) % series.points.length;
+		}
 	});
-	state.initializedCounters = true;
+}
+function recordSample(data) {
+	var values = stats(data), now = Date.now(), uptime = n(values.uptime_ms);
+	var running = data.available === true && data.running === true;
+	var previous = state.history[state.history.length - 1];
+	var elapsed = previous ? (now - previous.time) / 1000 : 0;
+	var reset = running !== state.running || uptime < state.uptime || now < state.lastTime;
+	if (reset || elapsed > 120) {
+		state.counters = {};
+		state.history = [];
+		state.heatBuckets.clear();
+		state.heatSequence = null;
+		if (reset) state.lastActive = {};
+	}
 	state.lastTime = now;
 	state.uptime = uptime;
-	state.running = data.running;
+	state.running = running;
+	recordActivity(data, now);
+	if (!running) return;
+	recordProtocolHeat(data);
+	if (!reset && previous && elapsed < 0.5) return;
+
+	var previousCounters = state.counters;
+	state.counters = {};
+	function rate(key, counter) {
+		if (counter == null) return null;
+		var current = n(counter) >>> 0;
+		state.counters[key] = current;
+		return previousCounters[key] == null || elapsed <= 0 ? null
+			: ((current - previousCounters[key]) >>> 0) / elapsed;
+	}
+	var byteRate = 0, measured = true;
+	['gdm_rx_bytes', 'gdm_tx_bytes'].forEach(function (key) {
+		var counters = [].concat(values[key] == null ? [] : values[key]);
+		if (!counters.length) measured = false;
+		counters.forEach(function (counter, index) {
+			var value = rate(key + index, counter);
+			if (value == null) measured = false;
+			else byteRate += value;
+		});
+	});
+	var sample = {
+		throughput: measured ? byteRate * 8 / 1000000 : null,
+		rx16Rate: rate('rx16_pkts', values.rx16_pkts),
+		dpiPacketRate: rate('rx16_crsn_dpi', values.rx16_crsn_dpi),
+		dpiRate: rate('dpi_clears_ok', values.dpi_clears_ok),
+		scanRate: rate('core4_scans', (data.hdr || {}).core4_scans),
+		foeBound: values.foe_bound_total == null ? null : n(values.foe_bound_total),
+		eventRate: rate('l7_write_idx', (data.rings || {}).l7_write_idx),
+		coverage: coveragePercent(data.oaf),
+		time: now,
+	};
+	overviewMetrics.forEach(function (metric) {
+		if (sample[metric.key] > 0) state.lastActive[metric.key] = now;
+	});
+	state.history.push(sample);
+	state.history = state.history.filter(function (item) {
+		return now - item.time <= 120000;
+	}).slice(-240);
 }
 function statusCode(data) {
 	return data.available !== true ? 0 : data.running === true ? 2 : 3;
+}
+function statusLabel(code) {
+	return code === 2 ? _('RUNNING') : code === 3 ? _('STOPPED') : _('UNAVAILABLE');
 }
 function statusBadge(value) {
 	value = n(value);
@@ -302,12 +494,13 @@ function statusBadge(value) {
 				'na-status ' +
 				(value === 2 ? 'na-ok' : value === 3 ? 'na-warn' : 'na-err'),
 		},
-		value === 2 ? _('RUNNING') : value === 3 ? _('STOPPED') : _('UNAVAILABLE'),
+		statusLabel(value),
 	);
 }
 function protocolLabel(value) {
 	var labels = {
 		QUIC: _('QUIC'),
+		UDP: 'UDP',
 		TLS_SNI: _('TLS SNI'),
 		QUIC_SNI: _('QUIC SNI'),
 		QUIC_INIT: _('QUIC Initial'),
@@ -325,33 +518,26 @@ function engine(event) {
 	return event.engine || event.l7 || 'NONE';
 }
 var engines = [
-	['TLS_SNI', '#2563eb'],
-	['QUIC_SNI', '#7c3aed'],
-	['QUIC_INIT', '#5266cb'],
-	['HTTP_HOST', '#0d9488'],
-	['DNS_QUERY', '#b96b09'],
-	['SIGNATURE', '#be4167'],
+	['TLS_SNI', 'var(--na-primary)'],
+	['QUIC_SNI', 'var(--na-purple)'],
+	['QUIC_INIT', 'var(--na-indigo)'],
+	['HTTP_HOST', 'var(--na-teal)'],
+	['DNS_QUERY', 'var(--na-warning)'],
+	['SIGNATURE', 'var(--na-rose)'],
 ];
 var otherEngines = [
-	['SAMPLE', '#64748b'],
-	['NONE', '#94a3b8'],
+	['SAMPLE', 'var(--na-muted)'],
+	['NONE', 'var(--na-border)'],
 ];
 var protocolGroups = [
-	['TLS_SNI', _('TLS'), ['TLS_SNI'], '#2563eb'],
-	['QUIC', _('QUIC'), ['QUIC_SNI', 'QUIC_INIT'], '#7c3aed'],
-	['HTTP_HOST', _('HTTP'), ['HTTP_HOST'], '#0d9488'],
-	['DNS_QUERY', _('DNS'), ['DNS_QUERY'], '#b96b09'],
-	['SIGNATURE', _('Signature'), ['SIGNATURE'], '#be4167'],
+	['TLS_SNI', _('TLS'), 'l7_tls', 'var(--na-primary)'],
+	['QUIC', _('QUIC'), 'l7_quic', 'var(--na-purple)'],
+	['HTTP_HOST', _('HTTP'), 'l7_http', 'var(--na-teal)'],
+	['DNS_QUERY', _('DNS'), 'l7_dns', 'var(--na-warning)'],
 ];
 var categoryColors = [
-	'#0d9488',
-	'#5266cb',
-	'#b96b09',
-	'#be4167',
-	'#2581a7',
-	'#7c3aed',
-	'#57933f',
-	'#64748b',
+	'var(--na-teal)', 'var(--na-indigo)', 'var(--na-warning)', 'var(--na-rose)',
+	'var(--na-primary)', 'var(--na-purple)', 'var(--na-success)',
 ];
 function protocolClass(value) {
 	return value === 'QUIC_SNI' || value === 'QUIC_INIT' ? 'quic' : '';
@@ -385,13 +571,12 @@ function table(headers, rows) {
 function option(value, label, selected) {
 	return el('option', { value: value, selected: selected }, label);
 }
-function controlInput(id, label, value, range) {
+function controlInput(id, label, range) {
 	return el('label', { class: 'na-field' }, [
 		label,
 		el('input', {
 			id: id,
 			type: 'number',
-			value: text(value),
 			min: range[0],
 			max: range[1],
 			step: 1,
@@ -399,6 +584,7 @@ function controlInput(id, label, value, range) {
 			input: configEdited,
 			change: configEdited,
 		}),
+		el('small', {}, _('Range: %s–%s').format(range[0], range[1])),
 	]);
 }
 function readConfig() {
@@ -412,12 +598,12 @@ function readConfig() {
 	};
 }
 function updateControls(config) {
-	if (state.configDirty) return;
-	var controls = state.root && state.root.querySelector('.na-controls');
-	if (controls && controls.contains(document.activeElement)) return;
 	config = config || {};
 	var enabled = find('na-enabled');
-	if (enabled) enabled.checked = n(config.enabled) === 1;
+	if (enabled && !state.configEdits[enabled.id]) {
+		enabled.checked = n(config.enabled) === 1;
+		setText('na-enabled-lbl', enabled.checked ? _('Enabled') : _('Disabled'));
+	}
 	[
 		['na-dpi', config.dpi_mode],
 		['na-port', config.port_scan_thresh],
@@ -426,7 +612,8 @@ function updateControls(config) {
 		['na-samples', config.max_sample_pkts],
 	].forEach(function (pair) {
 		var node = find(pair[0]);
-		if (node && pair[1] !== undefined) node.value = pair[1];
+		if (node && !state.configEdits[node.id] && pair[1] != null && node.value !== text(pair[1]))
+			node.value = pair[1];
 	});
 }
 function renderStatus(data) {
@@ -435,12 +622,7 @@ function renderStatus(data) {
 		clear(node);
 		node.appendChild(statusBadge(statusCode(data)));
 	}
-	var button = find('na-toggle');
-	if (button) {
-		button.textContent =
-			data.running === true ? _('Stop Auditor') : _('Start Auditor');
-		button.classList.toggle('na-btn-primary', data.running !== true);
-	}
+	renderSettings(data);
 	setText(
 		'na-connection',
 		state.paused
@@ -466,135 +648,99 @@ function coreStatus(data, status) {
 			: _('UNAVAILABLE');
 }
 
+function peakSample(history, key) {
+	return history.reduce(function (peak, sample) {
+		return sample[key] != null && (!peak || sample[key] > peak[key]) ? sample : peak;
+	}, null);
+}
+function pipelineView() {
+	var stages = el('div', { class: 'na-stages' });
+	[_('GDM1–4 Hardware Ports'), _('PPE Hardware Flow Table'), _('PCE Bypass Copy · CRSN 0x1b'),
+		_('QDMA0/1 RX16 Exclusive Ring')].forEach(function (label, index) {
+		if (index) stages.appendChild(svgEl('svg', {
+			class: 'na-arrow', viewBox: '0 0 24 12', 'aria-hidden': 'true',
+		}, [
+			svgEl('path', { class: 'na-flow', d: 'M1 6H21' }),
+			svgEl('path', { d: 'M17 2L22 6L17 10' }),
+		]));
+		stages.appendChild(el('div', { class: 'na-stage' }, [
+			el('strong', {}, label), el('span', { class: 'na-muted' }),
+			index === 3 ? el('div', { class: 'na-ring-meters', 'aria-hidden': 'true' }, [
+				progressBar(0), progressBar(0),
+			]) : null,
+		]));
+	});
+	return el('div', { id: 'na-pipeline' }, [
+		el('div', { class: 'na-empty', id: 'na-pipeline-notice' }),
+		el('div', { id: 'na-pipeline-body' }, [
+			stages,
+			svgEl('svg', { class: 'na-branches', viewBox: '0 0 100 20', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+				svgEl('path', { class: 'na-flow na-wide-branch', d: 'M88 0V7H16.5V20 M50 7V20 M83.5 7V20', 'vector-effect': 'non-scaling-stroke' }),
+				svgEl('path', { class: 'na-flow na-short-branch', d: 'M50 0V20 M50 7H16.5V20 M50 7H83.5V20', 'vector-effect': 'non-scaling-stroke' }),
+			]),
+			el('div', { class: 'na-core-grid' }, [
+				_('Core 4 · L3/L4 Behavior'), _('Core 5 · L7 + QUIC Decryption'), _('Core 6 · OAF Classification & Risk'),
+			].map(function (label) {
+				return el('div', { class: 'na-core' }, [
+					el('strong', {}, [coreDot(), label]),
+					el('div', { class: 'na-pill-line' }, [
+						el('span', { class: 'na-pill' }), el('span', { class: 'na-pill' }), el('span', { class: 'na-pill' }),
+					]),
+				]);
+			})),
+		]),
+	]);
+}
 function renderPipeline(data) {
-	var node = find('na-pipeline'),
-		values = stats(data),
-		header = data.hdr || {};
-	var core6 = data.core6 || {},
-		latest = state.history[state.history.length - 1] || {};
+	var node = find('na-pipeline'), notice = overviewNotice(data);
+	var body = find('na-pipeline-body'), message = find('na-pipeline-notice');
+	body.hidden = !!notice;
+	message.hidden = !notice;
+	message.textContent = notice;
+	if (notice) return;
+	var values = stats(data), header = data.hdr || {}, core6 = data.core6 || {};
+	var latest = state.history[state.history.length - 1] || {}, peak = peakSample(state.history, 'throughput');
+	var ratio = peak && peak.throughput ? clamp(latest.throughput / peak.throughput, 0, 1) : 0;
+	node.style.setProperty('--na-flow-width', fixed(1 + 3 * ratio, 2) + 'px');
+	node.style.setProperty('--na-flow-period', fixed(clamp(2 / (1 + Math.log(1 + n(latest.rx16Rate))), 0.2, 2), 2) + 's');
+	node.classList.toggle('na-moving', latest.rx16Rate > 0);
+	function reading(value, format) { return value == null ? '—' : (format || num)(value); }
+	var meters = node.querySelectorAll('.na-ring-meters .na-bar-track');
+	var rings = [256, 128].map(function (size, index) {
+		var dma = values['rx16_q' + index + '_dma'], cpu = values['rx16_q' + index + '_cpu'];
+		var label = _('Queue') + ' ' + num(index) + ': ';
+		meters[index].hidden = dma == null || cpu == null;
+		if (meters[index].hidden) return label + '—';
+		var used = ((n(dma) - n(cpu)) % size + size) % size;
+		meters[index].firstChild.style.width = (used * 100 / size) + '%';
+		return label + num(used) + '/' + num(size);
+	});
+	var stageValues = node.querySelectorAll('.na-stage .na-muted');
+	[
+		_('%s Mbps').format(reading(latest.throughput, fixed)),
+		_('%s bound · v4 %s / v6 %s').format(reading(values.foe_bound_total), reading(values.foe_v4_bound), reading(values.foe_v6_bound)),
+		_('%s pkt/s').format(reading(latest.dpiPacketRate, fixed)) + ' · ' + _('Residual: %s').format(reading(values.foe_dpi_marked)),
+		rings.join(' · '),
+	].forEach(function (label, index) { stageValues[index].textContent = label; });
 	var highestRisk = (data.clients || []).reduce(function (maximum, client) {
 		return Math.max(maximum, n(client.risk_score));
 	}, 0);
-	var decoded =
-		n(values.l7_tls) + n(values.l7_http) + n(values.l7_quic) + n(values.l7_dns);
-	var rings = [256, 128].map(function (size, index) {
-		var used =
-			n(values['rx16_q' + index + '_dma']) -
-			n(values['rx16_q' + index + '_cpu']);
-		return [((used % size) + size) % size, size];
+	var decoded = n(values.l7_tls) + n(values.l7_http) + n(values.l7_quic) + n(values.l7_dns);
+	var cores = node.querySelectorAll('.na-core');
+	[
+		[header.core4_state, [_('%s scans/s').format(reading(latest.scanRate, fixed)),
+			_('%s clients').format(reading(lanClientCount(data))), _('%s alerts').format(reading(values.alerts_total))]],
+		[header.core5_state, [_('%s packets').format(reading(values.rx16_pkts)),
+			_('%s L7').format(num(decoded)), _('%s clears').format(reading(values.dpi_clears_ok))]],
+		[core6.state, [_('%s classified').format(reading((data.oaf || {}).classified_events)),
+			_('%s rule hits').format(reading(core6.rule_hits_total)), _('Risk %s').format(num(highestRisk))]],
+	].forEach(function (core, index) {
+		var item = cores[index], pills = item.querySelectorAll('.na-pill');
+		item.firstChild.title = coreStatus(data, core[0]);
+		item.querySelector('.na-core-dot').classList.toggle('na-running', n(core[0]) === 2);
+		core[1].forEach(function (label, offset) { pills[offset].textContent = label; });
 	});
-	var stages = [
-		[_('GDM1–4 Hardware Ports'), _('%s Mbps').format(fixed(latest.throughput))],
-		[
-			_('PPE Hardware Flow Table'),
-			_('%s bound · v4 %s / v6 %s').format(
-				num(values.foe_bound_total),
-				num(values.foe_v4_bound),
-				num(values.foe_v6_bound),
-			),
-		],
-		[
-			_('PCE Bypass Copy · CRSN 0x1b'),
-			_('%s pkt/s').format(fixed(latest.dpiPacketRate)) +
-				' · ' +
-				_('Residual: %s').format(num(values.foe_dpi_marked)),
-		],
-		[
-			_('QDMA0/1 RX16 Exclusive Ring'),
-			'Q0 ' +
-				rings[0].join('/') +
-				' · Q1 ' +
-				rings[1].join('/') +
-				' · ' +
-				_('0 IRQ'),
-		],
-	];
-	var stageStrip = el('div', { class: 'na-stages' });
-	stages.forEach(function (stage, index) {
-		if (index)
-			stageStrip.appendChild(
-				svgEl(
-					'svg',
-					{
-						class: 'na-arrow' + (data.running === true ? ' na-running' : ''),
-						viewBox: '0 0 24 12',
-						'aria-hidden': 'true',
-					},
-					[
-						svgEl('path', { class: 'na-flow', d: 'M1 6H21' }),
-						svgEl('path', { d: 'M17 2L22 6L17 10' }),
-					],
-				),
-			);
-		stageStrip.appendChild(
-			el('div', { class: 'na-stage' }, [
-				el('strong', {}, stage[0]),
-				el('span', { class: 'na-muted' }, stage[1]),
-				index === 3
-					? el(
-							'div',
-							{ class: 'na-ring-meters', 'aria-hidden': 'true' },
-							rings.map(function (ring) {
-								return progressBar(ring[0] / ring[1]);
-							}),
-						)
-					: null,
-			]),
-		);
-	});
-	var cores = [
-		[
-			_('Core 4 · L3/L4 Behavior'),
-			header.core4_state,
-			[
-				_('%s scans/s').format(fixed(latest.scanRate)),
-				_('%s clients').format(num(values.active_clients)),
-				_('%s alerts').format(num(values.alerts_total)),
-			],
-		],
-		[
-			_('Core 5 · L7 + QUIC Decryption'),
-			header.core5_state,
-			[
-				_('%s packets').format(num(values.rx16_pkts)),
-				_('%s L7').format(num(decoded)),
-				_('%s clears').format(num(values.dpi_clears_ok)),
-			],
-		],
-		[
-			_('Core 6 · OAF Classification & Risk'),
-			core6.state,
-			[
-				_('%s classified').format(num((data.oaf || {}).classified_events)),
-				_('%s rule hits').format(num(core6.rule_hits_total)),
-				_('Risk %s').format(num(highestRisk)),
-			],
-			_('Active rules') + ': ' + num(core6.rules_active),
-		],
-	];
-	clear(node);
-	node.appendChild(stageStrip);
-	node.appendChild(
-		el(
-			'div',
-			{ class: 'na-core-grid' },
-			cores.map(function (core) {
-				return el('div', { class: 'na-core', title: core[3] }, [
-					el('strong', { title: coreStatus(data, core[1]) }, [
-						coreDot(core[1]),
-						core[0],
-					]),
-					el(
-						'div',
-						{ class: 'na-pill-line' },
-						core[2].map(function (metric) {
-							return el('span', { class: 'na-pill' }, metric);
-						}),
-					),
-				]);
-			}),
-		),
-	);
+	cores[2].title = _('Active rules') + ': ' + reading(core6.rules_active);
 }
 
 function progressBar(proportion) {
@@ -606,202 +752,111 @@ function progressBar(proportion) {
 	]);
 }
 
-function chartPath(points) {
-	if (!points.length) return '';
-	var path = 'M ' + points[0][0] + ' ' + points[0][1];
-	for (var index = 1; index < points.length; index++) {
-		var previous = points[index - 1],
-			current = points[index],
-			middle = (previous[0] + current[0]) / 2;
-		path +=
-			' C ' +
-			middle +
-			' ' +
-			previous[1] +
-			' ' +
-			middle +
-			' ' +
-			current[1] +
-			' ' +
-			current[0] +
-			' ' +
-			current[1];
-	}
-	return path;
-}
-function renderCharts() {
-	var node = find('na-throughput-chart'),
-		history = state.history;
-	if (!history.length) return;
-	var latest = history[history.length - 1],
-		width = node.clientWidth || 560;
-	var height = 175,
-		left = 40,
-		right = width - 36;
-	var svg = svgEl('svg', {
-		viewBox: '0 0 ' + width + ' ' + height,
-		height: height,
-		role: 'img',
-		'aria-label': _('Real-time throughput and bypass sampling trend'),
+var trendSeries = [
+	['throughput', _('Hardware forwarding throughput'), _('%s Mbps'), 'var(--na-primary)'],
+	['rx16Rate', _('RX16 bypass sampling'), _('%s pkt/s'), 'var(--na-purple)'],
+	['dpiRate', _('DPI auto-clear rate'), _('%s /s'), 'var(--na-teal)'],
+];
+function trendPlot() {
+	var ticks = [0, 0.5, 1].map(function () {
+		return svgEl('g', { class: 'na-trend-tick' }, [
+			svgEl('line', { class: 'na-chart-grid' }),
+			svgText('', { 'text-anchor': 'end', class: 'na-chart-text' }),
+			svgText('', { class: 'na-chart-text' }),
+		]);
 	});
-	var series = [
-		[
-			'throughput',
-			'#3979ed',
-			_('Hardware forwarding throughput'),
-			_('%s Mbps'),
-		],
-		['rx16Rate', '#9465eb', _('RX16 bypass sampling'), _('%s pkt/s')],
-		['dpiRate', '#0d9488', _('DPI auto-clear rate'), _('%s /s')],
-		['foeBound', '#d97706', _('PPE bound flows'), '%s'],
-	];
-	var peak = Math.max.apply(
-		null,
-		history.map(function (item) {
-			return item.throughput;
-		}),
-	);
-	var rateMax = history.reduce(function (maximum, item) {
-		return Math.max(maximum, item.rx16Rate, item.dpiRate);
-	}, 1);
-	var flowMax = history.reduce(function (maximum, item) {
-		return Math.max(maximum, item.foeBound);
-	}, 1);
-	var upper = [15, 72],
-		lower = [95, 154],
-		throughputMax = Math.max(0.1, peak);
-	function grid(bounds, maximum, unit, rightMaximum) {
-		var digits = rightMaximum ? (maximum >= 10 ? 0 : 1) : 2;
-		svg.appendChild(
-			svgText(unit, { x: left, y: bounds[0] - 4, class: 'na-chart-text' }),
-		);
-		if (rightMaximum)
-			svg.appendChild(
-				svgText(_('Flows'), {
-					x: right,
-					y: bounds[0] - 4,
-					class: 'na-chart-text',
-					'text-anchor': 'end',
-				}),
-			);
-		[0, 0.5, 1].forEach(function (ratio) {
-			var y = bounds[1] - ratio * (bounds[1] - bounds[0]);
-			svg.appendChild(
-				svgEl('line', {
-					x1: left,
-					x2: right,
-					y1: y,
-					y2: y,
-					class: 'na-chart-grid',
-				}),
-			);
-			svg.appendChild(
-				svgText(fixed(maximum * ratio, digits), {
-					x: left - 5,
-					y: y + 3,
-					class: 'na-chart-text',
-					'text-anchor': 'end',
-				}),
-			);
-			if (rightMaximum && (ratio !== 0.5 || rightMaximum % 2 === 0))
-				svg.appendChild(
-					svgText(fixed(rightMaximum * ratio, 0), {
-						x: right + 4,
-						y: y + 3,
-						class: 'na-chart-text',
-					}),
-				);
-		});
-	}
-	grid(upper, throughputMax, _('Mbps'));
-	grid(lower, rateMax, _('Packets/s'), flowMax);
-	series.forEach(function (item, index) {
-		var bounds = index ? lower : upper;
-		var maximum = !index ? throughputMax : index === 3 ? flowMax : rateMax;
-		var points = history.map(function (sample) {
-			return [
-				right -
-					(right - left) * clamp((latest.time - sample.time) / 120000, 0, 1),
-				bounds[1] -
-					(bounds[1] - bounds[0]) * clamp(sample[item[0]] / maximum, 0, 1),
-			];
-		});
-		var path = chartPath(points),
-			end = points[points.length - 1];
-		if (index < 2)
-			svg.appendChild(
-				svgEl('path', {
-					d:
-						path +
-						' L ' +
-						end[0] +
-						' ' +
-						bounds[1] +
-						' H ' +
-						points[0][0] +
-						' Z',
-					fill: item[1],
-					'fill-opacity': '.14',
-				}),
-			);
-		svg.appendChild(
-			svgEl('path', { d: path, class: 'na-chart-line', stroke: item[1] }),
-		);
-		svg.appendChild(
-			svgEl('circle', { cx: end[0], cy: end[1], r: 2.4, fill: item[1] }),
-		);
-	});
-	[_('−120s'), _('−60s'), _('Now')].forEach(function (label, index) {
-		svg.appendChild(
-			svgText(label, {
-				x: left + ((right - left) * index) / 2,
-				y: 170,
-				class: 'na-chart-text',
-				'text-anchor': ['start', 'middle', 'end'][index],
-			}),
-		);
-	});
-	clear(node);
-	node.appendChild(svg);
-	find('na-throughput-kpis').replaceChildren(
-		...[
-			[_('Current'), latest.throughput],
-			[_('Peak'), peak],
-		].map(function (item) {
-			return el('span', { class: 'na-kpi' }, [
-				item[0],
-				el('strong', {}, _('%s Mbps').format(fixed(item[1]))),
+	return svgEl('svg', { role: 'img', 'aria-label': _('Real-time throughput and bypass sampling trend') }, [
+		svgText(_('Mbps'), { x: 0, y: 12, class: 'na-chart-text' }),
+		svgText(_('Rate (/s)'), { x: '100%', y: 12, 'text-anchor': 'end', class: 'na-chart-text' }),
+		svgEl('g', {}, ticks),
+		svgEl('g', {}, trendSeries.map(function (series) {
+			return svgEl('g', { class: 'na-trend-series' }, [
+				svgEl('path', { class: 'na-chart-line', stroke: series[3] }),
+				svgEl('circle', { r: 2.5, fill: series[3] }),
 			]);
-		}),
-	);
-	var legend = find('na-throughput-legend');
-	clear(legend);
-	series.forEach(function (item, index) {
-		legend.appendChild(
-			el('span', { class: 'na-legend-item' }, [
-				swatch(item[1]),
-				item[2] +
-					' ' +
-					(index === 3
-						? num(latest[item[0]])
-						: item[3].format(fixed(latest[item[0]]))),
-			]),
-		);
-	});
+		})),
+		svgEl('g', { class: 'na-trend-peak' }, [
+			svgEl('circle', { r: 3.5 }), svgText('', { class: 'na-chart-text' }),
+		]),
+		svgText('', { class: 'na-chart-text na-trend-notice', x: '50%', y: '50%', 'text-anchor': 'middle' }),
+		svgEl('g', {}, [_('−120s'), _('−60s'), _('Now')].map(function (label, index) {
+			return svgText(label, { class: 'na-chart-text na-trend-time', 'text-anchor': ['start', 'middle', 'end'][index] });
+		})),
+	]);
 }
-
+function renderCharts(data) {
+	var node = find('na-throughput-chart'), svg = node.firstChild;
+	var notice = overviewNotice(data), history = notice ? [] : state.history;
+	var latest = history[history.length - 1] || {}, peak = peakSample(history, 'throughput');
+	var width = node.clientWidth || 560, left = Math.min(50, width / 5), right = width - left;
+	var height = node.clientHeight || 200, bottom = height - 24;
+	var mbpsMax = Math.max(1, peak ? peak.throughput : 0);
+	var rateMax = history.reduce(function (maximum, sample) {
+		return Math.max(maximum, n(sample.rx16Rate), n(sample.dpiRate));
+	}, 1);
+	function timeX(sample) { return right - (right - left) * (latest.time - sample.time) / 120000; }
+	function valueY(value, maximum) { return bottom - (bottom - 30) * value / maximum; }
+	function valueLabel(series, value) { return value == null ? '—' : series[2].format(fixed(value)); }
+	svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+	svg.querySelectorAll('.na-trend-tick').forEach(function (tick, index) {
+		var grid = tick.children[0], mbps = tick.children[1], rate = tick.children[2];
+		var y = valueY(index, 2);
+		grid.setAttribute('x1', left);
+		grid.setAttribute('x2', right);
+		grid.setAttribute('y1', y);
+		grid.setAttribute('y2', y);
+		mbps.setAttribute('x', left - 5);
+		rate.setAttribute('x', right + 5);
+		mbps.setAttribute('y', y + 3);
+		rate.setAttribute('y', y + 3);
+		mbps.textContent = fixed(index * mbpsMax / 2, mbpsMax < 10 ? 1 : 0);
+		rate.textContent = fixed(index * rateMax / 2, rateMax < 10 ? 1 : 0);
+	});
+	svg.querySelectorAll('.na-trend-time').forEach(function (tick, index) {
+		tick.setAttribute('x', left + (right - left) * index / 2);
+		tick.setAttribute('y', height - 5);
+	});
+	var legends = find('na-throughput-legend').querySelectorAll('strong'), hasSamples = false;
+	svg.querySelectorAll('.na-trend-series').forEach(function (group, index) {
+		var series = trendSeries[index], key = series[0], maximum = index === 0 ? mbpsMax : rateMax;
+		var path = '', move = true, end = group.lastChild;
+		history.forEach(function (sample) {
+			if (sample[key] == null) { move = true; return; }
+			path += (move ? 'M' : 'L') + fixed(timeX(sample)) + ' ' + fixed(valueY(sample[key], maximum));
+			move = false;
+			hasSamples = true;
+		});
+		group.firstChild.setAttribute('d', path);
+		end.setAttribute('visibility', latest[key] == null ? 'hidden' : 'visible');
+		if (latest[key] != null) {
+			end.setAttribute('cx', right);
+			end.setAttribute('cy', valueY(latest[key], maximum));
+		}
+		legends[index].textContent = valueLabel(series, latest[key]);
+	});
+	var marker = svg.querySelector('.na-trend-peak'), peakLabel = valueLabel(trendSeries[0], peak && peak.throughput);
+	marker.setAttribute('visibility', peak ? 'visible' : 'hidden');
+	if (peak) {
+		var peakX = timeX(peak), peakY = valueY(peak.throughput, mbpsMax), onRight = peakX > width / 2;
+		marker.firstChild.setAttribute('cx', peakX);
+		marker.firstChild.setAttribute('cy', peakY);
+		marker.lastChild.setAttribute('x', peakX + (onRight ? -5 : 5));
+		marker.lastChild.setAttribute('y', peakY - 7);
+		marker.lastChild.setAttribute('text-anchor', onRight ? 'end' : 'start');
+		marker.lastChild.textContent = _('Peak') + ' ' + peakLabel;
+	}
+	svg.querySelector('.na-trend-notice').textContent = notice || (hasSamples ? '' : _('Collecting samples…'));
+	var kpis = find('na-throughput-kpis').querySelectorAll('strong');
+	kpis[0].textContent = valueLabel(trendSeries[0], latest.throughput);
+	kpis[1].textContent = peakLabel;
+	kpis[2].textContent = latest.foeBound == null ? '—' : num(latest.foeBound);
+}
 function observePlots() {
 	if (state.plotObserver) state.plotObserver.disconnect();
 	state.plotObserver = new ResizeObserver(function (entries) {
-		entries.forEach(function (entry) {
-			if (!entry.contentRect.width || state.tab !== 'overview') return;
-			if (entry.target.id === 'na-throughput-chart') renderCharts();
-			else renderTimeline(state.data);
-		});
+		if (entries[0].contentRect.width && state.tab === 'overview') renderCharts(state.data);
 	});
-	['na-throughput-chart', 'na-timeline'].forEach(function (id) {
-		state.plotObserver.observe(find(id));
-	});
+	state.plotObserver.observe(find('na-throughput-chart'));
 }
 
 function swatch(color) {
@@ -815,443 +870,432 @@ function swatch(color) {
 function protocolMatches(event, protocol) {
 	var key = engine(event);
 	return (
-		key === protocol ||
+		key === protocol || event.l7 === protocol || event.proto === protocol ||
 		(protocol === 'QUIC' && (key === 'QUIC_SNI' || key === 'QUIC_INIT'))
 	);
 }
 
 function categoryColor(key) {
-	if (key === 'other') return '#64748b';
+	if (key === 'other') return 'var(--na-muted)';
 	var index = 0;
 	for (var offset = 0; offset < key.length; offset++)
-		index = (index * 31 + key.charCodeAt(offset)) % (categoryColors.length - 1);
+		index = (index * 31 + key.charCodeAt(offset)) % categoryColors.length;
 	return categoryColors[index];
 }
 
-function renderComposition(data) {
-	var events = data.events || [];
-	var protocols = protocolGroups.map(function (group) {
-		return {
-			label: group[1],
-			color: group[3],
-			hits: events.filter(function (event) {
-				return group[2].includes(engine(event));
-			}).length,
-			action: function () {
-				jumpToStream('protocol', group[0]);
-			},
-		};
-	});
-	var categories = state.composition === 'category';
-	var items = categories
-		? categoryRows(data)
-				.map(function (item) {
-					var key = categoryKey(item);
-					return {
-						label: item.name,
-						hits: n(item.hits),
-						bytes: item.bytes,
-						color: categoryColor(key),
-						action: function () {
-							jumpToStream('category', key);
-						},
-					};
-				})
-				.filter(function (item) {
-					return item.hits > 0;
-				})
-		: engines
-				.concat(otherEngines)
-				.map(function (item) {
-					return {
-						label: protocolLabel(item[0]),
-						color: item[1],
-						hits: events.filter(function (event) {
-							return engine(event) === item[0];
-						}).length,
-						action: function () {
-							jumpToStream('protocol', item[0]);
-						},
-					};
-				})
-				.filter(function (item) {
-					return item.hits > 0;
-				});
-	var chart = find('na-donut'),
-		legend = find('na-donut-legend'),
-		footer = find('na-protocol-footer');
-	var signature = JSON.stringify([state.composition, items]);
-	if (
-		chart.dataset.signature !== signature &&
-		!legend.contains(document.activeElement)
-	) {
-		chart.dataset.signature = signature;
-		var svg = svgEl('svg', {
-			viewBox: '0 0 140 140',
-			role: 'img',
-			'aria-label': categories
-				? _('OAF category distribution')
-				: _('L7 protocol distribution'),
-		});
-		var total = items.reduce(function (sum, item) {
-			return sum + item.hits;
-		}, 0);
-		var totalBytes = items.reduce(function (sum, item) {
-			return sum + n(item.bytes);
-		}, 0);
-		var circumference = 2 * Math.PI * 56,
-			offset = 0;
-		var ring = { cx: 70, cy: 70, r: 56, 'stroke-width': 15, fill: 'none' };
-		svg.appendChild(
-			svgEl('circle', Object.assign({ stroke: 'var(--na-border)' }, ring)),
-		);
-		clear(legend);
-		items.forEach(function (item) {
-			if (item.hits) {
-				var length = (item.hits / total) * circumference;
-				svg.appendChild(
-					svgEl(
-						'circle',
-						Object.assign(
-							{
-								stroke: item.color,
-								'stroke-dasharray':
-									length + ' ' + Math.max(0, circumference - length),
-								'stroke-dashoffset': -offset,
-								transform: 'rotate(-90 70 70)',
-							},
-							ring,
-						),
-						[
-							svgEl('title', {}, [
-								item.label +
-									' · ' +
-									num(item.hits) +
-									' · ' +
-									share(item.hits, total),
-							]),
-						],
-					),
-				);
-				offset += length;
-			}
-			legend.appendChild(
-				button(
-					[
-						el('span', {}, [swatch(item.color), el('span', {}, item.label)]),
-						el('span', {}, num(item.hits)),
-						el('span', { class: 'na-muted' }, share(item.hits, total)),
-					],
-					item.action,
-					{
-						class: 'na-legend-item',
-						title:
-							item.bytes == null
-								? undefined
-								: bytes(item.bytes) + ' · ' + share(item.bytes, totalBytes),
-					},
-				),
-			);
-		});
-		if (!items.length)
-			legend.appendChild(
-				el('span', { class: 'na-muted' }, _('No matching records')),
-			);
-		svg.appendChild(
-			svgText(num(total), {
-				x: 70,
-				y: 70,
-				class: 'na-donut-center',
-				'text-anchor': 'middle',
-			}),
-		);
-		svg.appendChild(
-			svgText(_('Events'), {
-				x: 70,
-				y: 87,
-				class: 'na-donut-caption',
-				'text-anchor': 'middle',
-			}),
-		);
-		clear(chart);
-		chart.appendChild(svg);
-	}
-	find('na-category-prompt').hidden =
-		!categories || (data.oaf || {}).loaded === true;
-	['category', 'protocol'].forEach(function (mode) {
-		find('na-composition-' + mode).setAttribute(
-			'aria-pressed',
-			String(state.composition === mode),
-		);
-	});
-	var footerSignature = JSON.stringify(protocols);
-	if (
-		footer.dataset.signature === footerSignature ||
-		footer.contains(document.activeElement)
-	)
-		return;
-	footer.dataset.signature = footerSignature;
-	clear(footer);
-	protocols.forEach(function (item) {
-		footer.appendChild(
-			button(
-				[swatch(item.color), item.label + ' ' + num(item.hits)],
-				item.action,
-				{ class: 'na-legend-item' },
-			),
-		);
-	});
+function coverageRing() {
+	var ring = { cx: 70, cy: 70, r: 58, 'stroke-width': 13, fill: 'none' };
+	return el('div', { id: 'na-donut', class: 'na-donut' }, [
+		svgEl('svg', { viewBox: '0 0 140 140', role: 'img', 'aria-label': _('Identification coverage') }, [
+			svgEl('circle', Object.assign({}, ring, { class: 'na-ring-base' })),
+			svgEl('circle', Object.assign({}, ring, { class: 'na-ring-classified', pathLength: 100,
+				transform: 'rotate(-90 70 70)' })),
+			svgText('', { x: 70, y: 68, 'text-anchor': 'middle', class: 'na-donut-center' }),
+			svgText(_('Identification coverage'), { x: 70, y: 85, 'text-anchor': 'middle', class: 'na-donut-caption' }),
+		]),
+	]);
 }
-
-function renderDeviceMatrix(data) {
-	var target = find('na-device-matrix'),
-		devices = new Map();
-	function device(ip) {
-		if (!devices.has(ip))
-			devices.set(ip, {
-				ip: ip,
-				host: dhcp(data, ip),
-				risk: 0,
-				flows: 0,
-				total: 0,
-				apps: new Map(),
+function compositionRows(data, categories) {
+	if (!categories) {
+		var hits = new Map();
+		(data.events || []).forEach(function (event) { countKey(hits, engine(event)); });
+		return engines.concat(otherEngines).filter(function (item) { return hits.has(item[0]); })
+			.map(function (item) {
+				return { key: item[0], label: protocolLabel(item[0]), hits: hits.get(item[0]), color: item[1] };
 			});
-		return devices.get(ip);
 	}
-	(data.clients || []).forEach(function (client) {
-		if (!client.ip) return;
-		var item = device(client.ip);
-		item.flows = n(client.active_flows);
-		item.risk = n(client.risk_score);
+	var ranked = (data.categories || []).filter(function (item) { return n(item.hits) > 0; })
+		.sort(function (first, second) { return n(second.hits) - n(first.hits); });
+	var rows = ranked.slice(0, 6).map(function (item) {
+		var key = categoryKey({ cat_name: item.name, cat_id: item.cat_id });
+		return { key: key, label: item.name, hits: n(item.hits), bytes: item.bytes, color: categoryColor(key) };
 	});
-	function add(ip, entry, hits) {
-		var app = Boolean(entry.app_name),
-			key = app ? appKey(entry) : categoryKey(entry);
-		var item = device(ip);
-		if (!item.apps.has(key))
-			item.apps.set(key, {
-				filter: app ? 'app' : 'category',
-				key: key,
-				color: categoryColor(categoryKey(entry)),
-				label: entry.app_name || entry.cat_name || _('Regular web / Other'),
-				hits: 0,
-			});
-		item.apps.get(key).hits += hits;
-		item.total += hits;
-	}
-	var covered = new Set();
-	(data.sankey_edges || []).forEach(function (edge) {
-		if (!edge.client_ip || n(edge.hits) <= 0) return;
-		covered.add(edge.client_ip);
-		add(edge.client_ip, edge, n(edge.hits));
+	var remainder = ranked.slice(6).reduce(function (sum, item) {
+		return sum + n(item.hits);
+	}, n((data.oaf || {}).unclassified_events));
+	if (rows.length || remainder) rows.push({
+		key: ranked.length > 6 ? null : 'other', label: _('Other'), hits: remainder, color: categoryColor('other'),
 	});
-	(data.events || []).forEach(function (event) {
-		if (event.src_ip && !covered.has(event.src_ip)) add(event.src_ip, event, 1);
-	});
-	var visible = Array.from(devices.values())
-		.sort(function (first, second) {
-			return (
-				(second.total || second.flows) - (first.total || first.flows) ||
-				second.flows - first.flows
-			);
-		})
-		.slice(0, 8)
-		.map(function (item) {
-			item.apps = Array.from(item.apps.values()).sort(function (first, second) {
-				return second.hits - first.hits;
-			});
-			return item;
-		});
-	var signature = JSON.stringify(visible);
-	if (
-		target.dataset.signature === signature ||
-		target.contains(document.activeElement) ||
-		(target.dataset.signature && target.matches(':hover'))
-	)
-		return;
-	target.dataset.signature = signature;
-	clear(target);
-	if (!visible.length) target.appendChild(empty(_('No client flows yet')));
-	visible.forEach(function (item) {
-		var meter = el(
-			'div',
-			{ class: 'na-bar-track na-device-meter' },
-			item.apps.map(function (app) {
-				return el('span', {
-					title:
-						app.label +
-						' · ' +
-						num(app.hits) +
-						' · ' +
-						share(app.hits, item.total),
-					style:
-						'width:' +
-						(app.hits / item.total) * 100 +
-						'%;background:' +
-						app.color,
-				});
-			}),
-		);
-		var chips = el(
-			'div',
-			{ class: 'na-pill-line' },
-			item.apps.map(function (app) {
-				return button(
-					[swatch(app.color), el('span', {}, app.label + ' ' + num(app.hits))],
-					function () {
-						jumpToStream(app.filter, app.key, item.ip);
-					},
-					{ class: 'na-legend-item na-app-chip' },
-				);
-			}),
-		);
-		var risk = item.risk >= 70 ? 'err' : item.risk >= 30 ? 'warn' : 'ok';
-		var count = item.total
-			? _('%s events').format(num(item.total))
-			: _('%s flows').format(num(item.flows));
-		target.appendChild(
-			el('article', { class: 'na-device-row' }, [
-				el('div', { class: 'na-device-head' }, [
-					button(
-						[
-							el('strong', {}, item.host || item.ip),
-							item.host ? badge(_('DHCP'), 'ok') : null,
-							item.host ? el('span', { class: 'na-muted' }, item.ip) : null,
-						],
-						function () {
-							jumpToStream('client', item.ip);
-						},
-						{ class: 'na-link' },
-					),
-					el('span', { class: 'na-pill' }, [
-						count,
-						badge(_('Risk %s').format(num(item.risk)), risk),
-					]),
-				]),
-				item.total
-					? meter
-					: el('span', { class: 'na-muted' }, _('No matching records')),
-				item.total ? chips : null,
-			]),
-		);
-	});
+	return rows;
 }
-
-function renderTimeline(data) {
-	var node = find('na-timeline'),
-		events = data.events || [],
-		count = 24,
-		duration = 96000;
-	var latest = events.reduce(
-		function (maximum, event) {
-			return Math.max(maximum, n(event.ts_ms));
-		},
-		n(stats(data).uptime_ms),
-	);
-	var buckets = Array.from({ length: count }, function () {
-		return new Map();
-	});
-	var hasEvents = false;
-	events.forEach(function (event) {
-		var age = latest - n(event.ts_ms),
-			key = engine(event);
-		if (
-			event.ts_ms != null &&
-			age < duration &&
-			engines.some(function (item) {
-				return item[0] === key;
-			})
-		) {
-			countKey(buckets[count - 1 - Math.floor(age / (duration / count))], key);
-			hasEvents = true;
+function renderBreakdown(list, rows, field) {
+	var previous = new Map(), focused = document.activeElement;
+	Array.from(list.children).forEach(function (row) { previous.set(row.dataset.key, row); });
+	var total = rows.reduce(function (sum, item) { return sum + item.hits; }, 0);
+	rows.forEach(function (item, index) {
+		var key = field + ':' + item.key, row = previous.get(key);
+		if (!row) {
+			var content = [el('span', { class: 'na-ellipsis' }), progressBar(0), el('span', { class: 'na-bar-count' })];
+			var attrs = { class: 'na-bar-row na-breakdown-row', 'data-key': key };
+			row = item.key == null ? el('div', attrs, content) : button(content, function () {
+				jumpToStream(field, item.key);
+			}, attrs);
 		}
+		previous.delete(key);
+		if (list.children[index] !== row) list.insertBefore(row, list.children[index] || null);
+		var percent = share(item.hits, total);
+		row.firstChild.textContent = item.label;
+		row.title = item.label + (item.bytes == null ? '' : ' · ' + bytes(item.bytes));
+		row.style.setProperty('--na-bar-accent', item.color);
+		row.children[1].firstChild.style.width = percent;
+		row.lastChild.textContent = num(item.hits) + ' · ' + percent;
 	});
-	var maximum = buckets.reduce(function (limit, bucket) {
-		var total = 0;
-		bucket.forEach(function (hits) {
-			total += hits;
-		});
-		return Math.max(limit, total);
-	}, 1);
-	var width = node.clientWidth || 430,
-		height = 68,
-		left = 22,
-		right = width - 1,
-		bottom = 48;
-	var slot = (right - left) / count,
-		bar = Math.min(14, slot * 0.65);
-	var svg = svgEl('svg', {
-		viewBox: '0 0 ' + width + ' ' + height,
-		height: height,
-		role: 'img',
-		'aria-label': _('Stacked event timeline'),
-	});
-	[8, 28, bottom].forEach(function (y) {
-		svg.appendChild(
-			svgEl('line', {
-				x1: left,
-				x2: right,
-				y1: y,
-				y2: y,
-				class: 'na-chart-grid',
-			}),
-		);
-	});
-	if (hasEvents)
-		svg.appendChild(
-			svgText(num(maximum), {
-				x: left - 4,
-				y: 11,
-				'text-anchor': 'end',
-				class: 'na-chart-text',
-			}),
-		);
-	else
-		svg.appendChild(
-			svgText(_('No recent events'), {
-				x: width / 2,
-				y: 25,
-				'text-anchor': 'middle',
-				class: 'na-chart-text',
-			}),
-		);
-	buckets.forEach(function (bucket, index) {
-		var y = bottom;
-		engines.forEach(function (item) {
-			var hits = bucket.get(item[0]);
-			if (!hits) return;
-			var size = (hits * 40) / maximum;
-			y -= size;
-			svg.appendChild(
-				svgEl(
-					'rect',
-					{
-						x: left + index * slot + (slot - bar) / 2,
-						y: y,
-						width: bar,
-						height: size,
-						fill: item[1],
-					},
-					[svgEl('title', {}, [protocolLabel(item[0]) + ' · ' + num(hits)])],
-				),
-			);
-		});
-	});
-	[90, 60, 30, 0].forEach(function (age) {
-		svg.appendChild(
-			svgText(age ? _('−%s s').format(age) : _('Now'), {
-				x: right - ((right - left) * age) / (duration / 1000),
-				y: 63,
-				'text-anchor': age ? 'middle' : 'end',
-				class: 'na-chart-text',
-			}),
-		);
-	});
-	clear(node);
-	node.appendChild(svg);
+	previous.forEach(function (row) { row.remove(); });
+	if (list.contains(focused) && focused !== document.activeElement) focused.focus();
 }
-function renderDomains(data) {
-	var node = find('na-domains');
+function renderComposition(data) {
+	var notice = overviewNotice(data), categories = state.composition === 'category', oaf = data.oaf || {};
+	var coverage = notice ? null : coveragePercent(oaf);
+	var chart = find('na-donut'), percent = coverage == null ? '—' : _('%s%%').format(fixed(coverage));
+	chart.classList.toggle('na-has-total', coverage != null);
+	chart.querySelector('.na-ring-classified').setAttribute('stroke-dasharray', (coverage || 0) + ' ' + (100 - (coverage || 0)));
+	chart.querySelector('.na-donut-center').textContent = percent;
+	chart.firstChild.setAttribute('aria-label', _('Identification coverage') + ': ' + percent);
+	setText('na-classified', !notice && oaf.classified_events != null ? num(oaf.classified_events) : '—');
+	setText('na-unclassified', !notice && oaf.unclassified_events != null ? num(oaf.unclassified_events) : '—');
+	var rows = notice ? [] : compositionRows(data, categories);
+	renderBreakdown(find('na-donut-legend'), rows, state.composition);
+	setText('na-composition-scope', categories ? _('Category breakdown') : _('Protocols in the live event ring'));
+	var message = find('na-composition-notice');
+	message.textContent = notice || (rows.length ? '' : _('No matching records'));
+	message.hidden = !message.textContent;
+	find('na-category-prompt').hidden = !!notice || !categories || oaf.loaded === true;
+	['category', 'protocol'].forEach(function (mode) {
+		find('na-composition-' + mode).setAttribute('aria-pressed', String(state.composition === mode));
+	});
+	var counters = find('na-protocol-footer').querySelectorAll('button');
+	protocolGroups.forEach(function (group, index) {
+		var value = stats(data)[group[2]];
+		counters[index].disabled = !!notice || value == null;
+		counters[index].lastChild.textContent = counters[index].disabled ? '—' : num(value);
+	});
+}
+
+function keyedRows(parent, items, keyOf, draw) {
+	var wanted = new Set(items.map(keyOf)), existing = new Map(), focused = document.activeElement;
+	Array.from(parent.children).forEach(function (child) {
+		if (wanted.has(child.dataset.key)) existing.set(child.dataset.key, child);
+		else child.remove();
+	});
+	items.forEach(function (item, index) {
+		var key = keyOf(item), child = draw(item, existing.get(key));
+		if (!existing.has(key)) child.dataset.key = key;
+		if (parent.children[index] !== child) parent.insertBefore(child, parent.children[index] || null);
+	});
+	if (focused && parent.contains(focused) && focused !== document.activeElement) focused.focus({ preventScroll: true });
+}
+function itemKey(item) { return item.key; }
+function byHits(first, second) {
+	return second.hits - first.hits || first.key.localeCompare(second.key);
+}
+function clientApplications(ring) {
+	if (ring.apps) return ring.apps;
+	var devices = new Map(), covered = new Set();
+	function add(ip, item, hits) {
+		var key = item.app_name ? appKey(item) : categoryKey(item);
+		if (!devices.has(ip)) devices.set(ip, new Map());
+		var apps = devices.get(ip);
+		if (!apps.has(key)) apps.set(key, {
+			key: key, label: item.app_name || item.cat_name || _('Regular web / Other'), hits: 0,
+		});
+		apps.get(key).hits += hits;
+	}
+	(ring.data.sankey_edges || []).forEach(function (edge) {
+		var hits = n(edge.hits);
+		if (!edge.client_ip || hits <= 0) return;
+		add(edge.client_ip, edge, hits);
+		covered.add(edge.client_ip);
+	});
+	ring.rows.forEach(function (row) {
+		var ip = row.event.src_ip;
+		if (ip && !covered.has(ip)) add(ip, row.event, 1);
+	});
+	ring.apps = devices;
+	return devices;
+}
+function foldFlowNodes(nodes) {
+	nodes.sort(byHits);
+	if (nodes.length > 8) {
+		var members = nodes.splice(7);
+		nodes.push({ key: '@other', label: _('Other'), members: members,
+			hits: members.reduce(function (sum, item) { return sum + item.hits; }, 0) });
+	}
+	return nodes;
+}
+function flowModel(ring) {
+	if (ring.flow) return ring.flow;
+	var devices = clientApplications(ring), clients = [], apps = new Map();
+	devices.forEach(function (entries, ip) {
+		if (!isLanClient(ring.data, ip)) return;
+		var total = 0;
+		entries.forEach(function (app) {
+			if (!apps.has(app.key)) apps.set(app.key, { key: app.key, label: app.label, hits: 0 });
+			apps.get(app.key).hits += app.hits;
+			total += app.hits;
+		});
+		clients.push({ key: ip, label: dhcp(ring.data, ip) || ip, hits: total });
+	});
+	var left = foldFlowNodes(clients), right = foldFlowNodes(Array.from(apps.values()));
+	function indexes(nodes) {
+		var index = new Map();
+		nodes.forEach(function (node, position) {
+			(node.members || [node]).forEach(function (member) { index.set(member.key, position); });
+		});
+		return index;
+	}
+	var leftIndex = indexes(left), rightIndex = indexes(right);
+	var matrix = left.map(function () { return right.map(function () { return 0; }); });
+	leftIndex.forEach(function (position, ip) {
+		devices.get(ip).forEach(function (app) { matrix[position][rightIndex.get(app.key)] += app.hits; });
+	});
+	ring.flow = { left: left, right: right, leftIndex: leftIndex, matrix: matrix };
+	return ring.flow;
+}
+function flowClientKey(model, ip) {
+	return model.leftIndex.has(ip) ? model.left[model.leftIndex.get(ip)].key : ip;
+}
+function hasFlowClient(model, key) {
+	return key === '@other' ? model.left.some(function (item) { return item.key === key; }) : model.leftIndex.has(key);
+}
+function highlightFlow(graph, model, hovered) {
+	var hover = (hovered === undefined ? graph.querySelector('.na-flow-node:hover') : hovered) ||
+		graph.querySelector('.na-flow-node:focus-visible');
+	var side = hover ? hover.dataset.side : 'left';
+	var key = hover ? hover.dataset.key : flowClientKey(model, state.previewClient);
+	graph.querySelectorAll('.na-flow-band').forEach(function (band) {
+		var related = key && band.dataset[side] === key;
+		band.classList.toggle('na-related', !!related);
+		band.classList.toggle('na-dim', !!key && !related);
+	});
+}
+function openFlowApp(key) {
+	jumpToStream(key.indexOf('app:') === 0 ? 'app' : 'category', key);
+}
+function flowColumn(column, nodes, side, model) {
+	keyedRows(column, nodes, itemKey, function (item, node) {
+		if (!node) {
+			node = button([el('span', { class: 'na-ellipsis' }), el('small')], function () {
+				if (side === 'left') setPreviewClient(state.previewClient === item.key ? '' : item.key);
+				else if (item.key !== '@other') openFlowApp(item.key);
+				else {
+					var picker = find('na-flow-picker');
+					picker.hidden = !picker.hidden;
+					picker.dataset.page = '0';
+					renderDeviceMatrix(state.data);
+					if (!picker.hidden) picker.firstChild.focus();
+				}
+			}, { class: 'na-flow-node', 'data-side': side });
+		}
+		var title = item.label + (side === 'left' && item.key !== '@other' && item.label !== item.key ? ' (' + item.key + ')' : '');
+		node.title = title + ' · ' + _('%s hits').format(num(item.hits));
+		node.firstChild.textContent = item.label;
+		node.lastChild.textContent = num(item.hits);
+		node.style.setProperty('--na-accent', side === 'left' ? 'var(--na-primary)' : categoryColor(item.key === '@other' ? 'other' : item.key));
+		if (side === 'left') {
+			node.setAttribute('aria-pressed', String(state.previewClient === item.key));
+			node.classList.toggle('na-selected', flowClientKey(model, state.previewClient) === item.key);
+		}
+		else if (item.key === '@other') {
+			node.setAttribute('aria-controls', 'na-flow-picker');
+			node.setAttribute('aria-expanded', String(!find('na-flow-picker').hidden));
+		}
+		return node;
+	});
+}
+function flowBands(svg, model, height) {
+	var left = model.left, right = model.right;
+	function labels(nodes) { return nodes.map(function (item) { return [item.key, item.label]; }); }
+	var signature = JSON.stringify([labels(left), labels(right), model.matrix]);
+	if (svg.dataset.signature === signature) return;
+	svg.dataset.signature = signature;
+	svg.setAttribute('viewBox', '0 0 100 ' + height);
+	var links = [], outgoing = left.map(function () { return 0; }), incoming = right.map(function () { return 0; });
+	model.matrix.forEach(function (row, from) {
+		row.forEach(function (hits, to) {
+			if (!hits) return;
+			var weight = Math.sqrt(hits);
+			links.push({ from: from, to: to, hits: hits, weight: weight });
+			outgoing[from] += weight;
+			incoming[to] += weight;
+		});
+	});
+	var scale = 22 / Math.max.apply(null, outgoing.concat(incoming));
+	outgoing.fill(0); incoming.fill(0);
+	links.forEach(function (link) {
+		link.width = Math.max(1, link.weight * scale);
+		outgoing[link.from] += link.width;
+		incoming[link.to] += link.width;
+	});
+	function offsets(sizes) {
+		return sizes.map(function (size, index) { return (index + 0.5) * height / sizes.length - size / 2; });
+	}
+	var starts = offsets(outgoing), ends = offsets(incoming);
+	clear(svg);
+	links.forEach(function (link) {
+		var from = left[link.from], to = right[link.to];
+		var start = starts[link.from], end = ends[link.to], width = link.width;
+		var path = 'M0,' + start + ' C50,' + start + ' 50,' + end + ' 100,' + end +
+			' v' + width + ' C50,' + (end + width) + ' 50,' + (start + width) + ' 0,' + (start + width) + ' Z';
+		svg.appendChild(svgEl('path', { class: 'na-flow-band', d: path, 'data-left': from.key, 'data-right': to.key,
+			fill: categoryColor(to.key === '@other' ? 'other' : to.key) },
+			[svgEl('title', {}, [_('%s → %s · %s hits').format(from.label, to.label, num(link.hits))])]));
+		starts[link.from] += width;
+		ends[link.to] += width;
+	});
+}
+function flowView() {
+	function highlight(event) {
+		if (!state.liveRing) return;
+		var graph = event.currentTarget, hovered;
+		if (event.type === 'mouseover' || event.type === 'mouseout') {
+			var target = event.type === 'mouseover' ? event.target : event.relatedTarget;
+			hovered = target && target.closest && graph.contains(target) ? target.closest('.na-flow-node') : null;
+		}
+		highlightFlow(graph, flowModel(state.liveRing), hovered);
+	}
+	function page(step) {
+		var picker = find('na-flow-picker');
+		picker.dataset.page = String(n(picker.dataset.page) + step);
+		renderDeviceMatrix(state.data);
+	}
+	return el('div', { id: 'na-device-matrix' }, [
+		el('div', { class: 'na-flow-graph', mouseover: highlight, mouseout: highlight, focusin: highlight, focusout: highlight }, [
+			el('div', { class: 'na-flow-nodes' }),
+			svgEl('svg', { preserveAspectRatio: 'none', role: 'img', 'aria-label': _('Client to application Sankey') }),
+			el('div', { class: 'na-flow-nodes' }),
+		]),
+		el('div', { class: 'na-toolbar-group na-flow-picker', id: 'na-flow-picker', hidden: true }, [
+			el('select', { 'aria-label': _('Application / Category'), change: function () {
+				if (this.value) openFlowApp(this.value);
+			} }),
+			button(_('Previous'), function () { page(-1); }), button(_('Next'), function () { page(1); }),
+		]),
+		el('div', { class: 'na-empty' }),
+	]);
+}
+function renderDeviceMatrix(data) {
+	var target = find('na-device-matrix'), graph = target.firstChild, picker = find('na-flow-picker');
+	var notice = overviewNotice(data), model = !notice && state.liveRing && flowModel(state.liveRing);
+	if (model && state.previewClient && !hasFlowClient(model, state.previewClient) &&
+		!(state.liveRing.queuedClient === state.previewClient && state.liveRing.queuedRows.length && isLanClient(data, state.previewClient)) &&
+		!(state.previewFrozen && hasFlowClient(flowModel(state.previewFrozen), state.previewClient))) state.previewClient = '';
+	graph.hidden = !model || !model.left.length;
+	target.lastChild.hidden = !graph.hidden;
+	if (graph.hidden) {
+		target.lastChild.textContent = notice || _('No client flows yet');
+		picker.hidden = true;
+		return;
+	}
+	var height = Math.max(80, 36 * Math.max(model.left.length, model.right.length));
+	graph.style.height = height + 'px';
+	var members = model.right[model.right.length - 1].members;
+	if (!members) picker.hidden = true;
+	if (!picker.hidden) {
+		var page = clamp(picker.dataset.page, 0, Math.ceil(members.length / 32) - 1), start = page * 32;
+		picker.dataset.page = String(page);
+		updateFilterSelect(picker.firstChild, new Map(members.slice(start, start + 32).map(function (item) {
+			return [item.key, item.label];
+		})), '', _('Application / Category'));
+		picker.children[1].hidden = picker.children[2].hidden = members.length <= 32;
+		picker.children[1].disabled = !page;
+		picker.children[2].disabled = start + 32 >= members.length;
+	}
+	flowColumn(graph.firstChild, model.left, 'left', model);
+	flowColumn(graph.lastChild, model.right, 'right', model);
+	flowBands(graph.children[1], model, height);
+	highlightFlow(graph, model);
+}
+
+function recordProtocolHeat(data) {
+	var buckets = state.heatBuckets, lastSecond = Math.floor(state.lastTime / 1000);
+	var events = data.events || [], sequenced = events.every(function (event) { return event.seq != null; });
+	var cursor = sequenced ? state.heatSequence : null, newest = cursor;
+	if (cursor == null) buckets.clear();
+	buckets.forEach(function (counts, second) {
+		if (second <= lastSecond - 60) buckets.delete(second);
+	});
+	events.forEach(function (event) {
+		var sequence = n(event.seq) >>> 0;
+		if (cursor != null && ((sequence - cursor) | 0) <= 0) return;
+		if (newest == null || ((sequence - newest) | 0) > 0) newest = sequence;
+		var instant = eventTime(data, event, true), second = Math.floor(instant / 1000);
+		if (instant == null || second <= lastSecond - 60 || second > lastSecond) return;
+		var key = engine(event);
+		if (!engines.some(function (item) { return item[0] === key; })) return;
+		if (!buckets.has(second)) buckets.set(second, new Map());
+		countKey(buckets.get(second), key);
+	});
+	state.heatSequence = sequenced ? newest : null;
+}
+function heatmapRow(item) {
+	var label = protocolLabel(item[0]), cells = [];
+	function openStream() { jumpToStream('protocol', item[0]); }
+	for (var second = 0; second < 60; second++)
+		cells.push(button('', openStream, { class: 'na-heat-cell', tabindex: second === 59 ? 0 : -1 }));
+	return el('div', { class: 'na-heat-row', style: '--na-heat-color:' + item[1] }, [
+		el('span', { class: 'na-heat-label' }, [label, el('small', { class: 'na-meta' })]),
+		el('div', { class: 'na-heat-bins', role: 'group', 'aria-label': label,
+			focusin: function (event) {
+				var previous = this.querySelector('[tabindex="0"]');
+				if (previous) previous.tabIndex = -1;
+				event.target.tabIndex = 0;
+			},
+			keydown: function (event) {
+				var index = cells.indexOf(event.target);
+				var next = { Home: 0, End: 59, ArrowLeft: index - 1, ArrowRight: index + 1 }[event.key];
+				if (index < 0 || next == null) return;
+				event.preventDefault();
+				cells[clamp(next, 0, 59)].focus();
+			},
+		}, cells),
+	]);
+}
+function renderTimeline(data) {
+	var node = find('na-timeline'), notice = overviewNotice(data);
+	if (!node.firstChild) {
+		node.appendChild(el('div', { class: 'na-heat-grid' }, engines.map(heatmapRow).concat([
+			el('div', { class: 'na-heat-axis' }, [
+				el('span', {}, _('−60s')), el('span', {}, _('−%s s').format(30)), el('span', {}, _('Now')),
+			]),
+			el('div', { class: 'na-heat-scale', 'aria-label': _('Events per second') }, [
+				el('span', {}, num(0)), el('span', { class: 'na-heat-ramp', 'aria-hidden': 'true' }), el('span'),
+			]),
+		])));
+		node.appendChild(el('div', { class: 'na-empty' }));
+	}
+	var grid = node.firstChild, message = node.lastChild;
+	grid.hidden = !!notice;
+	if (notice) {
+		message.textContent = notice;
+		message.hidden = false;
+		return;
+	}
+	var start = Math.floor(state.lastTime / 1000) - 59, maximum = 0, columns = [];
+	for (var second = start; second < start + 60; second++) {
+		var bucket = state.heatBuckets.get(second);
+		if (bucket) bucket.forEach(function (hits) { maximum = Math.max(maximum, hits); });
+		columns.push({ time: new Date(second * 1000).toLocaleTimeString(), counts: bucket });
+	}
+	engines.forEach(function (item, index) {
+		var row = grid.children[index], cells = row.lastChild.children;
+		var label = protocolLabel(item[0]), total = 0;
+		columns.forEach(function (column, offset) {
+			var hits = column.counts ? column.counts.get(item[0]) || 0 : 0;
+			total += hits;
+			var cell = cells[offset];
+			cell.title = _('%s · %s · %s events').format(label, column.time, num(hits));
+			cell.style.setProperty('--na-intensity', hits ? fixed(0.2 + 0.8 * Math.sqrt(hits / maximum), 2) : '0');
+		});
+		row.firstChild.lastChild.textContent = num(total);
+	});
+	var scale = grid.lastChild;
+	scale.lastChild.textContent = num(maximum);
+	scale.classList.toggle('na-zero', maximum === 0);
+	message.textContent = maximum ? '' : _('No recent events');
+	message.hidden = !!maximum;
+}
+function renderDomains(data, targetId) {
+	var node = find(targetId || 'na-domains');
 	if (!node) return;
 	var aggregate = Object.create(null);
 	(data.events || []).forEach(function (event) {
@@ -1271,7 +1315,7 @@ function renderDomains(data) {
 				clients: new Set(),
 			};
 		aggregate[host].count++;
-		aggregate[host].clients.add(event.src_ip);
+		if (isLanClient(data, event.src_ip)) aggregate[host].clients.add(event.src_ip);
 		countKey(aggregate[host].protocols, engine(event));
 		if (event.app_name) countKey(aggregate[host].apps, event.app_name);
 	});
@@ -1294,7 +1338,7 @@ function renderDomains(data) {
 	);
 	if (
 		node.dataset.signature === signature ||
-		node.contains(document.activeElement)
+		(node.contains(document.activeElement) && (!targetId || hosts.length))
 	)
 		return;
 	node.dataset.signature = signature;
@@ -1346,9 +1390,10 @@ function renderDomains(data) {
 	});
 }
 function renderAnalytics(data) {
-	renderCharts();
+	renderCharts(data);
 	renderComposition(data);
-	renderDomains(data);
+	var live = overviewNotice(data) ? {} : data;
+	renderDomains(live, 'na-overview-domains');
 	renderDeviceMatrix(data);
 	renderTimeline(data);
 }
@@ -1384,78 +1429,44 @@ function categoryRows(data) {
 	});
 }
 function renderRankings(data) {
-	var categories = categoryRows(data),
-		oaf = data.oaf || {};
-	var total = categories.reduce(function (sum, item) {
-		return sum + n(item.hits);
-	}, 0);
-	function shareCell(hits, denominator) {
-		var ratio = share(hits, denominator);
-		return el('td', {}, [
-			el('span', { class: 'na-bar-track na-share' }, [
-				el('span', { class: 'na-bar-fill', style: 'width:' + ratio }),
-			]),
-			ratio,
-		]);
+	var categories = categoryRows(data);
+	var total = categories.reduce(function (sum, item) { return sum + n(item.hits); }, 0);
+
+	function renderRows(nodeId, items, field, denominator, key) {
+		var node = find(nodeId);
+		if (!node) return;
+		clear(node);
+		items = items.filter(function (item) { return n(item.hits) > 0; });
+		if (!items.length) {
+			node.appendChild(empty(_('No matching records')));
+			return;
+		}
+		items.slice(0, 8).forEach(function (item) {
+			node.appendChild(button([
+				el('span', { class: 'na-rank-name' }, [
+					el('strong', {}, item.name),
+					item.cat_name ? el('small', {}, item.cat_name) : null,
+				]),
+				progressBar(denominator ? n(item.hits) / denominator : 0),
+				el('span', { class: 'na-bar-count' },
+					num(item.hits) + ' · ' + share(item.hits, denominator)),
+			], function () {
+				jumpToStream(field, key(item));
+			}, { class: 'na-bar-row na-rank-row' }));
+		});
 	}
-	var catNode = find('na-category-table'),
-		appNode = find('na-app-table');
-	clear(catNode);
-	clear(appNode);
-	catNode.appendChild(
-		table(
-			[_('Category'), _('Event hits'), _('Estimated traffic'), _('Share')],
-			categories.map(function (item) {
-				return el('tr', {}, [
-					el('td', {}, [
-						button(
-							item.name,
-							function () {
-								jumpToStream('category', categoryKey(item));
-							},
-							{ class: 'na-link' },
-						),
-					]),
-					cell(num(item.hits)),
-					cell(item.bytes == null ? '—' : bytes(item.bytes)),
-					shareCell(item.hits, total),
-				]);
-			}),
-		),
+
+	renderRows(
+		'na-app-table',
+		(data.top_apps || []).slice().sort(function (a, b) {
+			return n(b.hits) - n(a.hits);
+		}),
+		'app',
+		n((data.oaf || {}).classified_events),
+		function (item) { return appKey({ app_name: item.name, app_id: item.app_id }); },
 	);
-	appNode.appendChild(
-		table(
-			[
-				_('Application'),
-				_('Category'),
-				_('Application ID'),
-				_('Event hits'),
-				_('Estimated traffic'),
-				_('Share'),
-			],
-			(data.top_apps || []).map(function (item) {
-				return el('tr', {}, [
-					el('td', {}, [
-						button(
-							item.name,
-							function () {
-								jumpToStream(
-									'app',
-									appKey({ app_name: item.name, app_id: item.app_id }),
-								);
-							},
-							{ class: 'na-link' },
-						),
-					]),
-					cell(item.cat_name),
-					cell(item.app_id),
-					cell(num(item.hits)),
-					cell(bytes(item.bytes)),
-					shareCell(item.hits, oaf.classified_events),
-				]);
-			}),
-		),
-	);
+	renderRows('na-category-table', categories, 'category', total, categoryKey);
+	renderDomains(data);
 }
 function eventMatches(event) {
 	var hay = [
@@ -1520,6 +1531,9 @@ function renderFilters() {
 		filters.push([_('Protocol'), protocolLabel(state.protocol), 'protocol']);
 	var protocol = find('na-protocol');
 	if (protocol) protocol.value = state.protocol;
+	state.root.querySelectorAll('.na-proto-pills button').forEach(function (button) {
+		button.setAttribute('aria-pressed', String(button.dataset.protocol === state.protocol));
+	});
 	var categories = categoryOptions(state.data);
 	if (state.category)
 		filters.push([
@@ -1583,34 +1597,243 @@ function renderFilters() {
 		node.appendChild(chip);
 	});
 }
-function eventTime(data, event) {
-	if (event.ts_ms == null || !stats(data).uptime_ms) return '—';
-	return new Date(
-		state.lastTime - Math.max(0, n(stats(data).uptime_ms) - n(event.ts_ms)),
-	).toLocaleTimeString();
+function eventTime(data, event, milliseconds, observedAt) {
+	var uptime = stats(data).uptime_ms;
+	var age = n(uptime) - n(event.ts_ms);
+	if (age < -0x80000000) age += 0x100000000;
+	var instant = event.recorded != null ? event.recorded * 1000
+		: event.ts_ms == null || uptime == null ? null
+		: (observedAt == null ? state.lastTime : observedAt) - Math.max(0, age);
+	if (milliseconds) return instant;
+	if (instant == null) return '—';
+	var date = new Date(instant);
+	return event.recorded != null ? date.toLocaleString() : date.toLocaleTimeString();
 }
 function eventEngineLabel(event) {
 	return event.sni_decrypted && engine(event) === 'QUIC_SNI'
 		? _('QUIC SNI · decrypted')
 		: protocolLabel(engine(event));
 }
-function eventHeaders(preview) {
+function eventHeaders() {
 	return [
 		_('Time / Sequence'),
-		preview ? _('LAN client (DHCP)') : _('LAN client'),
+		_('LAN client'),
 		_('Application / Category'),
 		_('Domain / Address'),
 		_('Detection engine'),
 		_('DPI state'),
 	];
 }
+function historyPresets() {
+	var custom = el('input', {
+		type: 'number', id: 'na-retention-custom', min: 1, max: 720, step: 1,
+		input: retentionEdited,
+	});
+	var preset = el('select', { id: 'na-retention', change: function () {
+		find('na-retention-custom-field').hidden = this.value !== 'custom';
+		retentionEdited();
+	} }, [
+		option('0', _('Off (delete history)')),
+		option('6', _('%s hours').format(6)),
+		option('12', _('%s hours').format(12)),
+		option('24', _('%s hours').format(24)),
+		option('custom', _('Custom retention (hours)')),
+	]);
+	return el('div', { class: 'na-field-grid' }, [
+		el('label', { class: 'na-field' }, [_('Retention'), preset]),
+		el('label', { class: 'na-field', id: 'na-retention-custom-field' }, [
+			_('Custom retention (hours)'), custom,
+		]),
+	]);
+}
+function updateRetention(hours) {
+	var preset = find('na-retention');
+	if (!preset || state.retentionDirty) return;
+	var custom = [0, 6, 12, 24].indexOf(hours) < 0;
+	preset.value = custom ? 'custom' : String(hours);
+	find('na-retention-custom-field').hidden = !custom;
+	find('na-retention-custom').value = hours || state.lastHistoryHours;
+}
+function confirmRetention(hours) {
+	return hours !== 0 || !n(state.data.history_hours) || window.confirm(_('Delete all locally retained events?'));
+}
+function setHistory(hours) {
+	return historySave(hours).then(function (result) {
+		if (!result || !result.ok) throw new Error(translateArchiveError());
+		state.data.history_hours = hours;
+		archive.selected = hours > 0;
+		archive.key = '';
+		archive.filters = '';
+		find('na-source').value = archive.selected ? 'archive' : 'live';
+		if (state.tab === 'stream' || !find('na-status')) renderEvents(state.data);
+	}, function () {
+		throw new Error(translateArchiveError());
+	});
+}
+function historyControls() {
+	return el('div', { class: 'na-stack' }, [
+		el('select', {id:'na-source', 'aria-label':_('Event source'), change:function () {
+			archive.selected = this.value === 'archive'; archive.key = ''; archive.filters = '';
+			renderEvents(state.data);
+		}}, [option('live', _('Live ring (latest 512)')), option('archive', _('Local history'))]),
+		el('div', { id:'na-history-nav', class:'na-toolbar-group' })
+	]);
+}
+function translateArchiveError() { return _('Local history unavailable. Check storage and the collector in NPU diagnostics.'); }
+function loadArchive(data) {
+	var nav = find('na-history-nav'), node = find('na-events');
+	var search = state.filter.trim().toLowerCase();
+	var hosts = Object.keys(data.dhcp_hosts || {}).filter(function (ip) {
+		return search && data.dhcp_hosts[ip].toLowerCase().includes(search);
+	});
+	var filters = [search,state.client,state.domain,state.category,state.app,state.protocol,hosts];
+	var sig = JSON.stringify(filters);
+	if (archive.filters !== sig) {
+		archive.filters = sig; archive.before = 0; archive.previous = [];
+	}
+	var key = JSON.stringify([archive.before, sig, data.history_hours, Math.floor(Date.now() / 10000)]);
+	if (archive.key === key) return;
+	var keepRows = archive.rows.length && archive.page === archive.before && archive.lastFilters === sig;
+	archive.key = key;
+	archive.page = archive.before;
+	archive.lastFilters = sig;
+	if (!keepRows || !data.history_hours) {
+		archive.rows = [];
+		clear(nav); clear(node);
+	}
+	if (!data.history_hours) { node.textContent = _('Enable retention to collect local history.'); return; }
+	if (!keepRows) node.textContent = _('Loading…');
+	historyRead.apply(null, [archive.before].concat(filters)).then(function (res) {
+		if (archive.key !== key || !archive.selected) return;
+		if (res.error || !Array.isArray(res.events)) throw Error();
+		archive.rows = res.events;
+		clear(nav);
+		drawEventRows(data, res.events);
+		if (res.lost) nav.appendChild(el('small', {}, _('Missed between collections: %s').format(res.lost)));
+		function control(label, action, disabled) {
+			var b = button(label, action); b.disabled = disabled; nav.appendChild(b);
+		}
+		control(_('Previous'), function () { archive.before = archive.previous.pop(); loadArchive(data); }, !archive.previous.length);
+		control(_('Next'), function () { archive.previous.push(archive.before); archive.before = res.events[res.events.length-1].archive_id; loadArchive(data); }, !res.more);
+		control(_('Refresh'), function () { archive.key = ''; loadArchive(data); }, false);
+	}).catch(function () {
+		if (archive.key === key && archive.selected) { node.textContent = translateArchiveError(); archive.key = ''; }
+	});
+}
+function setPreviewClient(value) {
+	state.previewClient = value;
+	renderDeviceMatrix(state.data);
+	renderEvents(state.data, true);
+}
+function previewBatch(ring, client, queued) {
+	var rows = [], model = client === '@other' && flowModel(ring);
+	for (var index = 0; index < ring.rows.length && rows.length < 8; index++) {
+		var item = ring.rows[index], ip = item.event.src_ip;
+		if (!client || client === ip || (model && flowClientKey(model, ip) === client)) rows.push(item);
+	}
+	if (!queued || !queued.length) return rows;
+	var seen = new Set(rows.map(itemKey));
+	queued.forEach(function (item) {
+		if (!seen.has(item.key) && (!model || flowClientKey(model, item.event.src_ip) === client)) rows.push(item);
+	});
+	return rows.sort(recentFirst.bind(null, ring)).slice(0, 8);
+}
+function previewCard() {
+	return overviewCard(_('Real-time event stream'),
+		el('div', { class: 'na-toolbar na-preview-controls' }, [
+			el('select', { id: 'na-preview-client', 'aria-label': _('LAN client (DHCP)'),
+				change: function () { setPreviewClient(this.value); } }),
+			button(_('Pause'), function () {
+				state.previewFrozen = state.previewFrozen ? null : state.liveRing;
+				state.previewPending = 0;
+				setPreviewClient(state.previewClient);
+			}, { id: 'na-preview-pause', 'aria-controls': 'na-preview', 'aria-pressed': 'false' }),
+			el('small', { id: 'na-preview-pending', class: 'na-muted', role: 'status' }),
+			button(_('View all logs') + ' →', function () { jumpToStream('protocol', 'ALL'); }, { class: 'na-link' }),
+		]), [
+			el('div', { id: 'na-preview', class: 'na-preview' }, [
+				el('ul', { class: 'na-feed' }), el('div', { class: 'na-empty' }),
+			]),
+		]);
+}
+function previewRow(ring, item, row, previous) {
+	var event = item.event;
+	if (!row) {
+		var instant = eventTime(ring.data, event, false, ring.time);
+		row = el('li', { class: newInRing(previous, event, item.key) ? 'na-feed-row na-arrived' : 'na-feed-row' }, [
+			el('small', { title: instant + (event.seq == null ? '' : ' · #' + event.seq) }, instant),
+			el('strong'), el('span', { class: 'na-badge' }), el('span', { class: 'na-feed-domain' }), el('span', { class: 'na-feed-app' }),
+		]);
+	}
+	function label(index, value, title) {
+		var part = row.children[index];
+		if (part.textContent !== value) part.textContent = value;
+		if (part.title !== title) part.title = title;
+	}
+	var host = dhcp(ring.data, event.src_ip), source = endpoint(event.src_ip, event.src_port);
+	var destination = endpoint(event.dst_ip, event.dst_port), app = event.app_name || event.cat_name || _('Regular web / Other');
+	label(1, host || event.src_ip || '—', [host, source].filter(Boolean).join(' · '));
+	label(2, eventEngineLabel(event), eventEngineLabel(event) + ' · ' + (event.dpi_cleared ? _('DPI cleared') : _('DPI pending')));
+	var group = engines.find(function (item) { return item[0] === engine(event); });
+	row.children[2].style.setProperty('--na-accent', group ? group[1] : 'var(--na-muted)');
+	label(3, event.host || destination || '—', [event.host, destination].filter(Boolean).join(' · '));
+	label(4, app, event.app_name && event.cat_name ? app + ' · ' + event.cat_name : app);
+	return row;
+}
+function renderPreview(data) {
+	var node = find('na-preview'), list = node.firstChild, message = node.lastChild;
+	var pause = find('na-preview-pause'), select = find('na-preview-client');
+	var ring = state.previewFrozen || state.liveRing, notice = overviewNotice(data), frozen = !!state.previewFrozen;
+	pause.disabled = select.disabled = !!notice;
+	pause.textContent = frozen ? _('Resume') : _('Pause');
+	pause.setAttribute('aria-pressed', String(frozen));
+	var pending = frozen ? _('%s new events').format(num(state.previewPending)) : '';
+	var counter = find('na-preview-pending');
+	if (counter.textContent !== pending) counter.textContent = pending;
+	if (notice || !ring) {
+		clear(list);
+		list._ring = null;
+		updateFilterSelect(select, new Map(), '', _('All clients'));
+		message.textContent = notice || _('No recent events');
+		message.hidden = false;
+		return;
+	}
+	if (list._ring === ring && list.dataset.client === state.previewClient) return;
+	var previous = list._ring, clients = new Set(), model = flowModel(ring);
+	var filtered = ring.queuedClient === state.previewClient ? ring.queuedRows : previewBatch(ring, state.previewClient);
+	var hasOther = false;
+	ring.rows.forEach(function (item) {
+		var ip = item.event.src_ip, group = flowClientKey(model, ip);
+		if (isLanClient(ring.data, ip)) clients.add(ip);
+		if (group === '@other') hasOther = true;
+	});
+	if (state.previewClient && state.previewClient !== '@other') clients.add(state.previewClient);
+	var options = new Map(Array.from(clients).sort().map(function (ip) {
+		var host = dhcp(ring.data, ip);
+		return [ip, host ? host + ' (' + ip + ')' : ip];
+	}));
+	if (hasOther || state.previewClient === '@other') options.set('@other', _('Other clients'));
+	updateFilterSelect(select, options, state.previewClient, _('All clients'));
+	if (previous && previous.epoch !== ring.epoch) { clear(list); previous = null; }
+	keyedRows(list, filtered, itemKey, function (item, row) { return previewRow(ring, item, row, previous); });
+	list._ring = ring;
+	list.dataset.client = state.previewClient;
+	message.textContent = state.previewClient ? _('No matching records') : _('No recent events');
+	message.hidden = !!filtered.length;
+}
 function renderEvents(data, preview) {
-	var node = find(preview ? 'na-preview' : 'na-events');
+	if (preview) return renderPreview(data);
+	renderFilters();
+	if (archive.selected) return loadArchive(data);
+	clear(find('na-history-nav'));
+	drawEventRows(data, sortedEvents(data).filter(eventMatches));
+}
+function drawEventRows(data, records) {
+	var node = find('na-events');
 	if (!node) return;
-	if (!preview) renderFilters();
-	var records = sortedEvents(data);
-	var headers = eventHeaders(preview);
-	var rows = (preview ? records.slice(0, 8) : records.filter(eventMatches)).map(
+
+	var headers = eventHeaders();
+	var rows = records.map(
 		function (event) {
 			var identity = clientIdentity(
 				data,
@@ -1649,17 +1872,13 @@ function renderEvents(data, preview) {
 			]);
 		},
 	);
-	if (preview)
-		rows.forEach(function (row) {
-			Array.from(row.cells).forEach(function (cell, index) {
-				cell.dataset.label = headers[index];
-			});
-		});
 	var left = node.firstChild ? node.firstChild.scrollLeft : 0;
 	var body = table(headers, rows);
 	clear(node);
 	node.appendChild(body);
 	body.scrollLeft = left;
+	if (!rows.length && !archive.selected)
+		node.appendChild(el('small', {}, _('Rankings use cumulative hits. Matching details may have left the latest 512 events. Search local history if retention was enabled.')));
 }
 function saveDownload(filename, blob) {
 	var url = URL.createObjectURL(blob);
@@ -1691,8 +1910,7 @@ function exportCsv() {
 			_('DPI state'),
 		],
 	];
-	sortedEvents(state.data)
-		.filter(eventMatches)
+	(archive.selected ? archive.rows : sortedEvents(state.data).filter(eventMatches))
 		.forEach(function (event) {
 			lines.push([
 				eventTime(state.data, event),
@@ -1723,175 +1941,143 @@ function exportCsv() {
 	);
 }
 function riskColor(score) {
-	return score >= 70 ? '#dc2626' : score >= 30 ? '#d97706' : '#16a34a';
+	return score >= 70 ? 'var(--na-critical)' : score >= 30 ? 'var(--na-warning)' : 'var(--na-success)';
 }
-function gauge(score) {
-	var radius = 24,
-		circumference = 2 * Math.PI * radius,
-		svg = svgEl('svg', {
-			class: 'na-gauge',
-			viewBox: '0 0 62 62',
-			role: 'img',
-			'aria-label': _('Risk score'),
-		});
-	svg.appendChild(
-		svgEl('circle', { cx: 31, cy: 31, r: radius, class: 'na-gauge-track' }),
-	);
-	svg.appendChild(
-		svgEl('circle', {
-			cx: 31,
-			cy: 31,
-			r: radius,
-			class: 'na-gauge-value',
-			stroke: riskColor(score),
-			'stroke-dasharray': circumference,
-			'stroke-dashoffset': circumference * (1 - clamp(score, 0, 100) / 100),
-		}),
-	);
-	svg.appendChild(svgText(score, { x: 31, y: 31, class: 'na-gauge-text' }));
-	return svg;
+function clientProfiles() {
+	var headers = [_('Client'), _('Risk score'), _('Active flows'), _('New events per poll (40s)'),
+		_('Application mix'), _('Alert tags')];
+	return card(_('Active client risk profiles'), [
+		el('div', { id: 'na-clients', class: 'na-empty', hidden: true }),
+		el('div', { id: 'na-client-table', class: 'na-table na-profile-table' }, [
+			el('table', {}, [
+				el('thead', {}, [el('tr', {}, headers.map(function (label) { return el('th', { scope: 'col' }, label); }))]),
+				el('tbody'),
+				el('tbody', { hidden: true }, [el('tr', {}, [el('td', { colspan: headers.length }, [
+					button('', function () {
+						this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'));
+						renderClients(state.data);
+					}, { class: 'na-link na-remote-toggle', 'aria-expanded': 'false', 'aria-controls': 'na-remote-rows' }),
+				])])]),
+				el('tbody', { id: 'na-remote-rows', hidden: true }),
+			]),
+		]),
+	]);
 }
-function renderClients(data) {
-	var node = find('na-clients');
-	if (!node) return;
-	var clientTable = find('na-client-table');
-	clear(node);
-	clear(clientTable);
-	var clients = (data.clients || []).slice().sort(function (a, b) {
-		return (
-			n(b.risk_score) - n(a.risk_score) || n(b.active_flows) - n(a.active_flows)
-		);
-	});
-	if (!clients.length) {
-		node.appendChild(
-			el('div', { class: 'na-empty' }, _('No active LAN clients detected')),
-		);
+function clientSpark(cell, series, now) {
+	var points = [], maximum = 1, spark = cell.firstChild;
+	if (series) for (var index = 0; index < series.points.length; index++) {
+		var point = series.points[(series.next + index) % series.points.length];
+		if (!point || now - point.time > 40000) continue;
+		points.push(point);
+		maximum = Math.max(maximum, point.hits);
+	}
+	spark.style.visibility = points.length ? 'visible' : 'hidden';
+	if (!points.length) {
+		cell.lastChild.textContent = '—';
+		cell.title = _('Collecting samples…');
 		return;
 	}
-	function selectClient(ip) {
-		jumpToStream('client', ip);
+	var coordinates = points.map(function (point) {
+		return [fixed(99 - 98 * (now - point.time) / 40000), fixed(22 - 20 * point.hits / maximum)];
+	});
+	var last = coordinates[coordinates.length - 1], hits = points[points.length - 1].hits;
+	spark.firstChild.setAttribute('points', coordinates.join(' '));
+	spark.lastChild.setAttribute('cx', last[0]);
+	spark.lastChild.setAttribute('cy', last[1]);
+	cell.lastChild.textContent = num(hits);
+	cell.title = _('%s new events').format(num(hits));
+}
+function clientMix(cell, apps) {
+	var segments = apps ? Array.from(apps.values()).sort(byHits) : [];
+	if (segments.length > 4) {
+		var rest = segments.splice(4);
+		segments.push({ key: '@other', label: _('Other'),
+			hits: rest.reduce(function (sum, item) { return sum + item.hits; }, 0) });
 	}
-	var topByClient = new Map();
-	(data.sankey_edges || []).forEach(function (item) {
-		if (
-			!item.app_name ||
-			(topByClient.has(item.client_ip) &&
-				n(topByClient.get(item.client_ip).hits) >= n(item.hits))
-		)
-			return;
-		topByClient.set(item.client_ip, item);
-	});
-	clientTable.appendChild(
-		table(
-			[
-				_('LAN client'),
-				_('Top application'),
-				_('Risk score'),
-				_('Active flows'),
-				_('5s new'),
-				_('Unique ports'),
-				_('Unique IPs'),
-			],
-			clients.map(function (client) {
-				return el('tr', {}, [
-					el('td', {}, [
-						el(
-							'button',
-							{
-								class: 'na-btn',
-								type: 'button',
-								click: function () {
-									selectClient(client.ip);
-								},
-							},
-							clientIdentity(data, client.ip),
-						),
-					]),
-					cell(
-						topByClient.has(client.ip)
-							? appName(topByClient.get(client.ip))
-							: '—',
-					),
-					cell(client.risk_score),
-					cell(client.active_flows),
-					cell(client.new_flows_win),
-					cell(client.uniq_dports),
-					cell(client.uniq_dips),
-				]);
-			}),
-		),
-	);
-	var grid = el('div', { class: 'na-client-grid' });
-	clients.forEach(function (client) {
-		var score = clamp(client.risk_score, 0, 100),
-			tags = [];
-		if (n(client.port_scan_hits) > 0) tags.push([_('Port scan'), '']);
-		if (n(client.high_fanout_hits) > 0) tags.push([_('High fanout'), '']);
-		if (n(client.flow_flood_hits) > 0)
-			tags.push([_('Connection flood'), 'red']);
-		if (n(client.watch_hits) > 0) tags.push([_('Rule hit'), 'red']);
-		var card = el(
-			'article',
-			{
-				class: 'na-client ' + (state.client === client.ip ? 'na-selected' : ''),
-			},
-			[
-				el('div', { class: 'na-client-head' }, [
-					el('span', { class: 'na-client-ip' }, [
-						clientIdentity(data, client.ip),
-					]),
-					badge(
-						_('Risk %s').format(score),
-						score >= 70 ? 'err' : score >= 30 ? 'warn' : 'ok',
-					),
-				]),
-				el('div', { class: 'na-client-body' }, [
-					gauge(score),
-					el('div', { class: 'na-client-stats' }, [
-						el('span', { class: 'na-stat' }, [
-							_('Active flows'),
-							el('strong', {}, num(client.active_flows)),
-						]),
-						el('span', { class: 'na-stat' }, [
-							_('5s new'),
-							el('strong', {}, num(client.new_flows_win)),
-						]),
-						el('span', { class: 'na-stat' }, [
-							_('Unique ports'),
-							el('strong', {}, num(client.uniq_dports)),
-						]),
-						el('span', { class: 'na-stat' }, [
-							_('Unique IPs'),
-							el('strong', {}, num(client.uniq_dips)),
-						]),
-					]),
-				]),
-				el(
-					'div',
-					{ class: 'na-tags' },
-					tags.map(function (tag) {
-						return el('span', { class: 'na-tag ' + tag[1] }, tag[0]);
-					}),
-				),
-				topByClient.has(client.ip)
-					? badge(appName(topByClient.get(client.ip)), 'na-app')
-					: null,
-			],
-		);
-		card.setAttribute('tabindex', '0');
-		card.setAttribute('role', 'button');
-		card.addEventListener('click', function () {
-			selectClient(client.ip);
+	var signature = JSON.stringify(segments);
+	if (cell.dataset.signature === signature) return;
+	cell.dataset.signature = signature;
+	clear(cell);
+	if (!segments.length) {
+		cell.textContent = '—';
+		return;
+	}
+	var titles = segments.map(function (item) { return item.label + ' · ' + _('%s hits').format(num(item.hits)); });
+	cell.appendChild(el('div', { class: 'na-client-mix', role: 'img', 'aria-label': titles.join('; ') },
+		segments.map(function (item, index) {
+			return el('span', { title: titles[index], style: 'flex:' + item.hits + ' 1 0%;background:' +
+				categoryColor(item.key === '@other' ? 'other' : item.key) });
+		})));
+}
+function clientTags(cell, client) {
+	var tags = [
+		['port_scan_hits', _('Port scan')], ['high_fanout_hits', _('High fanout')],
+		['flow_flood_hits', _('Connection flood'), 'red'], ['watch_hits', _('Rule hit'), 'red'],
+	].filter(function (tag) { return n(client[tag[0]]) > 0; });
+	var signature = tags.map(function (tag) { return tag[0]; }).join(',');
+	if (cell.dataset.signature === signature) return;
+	cell.dataset.signature = signature;
+	clear(cell);
+	if (!tags.length) cell.textContent = '—';
+	else cell.appendChild(el('div', { class: 'na-tags' }, tags.map(function (tag) {
+		return el('span', { class: 'na-tag ' + (tag[2] || '') }, tag[1]);
+	})));
+}
+function clientRow(data, client, row, apps) {
+	var ip = client.ip, host = dhcp(data, ip);
+	if (!row) row = el('tr', { class: 'na-profile-row', click: function () { jumpToStream('client', ip); } }, [
+		el('td', {}, [el('button', { type: 'button', class: 'na-link' })]),
+		el('td', {}, [el('span', { class: 'na-risk-track' }, [el('i')]), el('span')]),
+		el('td'),
+		el('td', {}, [svgEl('svg', { viewBox: '0 0 100 24', class: 'na-rate-spark', 'aria-hidden': 'true' },
+			[svgEl('polyline'), svgEl('circle', { r: 2 })]), el('span')]),
+		el('td'), el('td'),
+	]);
+	if (row.dataset.host !== host) {
+		var identity = row.cells[0].firstChild;
+		clear(identity);
+		identity.appendChild(clientIdentity(data, ip));
+		row.dataset.host = host;
+	}
+	row.classList.toggle('na-selected', state.client === ip);
+	var score = client.risk_score == null ? null : clamp(client.risk_score, 0, 100), track = row.cells[1].firstChild;
+	track.hidden = score == null;
+	if (!track.hidden) {
+		track.firstChild.style.width = score + '%';
+		track.firstChild.style.background = riskColor(score);
+	}
+	row.cells[1].lastChild.textContent = score == null ? '—' : num(score);
+	row.cells[2].textContent = client.active_flows == null ? '—' : num(client.active_flows);
+	clientSpark(row.cells[3], Array.isArray(data.events) && state.clientRates.get(ip), state.liveRing.time);
+	clientMix(row.cells[4], apps.get(ip));
+	clientTags(row.cells[5], client);
+	return row;
+}
+function renderClients(data) {
+	var message = find('na-clients'), wrapper = find('na-client-table'), notice = overviewNotice(data);
+	var bodies = wrapper.firstChild.tBodies, toggle = bodies[1].querySelector('button');
+	var clients = new Map(), local = [], remote = [];
+	if (!notice) (data.clients || []).forEach(function (client) { if (client.ip) clients.set(client.ip, client); });
+	clients.forEach(function (client) { (isLanClient(data, client.ip) ? local : remote).push(client); });
+	message.hidden = !!local.length;
+	message.textContent = notice || _('No active LAN clients detected');
+	wrapper.hidden = !clients.size;
+	var apps = clients.size ? clientApplications(state.liveRing) : null;
+	function rows(body, items) {
+		items.sort(function (first, second) {
+			return n(second.risk_score) - n(first.risk_score) || n(second.active_flows) - n(first.active_flows) ||
+				first.ip.localeCompare(second.ip);
 		});
-		card.addEventListener('keydown', function (event) {
-			if (event.key === 'Enter' || event.key === ' ') {
-				event.preventDefault();
-				selectClient(client.ip);
-			}
+		keyedRows(body, items, function (client) { return client.ip; }, function (client, row) {
+			return clientRow(data, client, row, apps);
 		});
-		grid.appendChild(card);
-	});
-	node.appendChild(grid);
+	}
+	rows(bodies[0], local);
+	bodies[1].hidden = !remote.length;
+	var remoteRows = find('na-remote-rows');
+	remoteRows.hidden = !remote.length || toggle.getAttribute('aria-expanded') !== 'true';
+	toggle.textContent = _('Remote addresses (%s)').format(num(remote.length));
+	rows(remoteRows, remoteRows.hidden ? [] : remote);
 }
 function severityLabel(value) {
 	return value === 3 ? _('High') : value === 2 ? _('Medium') : _('Low');
@@ -1974,14 +2160,19 @@ function renderAlerts(data) {
 	);
 }
 function ruleRow(rule) {
-	return el('tr', { class: 'na-rule-row' }, [
+	var row = el('tr', { class: 'na-rule-row' }, [
 		el('td', {}, [
-			el('input', {
-				type: 'checkbox',
-				class: 'na-rule-enabled',
-				checked: n(rule.enabled) === 1,
-				change: rulesEdited,
-			}),
+			el('label', { class: 'na-rule-switch' }, [
+				el('input', {
+					type: 'checkbox',
+					class: 'na-rule-enabled na-switch',
+					role: 'switch',
+					'aria-label': _('Enabled'),
+					checked: n(rule.enabled) === 1,
+					change: rulesEdited,
+				}),
+				el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }),
+			]),
 		]),
 		el('td', {}, [
 			el('select', { class: 'na-rule-type', change: rulesEdited }, [
@@ -2012,7 +2203,7 @@ function ruleRow(rule) {
 			el(
 				'button',
 				{
-					class: 'na-btn',
+					class: 'na-btn na-danger',
 					type: 'button',
 					click: function () {
 						this.closest('tr').remove();
@@ -2023,7 +2214,14 @@ function ruleRow(rule) {
 			),
 		]),
 	]);
+	Array.from(row.children).forEach(function (cell, index) {
+		cell.dataset.label = ruleHeaders[index];
+	});
+	return row;
 }
+var ruleHeaders = [
+	_('Enabled'), _('Type'), _('Severity'), _('Value'), _('Matches'), _('Action'),
+];
 function readRule(row) {
 	return {
 		enabled: row.querySelector('.na-rule-enabled').checked ? 1 : 0,
@@ -2082,76 +2280,95 @@ function renderRules(data) {
 	});
 }
 
-function saveConfig(button) {
-	var invalid = state.root.querySelector('.na-controls input:invalid');
-	if (invalid) {
-		invalid.reportValidity();
-		return Promise.resolve();
-	}
-	var revision = state.configRevision,
-		config = readConfig();
-	button.disabled = true;
+function writeAuditConfig(config) {
+	return callConfig(
+		config.enabled, config.dpi_mode, config.port_scan_thresh,
+		config.fanout_thresh, config.flow_flood_thresh, config.max_sample_pkts,
+	).then(function (result) {
+		if (!result || !result.ok) throw new Error(diagnostics.describe(result));
+		state.data.config = config;
+		if (typeof result.running === 'boolean') state.data.running = result.running;
+	}, function (err) {
+		throw new Error(diagnostics.describe({ error: 'transport', detail: err && err.message }));
+	});
+}
+function writeSettings(kind, write) {
+	if (state.settingsBusy) return Promise.resolve();
+	state.settingsBusy = kind;
+	renderSettings(state.data);
 	return Promise.resolve(state.pending)
-		.then(function () {
-			return callConfig(
-				config.enabled,
-				config.dpi_mode,
-				config.port_scan_thresh,
-				config.fanout_thresh,
-				config.flow_flood_thresh,
-				config.max_sample_pkts,
-			);
+		.then(write)
+		.catch(function (err) {
+			notify(err.message, 'error');
 		})
-		.then(function (result) {
-			if (!result || !result.ok)
-				throw new Error(
-					_(
-						'Could not apply settings. Check the auditor service and try again.',
-					),
-				);
-			if (revision === state.configRevision) {
-				state.configDirty = false;
-				setText('na-config-state', '');
-			}
-			notify(_('Auditor settings applied'));
-			return pollSnapshot(true);
-		})
-		.catch(function () {
-			notify(
-				_('Could not apply settings. Check the auditor service and try again.'),
-				'error',
-			);
-		})
+		.then(function () { return state.pending; })
+		.then(function () { return pollSnapshot(true); })
 		.finally(function () {
-			button.disabled = false;
+			state.settingsBusy = '';
+			updateControls(state.data.config);
+			renderSettings(state.data);
 		});
 }
-function toggleAuditor(button) {
-	var config = Object.assign({}, state.data.config, {
-		enabled: state.data.running === true ? 0 : 1,
-	});
-	button.disabled = true;
-	return Promise.resolve(state.pending)
-		.then(function () {
-			return callConfig(
-				config.enabled,
-				config.dpi_mode,
-				config.port_scan_thresh,
-				config.fanout_thresh,
-				config.flow_flood_thresh,
-				config.max_sample_pkts,
-			);
-		})
-		.then(function (result) {
-			if (!result || !result.ok) throw new Error();
-			return pollSnapshot(true);
-		})
-		.catch(function () {
-			notify(_('Could not change auditor state. Please try again.'), 'error');
-		})
-		.finally(function () {
-			button.disabled = false;
+function saveConfig() {
+	var applyAudit = find('na-enabled') && (state.configDirty || !state.retentionDirty);
+	var invalid = applyAudit && state.root.querySelector('.na-audit-fields input:invalid');
+	if (invalid) {
+		invalid.reportValidity();
+		return;
+	}
+	var config = applyAudit ? readConfig() : null;
+	var revision = state.configRevision, retentionRevision = state.retentionRevision;
+	var hours = null;
+	if (state.retentionDirty) {
+		var preset = find('na-retention').value, custom = find('na-retention-custom');
+		hours = Number(preset === 'custom' ? custom.value : preset);
+		if (!Number.isInteger(hours) || hours < (preset === 'custom' ? 1 : 0) || hours > 720) {
+			custom.focus();
+			return notify(_('Choose 1 to 720 hours.'), 'error');
+		}
+		if (!confirmRetention(hours)) return;
+	}
+	if (config && !config.enabled && state.data.running === true && !confirmAuditorStop()) return;
+	return writeSettings('apply', function () {
+		var audit = config ? writeAuditConfig(config).then(function () {
+			Object.keys(state.configEdits).forEach(function (id) {
+				if (state.configEdits[id] <= revision) delete state.configEdits[id];
+			});
+			state.configDirty = Object.keys(state.configEdits).length > 0;
+			updateDirty();
+			notify(_('Auditor settings applied'));
+		}) : Promise.resolve();
+		return audit.then(function () {
+			if (hours === null) return;
+			return setHistory(hours).then(function () {
+				if (retentionRevision === state.retentionRevision) state.retentionDirty = false;
+				updateDirty();
+			});
 		});
+	});
+}
+function confirmAuditorStop() {
+	return window.confirm(_('Stop the auditor? Restarting it later resets live counters.'));
+}
+function toggleAuditor() {
+	var enabled = state.data.running === true ? 0 : 1;
+	if (!enabled && !confirmAuditorStop()) return renderSettings(state.data);
+	return writeSettings('engine', function () {
+		return writeAuditConfig(Object.assign({}, state.data.config, { enabled: enabled }));
+	});
+}
+function toggleDpi() {
+	var enable = this.checked;
+	return writeSettings('dpi', function () {
+		return writeAuditConfig(Object.assign({}, state.data.config, {
+			dpi_mode: enable ? state.lastDpiMode : 0,
+		}));
+	});
+}
+function toggleHistory() {
+	var hours = this.checked ? state.lastHistoryHours : 0;
+	if (!confirmRetention(hours)) return renderSettings(state.data);
+	return writeSettings('history', function () { return setHistory(hours); });
 }
 function saveRules(button) {
 	var revision = state.rulesRevision;
@@ -2196,6 +2413,7 @@ var tabs = [
 function renderActiveTab(data) {
 	switch (state.tab) {
 		case 'overview':
+			renderOverviewStrip(data);
 			renderPipeline(data);
 			renderAnalytics(data);
 			renderEvents(data, true);
@@ -2234,7 +2452,12 @@ function makeTabs() {
 		{ class: 'na-tabs', role: 'tablist', 'aria-label': _('Audit views') },
 		tabs.map(function (item, index) {
 			return button(
-				item[1],
+				[
+					item[1],
+					item[0] === 'stream' || item[0] === 'clients'
+						? el('span', { id: 'na-count-' + item[0], class: 'na-tab-count' })
+						: null,
+				],
 				function () {
 					selectTab(item[0]);
 				},
@@ -2284,126 +2507,116 @@ function oafCounts(oaf) {
 		num(oaf.rules),
 	);
 }
+var overviewMetrics = [
+	{ id: 'fe', key: 'throughput', label: _('Hardware forwarding throughput'), unit: _('%s Mbps'), color: 'var(--na-primary)' },
+	{ id: 'ppe', key: 'foeBound', label: _('PPE Hardware Flow Table'), unit: _('%s bound flows'), color: 'var(--na-success)' },
+	{ id: 'l7', key: 'eventRate', label: _('Behavior event rate'), unit: _('%s events/s'), color: 'var(--na-purple)' },
+	{ id: 'oaf', key: 'coverage', label: _('Identification coverage'), unit: _('%s%%'), color: 'var(--na-teal)' },
+];
+function renderTabCounts(data) {
+	setText('na-count-stream', num((data.events || []).length));
+	var count = overviewNotice(data) ? null : lanClientCount(data);
+	setText('na-count-clients', count == null ? '—' : num(count));
+}
+function metricValue(metric, value) {
+	if (value == null) return '—';
+	var digits = metric.key === 'foeBound' && Number.isInteger(value) ? num(value) : fixed(value);
+	return metric.unit.format(digits);
+}
+function renderMetric(metric, notice) {
+	var prefix = 'na-kpi-' + metric.id, history = state.history, end = state.lastTime;
+	var current = !notice && history.length ? history[history.length - 1][metric.key] : null;
+	var samples = history.filter(function (sample) { return sample[metric.key] != null; });
+	var scale = metric.key === 'coverage' ? 100 : 1, sum = 0, count = 0, peak = 0;
+	samples.forEach(function (sample) {
+		var value = sample[metric.key];
+		scale = Math.max(scale, value);
+		if (end - sample.time <= 60000) {
+			sum += value;
+			count++;
+			peak = Math.max(peak, value);
+		}
+	});
+	function height(value) { return fixed(28 - 25 * value / scale); }
+	var points = !notice && samples.length >= 2 ? samples.map(function (sample) {
+		return fixed(120 - (end - sample.time) / 1000) + ',' + height(sample[metric.key]);
+	}).join(' ') : '0,' + height(current || 0) + ' 120,' + height(current || 0);
+	find(prefix + '-spark').setAttribute('points', points);
+	setText(prefix + '-value', metricValue(metric, current));
+	var status = find(prefix + '-status'), last = state.lastActive[metric.key];
+	var missing = current == null && (metric.key !== 'coverage' || samples.length);
+	status.textContent = notice || (missing ? (history.length <= 1 ? _('Collecting samples…') : _('Unavailable'))
+		: current > 0 ? _('Active now') : current === 0 && last != null
+		? _('Idle · active %s seconds ago').format(num(Math.round((end - last) / 1000)))
+		: _('Currently idle'));
+	status.classList.toggle('na-active', !notice && current > 0);
+	setText(prefix + '-window', _('60s average %s · peak %s').format(
+		metricValue(metric, count && !notice ? sum / count : null),
+		metricValue(metric, count && !notice ? peak : null)));
+	find(prefix + '-details').hidden = !!notice;
+}
 function renderOverviewStrip(data) {
-	var values = stats(data),
-		oaf = data.oaf || {},
-		rings = data.rings || {};
-	var latest = state.history[state.history.length - 1] || {};
-	var events = data.events || [],
-		clients = new Set(),
-		hosts = new Set(),
-		apps = new Set(),
-		categories = new Set();
+	var notice = overviewNotice(data);
+	overviewMetrics.forEach(function (metric) { renderMetric(metric, notice); });
+	if (notice) return;
+	var values = stats(data), oaf = data.oaf || {}, events = data.events || [];
+	var clients = new Set(), hosts = new Set(), apps = new Set(), categories = new Set();
 	events.forEach(function (item) {
-		if (item.src_ip) clients.add(item.src_ip);
+		if (isLanClient(data, item.src_ip)) clients.add(item.src_ip);
 		if (item.host) hosts.add(item.host);
 		if (item.app_name) apps.add(appKey(item));
 		if (item.cat_name) categories.add(categoryKey(item));
 	});
-	function counter(key) {
-		return [].concat(values[key] || []).reduce(function (sum, value) {
+	function counter(key, format) {
+		return values[key] == null ? '—' : format([].concat(values[key]).reduce(function (sum, value) {
 			return sum + n(value);
-		}, 0);
+		}, 0));
 	}
-	setText('na-kpi-fe-value', _('%s Mbps').format(fixed(latest.throughput)));
-	setText(
-		'na-kpi-fe-detail',
-		_('RX %s · TX %s').format(
-			bytes(counter('gdm_rx_bytes')),
-			bytes(counter('gdm_tx_bytes')),
-		),
-	);
+	setText('na-kpi-fe-detail', _('RX %s · TX %s').format(
+		counter('gdm_rx_bytes', bytes), counter('gdm_tx_bytes', bytes)));
 	find('na-kpi-fe-detail').title = _('RX %s · TX %s').format(
-		_('%s packets').format(num(counter('gdm_rx_pkts'))),
-		_('%s packets').format(num(counter('gdm_tx_pkts'))),
-	);
-	setText(
-		'na-kpi-ppe-value',
-		_('%s bound flows').format(num(values.foe_bound_total)),
-	);
-	setText(
-		'na-kpi-ppe-detail',
-		_('IPv4 %s · IPv6 %s').format(
-			num(values.foe_v4_bound),
-			num(values.foe_v6_bound),
-		) +
-			' · ' +
-			_('0% ARM DPI'),
-	);
-	var cores = find('na-kpi-ppe-extra'),
-		header = data.hdr || {};
-	clear(cores);
-	[header.core4_state, header.core5_state, (data.core6 || {}).state].forEach(
-		function (status, index) {
-			var label =
-				_('Core %s').format(index + 4) + ' · ' + coreStatus(data, status);
-			cores.appendChild(
-				el('span', { class: 'na-pill', title: label, 'aria-label': label }, [
-					coreDot(status),
-					'C' + (index + 4),
-				]),
-			);
-		},
-	);
-	setText(
-		'na-kpi-l7-value',
-		_('%s events').format(
-			num(rings.l7_write_idx == null ? events.length : rings.l7_write_idx),
-		),
-	);
-	setText(
-		'na-kpi-l7-detail',
-		_('%s clients · %s domains').format(num(clients.size), num(hosts.size)),
-	);
-	setText(
-		'na-kpi-l7-extra',
-		_('%s apps / %s categories').format(num(apps.size), num(categories.size)),
-	);
-	setText(
-		'na-kpi-oaf-value',
-		oaf.loaded ? _('%s apps').format(num(oaf.apps)) : _('Not imported'),
-	);
-	setText(
-		'na-kpi-oaf-detail',
-		oaf.loaded
-			? _('%s categories · %s rules').format(num(oaf.cats), num(oaf.rules))
-			: _('No external rules active'),
-	);
-	setText(
-		'na-kpi-oaf-extra',
-		[oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'cfg' : '']
-			.filter(Boolean)
-			.join(' + '),
-	);
+		_('%s packets').format(counter('gdm_rx_pkts', num)),
+		_('%s packets').format(counter('gdm_tx_pkts', num)));
+	setText('na-kpi-ppe-detail', _('IPv4 %s · IPv6 %s').format(
+		num(values.foe_v4_bound), num(values.foe_v6_bound)));
+	var header = data.hdr || {}, cores = find('na-kpi-ppe-extra').children;
+	[header.core4_state, header.core5_state, (data.core6 || {}).state].forEach(function (status, index) {
+		var label = _('Core %s').format(index + 4) + ' · ' + coreStatus(data, status);
+		cores[index].title = label;
+		cores[index].setAttribute('aria-label', label);
+		cores[index].firstChild.classList.toggle('na-running', n(status) === 2);
+	});
+	var written = (data.rings || {}).l7_write_idx;
+	setText('na-kpi-l7-detail', _('%s events').format(num(written == null ? events.length : written)) +
+		' · ' + _('%s clients · %s domains').format(num(clients.size), num(hosts.size)));
+	setText('na-kpi-l7-extra', _('%s apps / %s categories').format(num(apps.size), num(categories.size)));
+	setText('na-kpi-oaf-detail', oaf.loaded ? oafCounts(oaf) : _('Not imported'));
+	setText('na-kpi-oaf-extra', [oaf.has_db ? 'oaf.db' : '', oaf.has_cfg ? 'cfg' : ''].filter(Boolean).join(' + '));
 }
 function overviewStrip() {
-	return el(
-		'section',
-		{ class: 'na-strip', 'aria-label': _('Hardware and audit summary') },
-		[
-			['fe', _('Hardware forwarding throughput'), '#0d9488'],
-			['ppe', _('PPE Hardware Flow Table'), '#5266cb'],
-			['l7', _('Behavior detection'), '#b96b09'],
-			['oaf', _('External OAF rule library'), '#be4167'],
-		].map(function (item) {
-			var prefix = 'na-kpi-' + item[0];
-			return el(
-				'article',
-				{ class: 'na-card na-summary', style: '--na-accent:' + item[2] },
-				[
-					el('h3', {}, item[1]),
-					el('strong', { id: prefix + '-value' }),
+	return el('section', { class: 'na-strip', 'aria-label': _('Hardware and audit summary') },
+		overviewMetrics.map(function (metric) {
+			var prefix = 'na-kpi-' + metric.id;
+			return el('article', { class: 'na-card na-summary', style: '--na-accent:' + metric.color }, [
+				el('div', { class: 'na-summary-head' }, [
+					el('h3', {}, metric.label),
+					el('span', { id: prefix + '-status', class: 'na-pill' }),
+				]),
+				el('strong', { id: prefix + '-value' }),
+				svgEl('svg', { class: 'na-spark', viewBox: '0 0 120 30', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, [
+					svgEl('polyline', { id: prefix + '-spark', 'vector-effect': 'non-scaling-stroke' }),
+				]),
+				el('small', { id: prefix + '-window' }),
+				el('div', { id: prefix + '-details' }, [
 					el('small', { id: prefix + '-detail' }),
-					item[0] === 'fe'
-						? null
-						: el('small', {
-								id: prefix + '-extra',
-								class: item[0] === 'ppe' ? 'na-pill-line' : '',
-							}),
-				],
-			);
-		}),
-	);
+					metric.id === 'fe' ? null : el('small', {
+						id: prefix + '-extra', class: metric.id === 'ppe' ? 'na-pill-line' : '',
+					}, metric.id === 'ppe' ? [4, 5, 6].map(function (core) {
+						return el('span', { class: 'na-pill' }, [coreDot(), _('Core %s').format(core)]);
+					}) : null),
+				]),
+			]);
+		}));
 }
 function togglePolling() {
 	state.paused = !state.paused;
@@ -2417,17 +2630,23 @@ function togglePolling() {
 	renderStatus(state.data);
 }
 function pollSnapshot(force) {
-	if (document.hidden || (state.paused && force !== true))
+	if ((document.hidden || state.paused) && force !== true)
 		return Promise.resolve();
 	if (state.pending) return state.pending;
 	state.pending = callSnapshot()
 		.then(function (data) {
-			state.data = data || {};
+			if (!data || typeof data.available !== 'boolean') throw new Error('snapshot unavailable');
+			state.data = data;
 			updateControls(state.data.config);
-			recordSample(state.data);
 			renderStatus(state.data);
-			renderOverviewStrip(state.data);
-			renderActiveTab(state.data);
+			if (!find('na-status')) {
+				if (find('na-source')) renderEvents(state.data);
+				return;
+			}
+			recordSample(state.data);
+			renderTabCounts(state.data);
+			if (data.available || state.tab === 'overview' || state.tab === 'clients') renderActiveTab(state.data);
+			if (!data.available) throw new Error('snapshot unavailable');
 		})
 		.catch(function () {
 			setText(
@@ -2529,7 +2748,8 @@ function updateFileButtons() {
 		.forEach(function (node) {
 			var required = node.dataset.file;
 			node.disabled =
-				state.fileBusy || (required ? !files[required + '_exists'] : false);
+				state.fileBusy || (required ? !files[required + '_exists'] : false) ||
+				(node.id === 'na-cfg-save' && !state.cfgLoaded && !state.cfgDirty);
 		});
 }
 async function fileAction(target, action) {
@@ -2554,6 +2774,7 @@ async function fileAction(target, action) {
 function setCfg(value) {
 	find('na-cfg-editor').value = value;
 	state.cfgDirty = false;
+	state.cfgLoaded = true;
 	setText('na-cfg-dirty', '');
 }
 function canReplaceCfg() {
@@ -2583,6 +2804,7 @@ function renderOafFiles(data) {
 		'na-db-generation',
 		oaf.has_db ? _('Active generation: %s').format(num(oaf.gen)) : '',
 	);
+	setText('na-oaf-counts', oaf.loaded ? oafCounts(oaf) : '');
 	setText(
 		'na-cfg-status',
 		files.cfg_exists
@@ -2592,12 +2814,26 @@ function renderOafFiles(data) {
 			: _('Not imported'),
 	);
 	updateFileButtons();
+	if (!state.cfgLoadAttempted && !state.cfgDirty && !state.fileBusy) {
+		state.cfgLoadAttempted = true;
+		if (files.cfg_exists)
+			fileAction('cfg', async function () {
+				var revision = state.fileRevision;
+				var content = decodeCfg(await readFile('cfg'));
+				if (revision === state.fileRevision) setCfg(content);
+			});
+		else {
+			setCfg('');
+			updateFileButtons();
+		}
+	}
 }
-function ruleFileCard(target) {
+function ruleFileRow(target) {
 	var database = target === 'db',
 		filename = database ? 'oaf.db' : 'custom_oaf.cfg';
 	var input = el('input', {
 		type: 'file',
+		style: 'display:none',
 		accept: database ? '.db,.bin' : '.cfg,.txt',
 		'aria-label': _('Select %s file').format(filename),
 	});
@@ -2610,11 +2846,10 @@ function ruleFileCard(target) {
 			required ? { 'data-file': required } : {},
 		);
 	}
-	var upload = action(
-		_('Upload and hot-load %s').format(filename),
-		async function () {
+	input.addEventListener('change', function () {
+		if (!input.files.length) return;
+		return fileAction(target, async function () {
 			var file = input.files[0];
-			if (!file) throw new Error(_('Select a file first'));
 			if (file.size > (database ? 393216 : 262144))
 				throw new Error(_('OAF file is too large'));
 			if (!database && !canReplaceCfg()) return false;
@@ -2623,9 +2858,11 @@ function ruleFileCard(target) {
 			var content = database ? '' : decodeCfg(raw);
 			await uploadFile(target, raw);
 			if (!database && revision === state.fileRevision) setCfg(content);
-			input.value = '';
-		},
-	);
+		}).finally(function () { input.value = ''; });
+	});
+	var upload = button(database ? _('Upload %s').format(filename) : _('Import .cfg'), function () {
+		input.click();
+	});
 	var clearFile = action(
 		_('Clear %s').format(filename),
 		async function () {
@@ -2642,16 +2879,18 @@ function ruleFileCard(target) {
 		},
 		target,
 	);
+	clearFile.classList.add('na-danger');
 	var controls = [input, upload];
+	if (!database)
+		controls.push(action(
+			_('Compile oaf.db from custom rules'),
+			async function () {
+				oafResult(await callCompile());
+			},
+			'cfg',
+		));
 	if (database)
 		controls.push(
-			action(
-				_('Compile oaf.db from custom rules'),
-				async function () {
-					oafResult(await callCompile());
-				},
-				'cfg',
-			),
 			action(
 				_('Download oaf.db'),
 				async function () {
@@ -2666,58 +2905,58 @@ function ruleFileCard(target) {
 			),
 		);
 	controls.push(clearFile);
-	var contents = [
-		el('strong', { id: 'na-' + target + '-status' }),
-		database ? el('span', { class: 'na-meta', id: 'na-db-generation' }) : null,
+	return el('div', { class: 'na-file-row' }, [
+		el('div', { class: 'na-file-info' }, [
+			el('strong', {}, filename),
+			el('div', { class: 'na-meta', id: 'na-' + target + '-status' }),
+			database ? el('span', { class: 'na-meta', id: 'na-db-generation' }) : null,
+			el('span', { class: 'na-transfer', id: 'na-transfer-' + target, role: 'status' }),
+		]),
 		el('div', { class: 'na-toolbar-group na-file-actions' }, controls),
-		el('span', {
-			class: 'na-transfer',
-			id: 'na-transfer-' + target,
-			role: 'status',
+	]);
+}
+function ruleEditorCard() {
+	var target = 'cfg';
+	function action(label, task, required) {
+		return button(label, function () { return fileAction(target, task); },
+			required ? { 'data-file': required } : {});
+	}
+	var save = action(_('Save and compile'), async function () {
+		var revision = state.fileRevision,
+			content = find('na-cfg-editor').value;
+		await uploadFile(target, new TextEncoder().encode(content));
+		if (revision === state.fileRevision) setCfg(content);
+		oafResult(await callCompile());
+	});
+	save.classList.add('na-btn-primary');
+	save.id = 'na-cfg-save';
+	return el('section', { class: 'na-card na-stack' }, [
+		el('div', { class: 'na-toolbar' }, [
+			el('h2', { class: 'na-title' }, _('Edit custom_oaf.cfg')),
+			el('div', { class: 'na-toolbar-group na-file-actions' }, [save]),
+		]),
+		el('textarea', {
+			class: 'na-rule-editor',
+			id: 'na-cfg-editor',
+			spellcheck: 'false',
+			'aria-label': _('UTF-8 rule editor'),
+			input: function () {
+				state.cfgDirty = true;
+				state.fileRevision++;
+				setText('na-cfg-dirty', _('Unsaved changes'));
+				updateFileButtons();
+			},
 		}),
-	];
-	if (!database)
-		contents.push(
-			el('details', {}, [
-				el('summary', {}, _('UTF-8 rule editor')),
-				el('textarea', {
-					class: 'na-rule-editor',
-					id: 'na-cfg-editor',
-					spellcheck: 'false',
-					'aria-label': _('UTF-8 rule editor'),
-					input: function () {
-						state.cfgDirty = true;
-						state.fileRevision++;
-						setText('na-cfg-dirty', _('Unsaved changes'));
-					},
-				}),
-				el('div', { class: 'na-toolbar-group na-file-actions' }, [
-					action(
-						_('Load current rules'),
-						async function () {
-							if (!canReplaceCfg()) return false;
-							var revision = state.fileRevision;
-							var content = decodeCfg(await readFile(target));
-							if (revision === state.fileRevision) setCfg(content);
-						},
-						'cfg',
-					),
-					action(_('Save and hot-reload to NPU'), async function () {
-						var revision = state.fileRevision,
-							content = find('na-cfg-editor').value;
-						await uploadFile(target, new TextEncoder().encode(content));
-						if (revision === state.fileRevision) setCfg(content);
-					}),
-					el('span', { class: 'na-dirty', id: 'na-cfg-dirty' }),
-				]),
-			]),
-		);
-	return card(
-		database
-			? _('External compiled rules (oaf.db)')
-			: _('Custom text rules (custom_oaf.cfg)'),
-		contents,
-	);
+		el('div', { class: 'na-toolbar-group na-file-actions' }, [
+			action(_('Load current rules'), async function () {
+				if (!canReplaceCfg()) return false;
+				var revision = state.fileRevision;
+				var content = decodeCfg(await readFile(target));
+				if (revision === state.fileRevision) setCfg(content);
+			}, 'cfg'),
+			el('span', { class: 'na-dirty', id: 'na-cfg-dirty' }),
+		]),
+	]);
 }
 
 function overviewCard(title, action, children, cls) {
@@ -2757,8 +2996,214 @@ function compositionToggle() {
 	);
 }
 
+function renderFeature(key, detail, enabled) {
+	var id = 'na-feature-' + key, card = find(id);
+	var working = state.settingsBusy === key;
+	var input = card.querySelector('input');
+	if (input) {
+		if (!working) input.checked = enabled;
+		input.disabled = !!state.settingsBusy || (key !== 'history' && !state.data.available);
+	}
+	card.classList.toggle('na-off', enabled === false);
+	card.setAttribute('aria-busy', String(working));
+	var subtitle = find(id + '-detail');
+	subtitle.textContent = working ? _('Working…') : detail;
+	subtitle.title = subtitle.textContent;
+}
+function renderSettings(data) {
+	var cfg = data.config || {}, code = statusCode(data);
+	var mode = n(cfg.dpi_mode), hours = n(data.history_hours);
+	if (mode > 0) state.lastDpiMode = mode;
+	if (hours > 0) state.lastHistoryHours = hours;
+	updateRetention(hours);
+	updateDirty();
+	var toggle = find('na-toggle'), save = find('na-config-save');
+	if (toggle) {
+		toggle.textContent = state.settingsBusy === 'engine' ? _('Working…')
+			: code === 2 ? _('Stop Auditor') : _('Start Auditor');
+		toggle.disabled = !!state.settingsBusy || !data.available;
+		toggle.classList.toggle('na-btn-primary', code !== 2);
+	}
+	if (save) {
+		save.textContent = state.settingsBusy === 'apply' ? _('Working…') : _('Save and apply');
+		save.disabled = !!state.settingsBusy || (!!toggle && !data.available);
+	}
+	var summary = find('na-settings-summary');
+	if (!summary) return;
+	var dpi = mode === 1 ? _('L7 ports') : mode === 2 ? _('All bound flows') : _('Off');
+	var thresholds = _('Port scan %s / Fanout %s / Flood %s').format(
+		num(cfg.port_scan_thresh), num(cfg.fanout_thresh), num(cfg.flow_flood_thresh),
+	);
+	var retention = hours > 0 ? _('%s hours').format(num(hours)) : _('Off');
+	summary.textContent = [
+		statusLabel(code), _('DPI: %s').format(dpi), _('Thresholds: %s').format(thresholds),
+		_('Sampling: %s packets').format(num(cfg.max_sample_pkts)),
+		_('History retention: %s').format(retention),
+	].join(' · ');
+	summary.title = summary.textContent;
+	var alerts = (data.alerts || []).length, oaf = data.oaf || {};
+	renderFeature('engine', statusLabel(code), code === 2);
+	renderFeature('dpi', dpi, mode !== 0);
+	renderFeature('behavior', alerts ? _('Core 4 alerts: %s').format(num(alerts)) + ' · ' + thresholds : thresholds);
+	renderFeature('oaf', oaf.loaded ? _('%s apps / %s rules').format(num(oaf.apps), num(oaf.rules)) : _('Not imported'), !!oaf.loaded);
+	renderFeature('history', retention, hours > 0);
+}
+function openSettings(trigger, focusId) {
+	var drawer = find('na-settings-drawer');
+	state.drawerOpener = trigger;
+	drawer.showModal();
+	drawer.querySelector('.na-drawer-body').scrollTop = 0;
+	find(focusId || 'na-settings-close').focus();
+}
+function closeSettings() {
+	find('na-settings-drawer').close();
+	if (state.drawerOpener) state.drawerOpener.focus();
+	state.drawerOpener = null;
+}
+function settingsButton(label) {
+	return button(label, function () { openSettings(this); }, {
+		'aria-haspopup': 'dialog', 'aria-controls': 'na-settings-drawer',
+	});
+}
+function settingsBar() {
+	return el('div', { class: 'na-settings-bar' }, [
+		el('div', { class: 'na-settings-line' }, [
+			el('strong', {}, _('Audit engine')),
+			el('span', { id: 'na-settings-summary', class: 'na-ellipsis' }),
+			el('span', { id: 'na-summary-dirty', class: 'na-dirty' }),
+		]),
+		settingsButton(_('Settings')),
+	]);
+}
+function featureCard(key, title, path, action, hasSwitch) {
+	var id = 'na-feature-' + key, attrs = { id: id, class: 'na-feature na-feature-' + key };
+	var content = [
+		el('span', { class: 'na-feature-icon', 'aria-hidden': 'true' }, [
+			svgEl('svg', { viewBox: '0 0 24 24', width: 18, height: 18, fill: 'none',
+				stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [
+				svgEl('path', { d: path }),
+			]),
+		]),
+		el('span', { class: 'na-feature-copy' }, [
+			el('strong', {}, title),
+			el('small', { id: id + '-detail' }),
+		]),
+	];
+	if (hasSwitch) {
+		content.push(el('input', {
+			class: 'na-switch', type: 'checkbox', role: 'switch', 'aria-label': title,
+			'aria-describedby': id + '-detail', change: action,
+		}), el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }));
+		return el('label', attrs, content);
+	}
+	content.push(el('span', { class: 'na-feature-arrow', 'aria-hidden': 'true' }, '›'));
+	if (key === 'behavior') {
+		attrs['aria-haspopup'] = 'dialog';
+		attrs['aria-controls'] = 'na-settings-drawer';
+	}
+	return button(content, action, attrs);
+}
+function featureStrip() {
+	return el('div', { class: 'na-feature-strip' }, [
+		featureCard('engine', _('Audit engine'), 'M2 12h5l3-8 4 16 3-8h5', toggleAuditor, true),
+		featureCard('dpi', _('DPI identification'), 'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z', toggleDpi, true),
+		featureCard('behavior', _('Behavior detection'), 'M12 3 2 21h20ZM12 9v5m0 3v.1', function () {
+			openSettings(this, 'na-port');
+		}),
+		featureCard('oaf', _('OAF rules'), 'M4 3h14v18H4zM8 8h6m-6 5h6', function () {
+			selectTab('rules', true);
+		}),
+		featureCard('history', _('Event history'), 'M3 4v6h6M3 10a9 9 0 1 1 0 5m9-8v5l3 2', toggleHistory, true),
+	]);
+}
+function settingsGroup(title, description, children) {
+	return el('section', { class: 'na-settings-group' }, [
+		el('h3', { class: 'na-title' }, title), el('p', { class: 'na-subtitle' }, description),
+	].concat(children));
+}
+function auditFields() {
+	return el('div', { class: 'na-audit-fields' }, [
+		settingsGroup(_('Audit engine'), _('Restarting the auditor resets live counters.'), [
+			el('div', { class: 'na-field' }, [
+				el('span', {}, _('Enable Auditor')),
+				el('label', { class: 'na-switch-box' }, [
+					el('span', { id: 'na-enabled-lbl' }),
+					el('input', {
+						id: 'na-enabled', class: 'na-switch', type: 'checkbox', role: 'switch',
+						'aria-label': _('Enable Auditor'), change: function (event) {
+							setText('na-enabled-lbl', this.checked ? _('Enabled') : _('Disabled'));
+							configEdited(event);
+						},
+					}),
+					el('span', { class: 'na-switch-track', 'aria-hidden': 'true' }),
+				]),
+			]),
+			el('div', { class: 'na-field-grid' }, [
+				el('label', { class: 'na-field' }, [
+					_('DPI Mode'),
+					el('select', { id: 'na-dpi', change: configEdited }, [
+						option('1', _('L7 ports: 53/80/443/8080/8443')),
+						option('2', _('All bound flows')),
+						option('0', _('Off')),
+					]),
+				]),
+				controlInput('na-samples', _('Maximum sample packets'), [1, 63]),
+			]),
+		]),
+		settingsGroup(_('Anomaly detection thresholds'), _('Set the thresholds used by Core 4 to raise an alert.'), [
+			el('div', { class: 'na-field-grid' }, [
+				controlInput('na-port', _('Port scan threshold'), [5, 255]),
+				controlInput('na-fanout', _('Fanout threshold'), [5, 255]),
+				controlInput('na-flood', _('Flow flood threshold'), [16, 4096]),
+			]),
+		]),
+	]);
+}
+function rulesShortcut(label, heading) {
+	return button(label, function () {
+		closeSettings();
+		selectTab('rules');
+		find(heading).focus();
+	}, { class: 'na-link' });
+}
+function settingsDrawer(historyOnly) {
+	return el('dialog', {
+		id: 'na-settings-drawer', class: 'na-drawer', 'aria-labelledby': 'na-settings-title',
+		cancel: function (event) {
+			event.preventDefault();
+			closeSettings();
+		},
+		click: function (event) {
+			if (event.target !== this) return;
+			var bounds = this.getBoundingClientRect();
+			if (event.clientX < bounds.left || event.clientX >= bounds.right ||
+				event.clientY < bounds.top || event.clientY >= bounds.bottom) closeSettings();
+		},
+	}, [
+		el('div', { class: 'na-drawer-head' }, [
+			el('h2', { class: 'na-title', id: 'na-settings-title' }, _('Audit settings')),
+			button(_('Close'), closeSettings, { id: 'na-settings-close' }),
+		]),
+		el('div', { class: 'na-drawer-body' }, [
+			historyOnly ? null : auditFields(),
+			settingsGroup(_('Router event retention'), _('Disabling retention deletes all local history.'), [
+				historyPresets(),
+				el('small', { class: 'na-muted' }, _('Collected every 10 seconds while this page is closed or open. Older records expire automatically. Up to 32,768 events are kept; a full ring between collections can cause gaps.')),
+			]),
+			historyOnly ? null : settingsGroup(_('Rule library'), _('Manage rule files and alert rules on the Rules tab.'), [
+				rulesShortcut(_('Manage OAF rule files'), 'na-files-heading'),
+				rulesShortcut(_('Edit custom alert rules'), 'na-rules-heading'),
+			]),
+		]),
+		el('div', { class: 'na-drawer-foot' }, [
+			el('span', { id: 'na-config-state', class: 'na-dirty', role: 'status' }),
+			historyOnly ? null : button(_('Start Auditor'), toggleAuditor, { id: 'na-toggle' }),
+			button(_('Save and apply'), saveConfig, { id: 'na-config-save', class: 'na-btn na-btn-primary' }),
+		]),
+	]);
+}
+
 function dashboard(data) {
-	var cfg = data.config || {};
 	return el('div', { class: 'cbi-map na-root' }, [
 		el('style', {}, css),
 		el('div', { class: 'na-header' }, [
@@ -2775,88 +3220,15 @@ function dashboard(data) {
 				button(_('Refresh now'), function () {
 					return pollSnapshot(true);
 				}),
-				button(_('Export CSV'), exportCsv),
+				button(_('Export displayed rows (CSV)'), exportCsv),
 			]),
 		]),
-		overviewStrip(),
+		settingsBar(),
+		featureStrip(),
+		settingsDrawer(data.available !== true),
 		makeTabs(),
 		pane('overview', [
-			el('details', { class: 'na-card na-control-strip' }, [
-				el('summary', { class: 'na-title' }, _('Auditor controls')),
-				el('div', { class: 'na-toolbar na-block' }, [
-					el(
-						'button',
-						{
-							id: 'na-toggle',
-							class: 'na-btn na-btn-primary',
-							type: 'button',
-							click: function () {
-								return toggleAuditor(this);
-							},
-						},
-						data.running === true ? _('Stop Auditor') : _('Start Auditor'),
-					),
-				]),
-				el('div', { class: 'na-controls' }, [
-					el('label', { class: 'na-field' }, [
-						_('Enable Auditor'),
-						el('input', {
-							id: 'na-enabled',
-							type: 'checkbox',
-							checked: n(cfg.enabled) === 1,
-							change: configEdited,
-						}),
-					]),
-					el('label', { class: 'na-field' }, [
-						_('DPI Mode'),
-						el('select', { id: 'na-dpi', change: configEdited }, [
-							option(
-								'1',
-								_('L7 ports: 53/80/443/8080/8443'),
-								n(cfg.dpi_mode) === 1,
-							),
-							option('2', _('All bound flows'), n(cfg.dpi_mode) === 2),
-							option('0', _('Off'), n(cfg.dpi_mode) === 0),
-						]),
-					]),
-					controlInput(
-						'na-port',
-						_('Port scan threshold'),
-						cfg.port_scan_thresh,
-						[5, 255],
-					),
-					controlInput(
-						'na-fanout',
-						_('Fanout threshold'),
-						cfg.fanout_thresh,
-						[5, 255],
-					),
-					controlInput(
-						'na-flood',
-						_('Flow flood threshold'),
-						cfg.flow_flood_thresh,
-						[16, 4096],
-					),
-					controlInput(
-						'na-samples',
-						_('Maximum sample packets'),
-						cfg.max_sample_pkts,
-						[1, 64],
-					),
-					el(
-						'button',
-						{
-							class: 'na-btn na-btn-primary',
-							type: 'button',
-							click: function () {
-								return saveConfig(this);
-							},
-						},
-						_('Save and apply'),
-					),
-				]),
-				el('span', { id: 'na-config-state', class: 'na-dirty' }),
-			]),
+			overviewStrip(),
 			overviewCard(
 				_('Real-time hardware pipeline'),
 				el(
@@ -2864,32 +3236,39 @@ function dashboard(data) {
 					{ class: 'na-muted' },
 					_('AN7581 pure-NPU three-core telemetry'),
 				),
-				[el('div', { id: 'na-pipeline' })],
+				[pipelineView()],
 				'na-pipeline-card',
 			),
 			el('div', { class: 'na-analytics' }, [
 				overviewCard(
 					_('Real-time throughput and bypass sampling trend'),
-					el('div', { id: 'na-throughput-kpis', class: 'na-kpis' }),
+					el('div', { id: 'na-throughput-kpis', class: 'na-kpis' },
+						[_('Current'), _('Peak'), _('PPE bound flows')].map(function (label) {
+							return el('span', { class: 'na-kpi' }, [label, el('strong')]);
+						})),
 					[
-						el('div', {
-							id: 'na-throughput-chart',
-							class: 'na-plot na-throughput',
-						}),
-						el('div', {
-							id: 'na-throughput-legend',
-							class: 'na-legend na-throughput-legend',
-						}),
+						el('div', { id: 'na-throughput-chart', class: 'na-plot na-throughput' }, [trendPlot()]),
+						el('div', { id: 'na-throughput-legend', class: 'na-legend na-throughput-legend' },
+							trendSeries.map(function (series) {
+								return el('span', { class: 'na-legend-item' }, [swatch(series[3]), series[1], el('strong')]);
+							})),
 					],
+					'na-trend-card',
 				),
 				overviewCard(
 					_('Traffic composition'),
 					compositionToggle(),
 					[
 						el('div', { class: 'na-donut-wrap' }, [
-							el('div', { id: 'na-donut', class: 'na-donut' }),
-							el('div', { id: 'na-donut-legend', class: 'na-donut-legend' }),
+							coverageRing(),
+							el('div', { class: 'na-coverage-key' }, [
+								el('span', {}, [swatch('var(--na-teal)'), _('Classified'), el('strong', { id: 'na-classified' })]),
+								el('span', {}, [swatch('var(--na-muted)'), _('Unclassified'), el('strong', { id: 'na-unclassified' })]),
+							]),
 						]),
+						el('small', { id: 'na-composition-scope', class: 'na-meta' }),
+						el('div', { id: 'na-donut-legend', class: 'na-breakdown' }),
+						el('div', { id: 'na-composition-notice', class: 'na-empty' }),
 						el('div', { id: 'na-category-prompt' }, [
 							button(
 								_('No OAF rules imported · Open rule center'),
@@ -2899,24 +3278,35 @@ function dashboard(data) {
 								{ class: 'na-legend-item na-selected' },
 							),
 						]),
-						el('div', {
-							id: 'na-protocol-footer',
-							class: 'na-legend na-composition-footer',
-						}),
+						el('div', { class: 'na-composition-footer' }, [
+							el('small', { class: 'na-meta' }, _('Cumulative protocol counts')),
+							el('div', { id: 'na-protocol-footer', class: 'na-legend' }, protocolGroups.map(function (group) {
+								return button([swatch(group[3]), group[1], el('strong')], function () {
+									jumpToStream('protocol', group[0]);
+								}, { class: 'na-legend-item' });
+							})),
+						]),
 					],
 					'na-composition',
 				),
 			]),
 			el('div', { class: 'na-analytics na-analytics-activity' }, [
+				overviewCard(_('Protocol event heatmap (60s)'), el('span', { class: 'na-muted' },
+					_('Events per second') + ' · ' + _('Live ring (latest 512)')), [
+					el('div', { id: 'na-timeline', class: 'na-heatmap' }),
+				]),
+				previewCard(),
+			]),
+			el('div', { class: 'na-analytics na-analytics-activity' }, [
 				overviewCard(
-					_('Client → application behavior'),
+					_('Client to application Sankey'),
 					el(
 						'span',
 						{ class: 'na-muted' },
-						_('Click a device or app to filter logs'),
+						_('Select a client to filter the preview or an app to open its logs.'),
 					),
 					[
-						el('div', { id: 'na-device-matrix', class: 'na-device-matrix' }),
+						flowView(),
 						el('div', { class: 'na-matrix-footer' }, [
 							button(
 								_('Client profiles') + ' →',
@@ -2928,39 +3318,23 @@ function dashboard(data) {
 						]),
 					],
 				),
-				overviewCard(_('Event timeline and top domains'), null, [
-					el('div', { id: 'na-timeline', class: 'na-plot na-timeline' }),
-					el(
-						'div',
-						{ class: 'na-timeline-legend' },
-						engines.map(function (item) {
-							return el('span', { class: 'na-meta' }, [
-								swatch(item[1]),
-								protocolLabel(item[0]),
-							]);
-						}),
-					),
-					el('div', { class: 'na-domain-heading' }, [
-						el('h3', { class: 'na-title' }, _('Top 6 domains')),
-					]),
-					el('div', { id: 'na-domains', class: 'na-domain-list' }),
+				overviewCard(_('Top 6 domains'), null, [
+					el('div', { id: 'na-overview-domains', class: 'na-domain-list' }),
 				]),
 			]),
-			overviewCard(
-				_('Latest activity'),
-				button(
-					_('View all logs') + ' →',
-					function () {
-						jumpToStream('protocol', 'ALL');
-					},
-					{ class: 'na-link' },
-				),
-				[el('div', { id: 'na-preview', class: 'na-preview' })],
-			),
 		]),
 		pane('rankings', [
-			card(_('Category breakdown'), [el('div', { id: 'na-category-table' })]),
-			card(_('Top identified apps'), [el('div', { id: 'na-app-table' })]),
+			el('div', { class: 'na-ranking-grid' }, [
+				overviewCard(_('Top identified apps'), el('span', { class: 'na-pill' }, 'OAF 实时匹配'), [
+					el('div', { id: 'na-app-table' }),
+				], 'na-ranking-card'),
+				overviewCard(_('Application categories'), el('span', { class: 'na-pill' }, '按命中事件'), [
+					el('div', { id: 'na-category-table' }),
+				], 'na-ranking-card'),
+			]),
+			overviewCard(_('Top target domains / SNI'), el('span', { class: 'na-pill' }, 'TLS · QUIC · DNS'), [
+				el('div', { id: 'na-domains', class: 'na-domain-list' }),
+			], 'na-ranking-card'),
 		]),
 		pane('stream', [
 			el('section', { class: 'na-card' }, [
@@ -2974,6 +3348,14 @@ function dashboard(data) {
 						),
 					]),
 					el('div', { class: 'na-toolbar-group' }, [
+						el('div', { class: 'na-proto-pills', role: 'group', 'aria-label': _('All protocols') },
+							[['ALL', _('All')], ['TLS_SNI', 'TLS'], ['QUIC', 'QUIC'], ['DNS_QUERY', 'DNS'], ['UDP', 'UDP']].map(function (item) {
+								var key = item[0];
+								return button(item[1], function () {
+									state.protocol = key;
+									renderEvents(state.data);
+								}, { class: 'na-btn', 'data-protocol': key, 'aria-pressed': String(state.protocol === key) });
+							})),
 						el('input', {
 							id: 'na-search',
 							placeholder: _('Search client, domain or app'),
@@ -2996,6 +3378,7 @@ function dashboard(data) {
 							[
 								option('ALL', _('All protocols'), true),
 								option('QUIC', _('QUIC')),
+								option('UDP', 'UDP'),
 							].concat(
 								engines.concat(otherEngines).map(function (item) {
 									return option(item[0], protocolLabel(item[0]));
@@ -3018,19 +3401,16 @@ function dashboard(data) {
 								renderEvents(state.data);
 							},
 						}),
-						button(_('Export CSV'), exportCsv),
+						button(_('Export displayed rows (CSV)'), exportCsv),
 					]),
 				]),
+				historyControls(),
 				el('div', { id: 'na-filters', class: 'na-filter-bar' }),
 				el('div', { id: 'na-events' }),
 			]),
 		]),
 		pane('clients', [
-			card(_('Active client risk profiles'), [
-				el('div', { id: 'na-clients' }),
-				el('h3', { class: 'na-title' }, _('Client details')),
-				el('div', { id: 'na-client-table' }),
-			]),
+			clientProfiles(),
 			el('section', { class: 'na-card' }, [
 				el('h2', { class: 'na-title' }, _('Security alerts and rule hits')),
 				el('div', { class: 'na-grid' }, [
@@ -3046,21 +3426,21 @@ function dashboard(data) {
 			]),
 		]),
 		pane('rules', [
-			el(
-				'div',
-				{ class: 'na-notice' },
-				_(
-					'Firmware ships with no built-in rules. Import an external database or custom rules as needed.',
-				),
-			),
-			el('div', { class: 'na-grid' }, [
-				ruleFileCard('db'),
-				ruleFileCard('cfg'),
+			el('div', { class: 'na-ranking-grid' }, [
+				el('section', { class: 'na-card na-stack' }, [
+					el('div', { class: 'na-toolbar' }, [
+						el('h2', { class: 'na-title', id: 'na-files-heading', tabindex: -1 }, _('External OAF rule files') + ' (oaf.db / custom_oaf.cfg)'),
+						el('span', { id: 'na-oaf-counts', class: 'na-meta' }),
+					]),
+					ruleFileRow('db'),
+					ruleFileRow('cfg'),
+				]),
+				ruleEditorCard(),
 			]),
 			el('section', { class: 'na-card' }, [
 				el('div', { class: 'na-toolbar' }, [
 					el('div', {}, [
-						el('h2', { class: 'na-title' }, _('Core 6 high-risk watchlist')),
+						el('h2', { class: 'na-title', id: 'na-rules-heading', tabindex: -1 }, _('Custom audit alert rules (UCI hot reload)')),
 						el(
 							'p',
 							{ class: 'na-subtitle' },
@@ -3105,20 +3485,13 @@ function dashboard(data) {
 						),
 					]),
 				]),
-				el('div', { class: 'na-table' }, [
+				el('div', { class: 'na-table na-rule-table' }, [
 					el('table', {}, [
 						el('thead', {}, [
 							el(
 								'tr',
 								{},
-								[
-									_('Enabled'),
-									_('Type'),
-									_('Severity'),
-									_('Value'),
-									_('Matches'),
-									_('Action'),
-								].map(function (header) {
+								ruleHeaders.map(function (header) {
 									return el('th', {}, header);
 								}),
 							),
@@ -3134,6 +3507,7 @@ function dashboard(data) {
 return view.extend({
 	load: function () {
 		return L.resolveDefault(callSnapshot(), {
+			issue: 'transport',
 			available: false,
 			running: false,
 			config: {},
@@ -3142,8 +3516,14 @@ return view.extend({
 	},
 	render: function (data) {
 		state.data = data || {};
+		state.liveRing = state.previewFrozen = null;
+		state.previewClient = '';
+		state.previewPending = 0;
+		state.clientRates.clear();
+		archive.selected = false; archive.key = '';
 		state.root = dashboard(state.data);
 		if (state.data.available !== true) {
+			var stream = find('na-pane-stream'), drawer = find('na-settings-drawer');
 			clear(state.root);
 			state.root.appendChild(el('style', {}, css));
 			state.root.appendChild(
@@ -3152,17 +3532,29 @@ return view.extend({
 					el(
 						'p',
 						{},
-						_(
+						state.data.issue ? diagnostics.describe({ error: state.data.issue }) : _(
 							'This view requires the AN7581 AMP idle-core kernel and the airoha-npu-audit package.',
 						),
 					),
+					button(_('Refresh'), function () { window.location.reload(); }),
 				]),
 			);
+			if (state.data.history_hours) {
+				state.root.appendChild(settingsButton(_('Router event retention')));
+				state.root.appendChild(drawer);
+				state.root.appendChild(stream);
+				renderSettings(state.data);
+				stream.hidden = false;
+				find('na-source').value = 'archive';
+				archive.selected = true;
+				renderEvents(state.data);
+			}
 			return state.root;
 		}
+		updateControls(state.data.config);
 		recordSample(state.data);
 		renderStatus(state.data);
-		renderOverviewStrip(state.data);
+		renderTabCounts(state.data);
 		selectTab(state.tab);
 		observePlots();
 		poll.remove(pollSnapshot);
