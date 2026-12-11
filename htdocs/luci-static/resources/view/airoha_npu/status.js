@@ -400,6 +400,40 @@ function deltaU(cur, prev) {
 	return cur >= prev ? (cur - prev) : 0;
 }
 
+function deltaU32(cur, prev) {
+	cur = Number(cur) || 0;
+	prev = Number(prev) || 0;
+	return cur >= prev ? (cur - prev) : (0x100000000 - prev + cur);
+}
+
+function isMulticastMac(mac) {
+	if (!mac || mac.length < 2) return false;
+	var b0 = parseInt(mac.slice(0, 2), 16);
+	return !isNaN(b0) && (b0 & 1) === 1;
+}
+
+function isMulticastIp(ip) {
+	if (!ip) return false;
+	if (ip.indexOf(':') !== -1) return ip.toLowerCase().indexOf('ff') === 0;
+	var dot = ip.indexOf('.');
+	if (dot <= 0) return false;
+	var first = parseInt(ip.slice(0, dot), 10);
+	return first >= 224 && first <= 239;
+}
+
+function estimateMcastMbps(totalMbps, dPkt, dMc, dtSec) {
+	if (totalMbps <= 0.01 || dPkt <= 0 || dMc <= 0 || dtSec <= 0) return 0;
+	var ratio = Math.min(1, dMc / dPkt);
+	var byRatio = totalMbps * ratio;
+	if (ratio >= 0.5) {
+		var dUc = Math.max(0, dPkt - dMc);
+		var ucCap = (dUc * 1518 * 8) / (dtSec * 1e6);
+		var byFloor = Math.max(0, totalMbps - ucCap);
+		return Math.min(totalMbps, Math.max(byRatio, byFloor));
+	}
+	return Math.min(totalMbps, byRatio);
+}
+
 function pushHist(arr, v) {
 	arr.push(v);
 	if (arr.length > 60) arr.shift();
@@ -483,7 +517,7 @@ function processSnapshot(st, ppe, fe) {
 		var k = 'gdm' + id;
 		var cur = (fe && fe[k]) || {};
 		var pre = (prevFe && prevFe[k]) || null;
-		var txM = 0, rxM = 0, pps = 0;
+		var txM = 0, rxM = 0, pps = 0, dTxP = 0, dRxP = 0, dTxMc = 0, dRxMc = 0;
 		var txPkt = cur.tx || 0, rxPkt = cur.rx || 0;
 		if (id === 3 && txPkt === 0 && wifiTxPktCur > 0) txPkt = wifiTxPktCur;
 		if (dt > 0 && pre) {
@@ -494,13 +528,36 @@ function processSnapshot(st, ppe, fe) {
 				txM = (deltaU(cur.tx_bytes, pre.tx_bytes) * 8) / (dt * 1e6);
 				rxM = (deltaU(cur.rx_bytes, pre.rx_bytes) * 8) / (dt * 1e6);
 			}
-			var dTxP = (id === 3 && (cur.tx || 0) === 0 && wifiTxPktCur > 0)
+			dTxP = (id === 3 && (cur.tx || 0) === 0 && wifiTxPktCur > 0)
 				? deltaU(wifiTxPktCur, wifiTxPktPre)
-				: deltaU(cur.tx, pre.tx);
-			pps = (dTxP + deltaU(cur.rx, pre.rx)) / dt;
+				: deltaU32(cur.tx, pre.tx);
+			dRxP = deltaU32(cur.rx, pre.rx);
+			dTxMc = deltaU32(cur.tx_mc, pre.tx_mc);
+			dRxMc = deltaU32(cur.rx_mc, pre.rx_mc);
+			pps = (dTxP + dRxP) / dt;
 		}
-		gdmRates[id] = { txMbps: txM, rxMbps: rxM, pps: pps, tx: txPkt, rx: rxPkt, drop: (cur.tx_drop || 0) + (cur.rx_drop || 0) };
+		gdmRates[id] = {
+			txMbps: txM, rxMbps: rxM, pps: pps, tx: txPkt, rx: rxPkt,
+			dTxPkt: dTxP, dRxPkt: dRxP, dTxMc: dTxMc, dRxMc: dRxMc,
+			drop: (cur.tx_drop || 0) + (cur.rx_drop || 0)
+		};
 		totalPpsK += pps / 1000;
+	});
+
+	var portToGdm = {};
+	var gdmMetaList = Array.isArray(fe && fe.gdm_meta) ? fe.gdm_meta : [];
+	gdmMetaList.forEach(function(gm) {
+		var gid = gm && gm.id;
+		if (!gid) return;
+		(gm.ifaces || '').split(/\s+/).filter(Boolean).forEach(function(ifn) {
+			if (ifn !== 'eth0' && ifn !== 'wed') portToGdm[ifn] = gid;
+		});
+		var m = (gm.label || '').match(/Switch\s*\(([^)]+)\)/i);
+		if (m && m[1]) {
+			m[1].split(/[,\s]+/).filter(Boolean).forEach(function(ifn) {
+				if (!portToGdm[ifn]) portToGdm[ifn] = gid;
+			});
+		}
 	});
 
 	var lanPortRates = {};
@@ -508,25 +565,63 @@ function processSnapshot(st, ppe, fe) {
 	var lpCur = (fe && fe.lan_ports) || {}, lpPre = (prevFe && prevFe.lan_ports) || {};
 	Object.keys(lpCur).forEach(function(p) {
 		var cur = lpCur[p] || {}, pre = lpPre[p] || null;
-		var downM = 0, upM = 0;
+		var downM = 0, upM = 0, dTxP = 0, dRxP = 0, dRxMc = 0;
 		if (dt > 0 && pre) {
 			// On a router LAN port: tx_bytes = router->client (downlink), rx_bytes = client->router (uplink)
 			downM = (deltaU(cur.tx_bytes, pre.tx_bytes) * 8) / (dt * 1e6);
 			upM = (deltaU(cur.rx_bytes, pre.rx_bytes) * 8) / (dt * 1e6);
+			dTxP = deltaU(cur.tx_pkts, pre.tx_pkts);
+			dRxP = deltaU(cur.rx_pkts, pre.rx_pkts);
+			dRxMc = deltaU(cur.rx_mc, pre.rx_mc);
 		}
 		lanPortRates[p] = {
 			downMbps: downM, upMbps: upM,
+			dTxPkt: dTxP, dRxPkt: dRxP, dRxMc: dRxMc,
+			mcastDownMbps: 0, mcastUpMbps: 0,
 			totalBytes: (cur.rx_bytes || 0) + (cur.tx_bytes || 0),
 			parentPhys: !!cur.parent_phys
 		};
 	});
-	// Sum physical/non-duplicated LAN ports only (skip VLAN subinterfaces when
-	// their parent physical netdev already accounts for both HW-offloaded and SW bytes).
+	// Estimate per-port multicast downlink/uplink rates from GDM TX MC + netdev RX MC
+	// so L2/IPTV multicast traffic is never misattributed to unicast clients on the port.
+	var gdmLanPorts = {};
 	Object.keys(lanPortRates).forEach(function(p) {
 		var dot = p.indexOf('.');
 		if (dot > 0 && lanPortRates[p.slice(0, dot)]) return;
-		wiredDownSum += lanPortRates[p].downMbps;
-		wiredUpSum += lanPortRates[p].upMbps;
+		var gid = portToGdm[p];
+		if (gid) {
+			if (!gdmLanPorts[gid]) gdmLanPorts[gid] = [];
+			gdmLanPorts[gid].push(p);
+		}
+	});
+	var totalMcastDown = 0, totalMcastUp = 0;
+	var mcastPorts = [];
+	Object.keys(lanPortRates).forEach(function(p) {
+		var dot = p.indexOf('.');
+		if (dot > 0 && lanPortRates[p.slice(0, dot)]) return;
+		var pr = lanPortRates[p];
+		wiredDownSum += pr.downMbps;
+		wiredUpSum += pr.upMbps;
+		var gid = portToGdm[p];
+		var gr = gid ? gdmRates[gid] : null;
+		if (gr && gr.dTxMc > 0 && pr.downMbps > 0.01 && dt > 0) {
+			var peers = gdmLanPorts[gid] || [p];
+			if (peers.length === 1) {
+				pr.mcastDownMbps = estimateMcastMbps(pr.downMbps, Math.max(pr.dTxPkt, gr.dTxPkt), gr.dTxMc, dt);
+			} else if (pr.dTxPkt > 0) {
+				var peerPktSum = peers.reduce(function(s, k) { return s + (lanPortRates[k].dTxPkt || 0); }, 0);
+				var shareMc = peerPktSum > 0 ? Math.min(pr.dTxPkt, gr.dTxMc * (pr.dTxPkt / peerPktSum)) : 0;
+				pr.mcastDownMbps = estimateMcastMbps(pr.downMbps, pr.dTxPkt, shareMc, dt);
+			}
+		}
+		if (pr.dRxMc > 0 && pr.upMbps > 0.01 && dt > 0) {
+			pr.mcastUpMbps = estimateMcastMbps(pr.upMbps, pr.dRxPkt, pr.dRxMc, dt);
+		}
+		if (pr.mcastDownMbps > 0.05 || pr.mcastUpMbps > 0.05) {
+			totalMcastDown += pr.mcastDownMbps;
+			totalMcastUp += pr.mcastUpMbps;
+			mcastPorts.push(p);
+		}
 	});
 
 	var wanCur = (fe && fe.wan) || {};
@@ -648,7 +743,7 @@ function processSnapshot(st, ppe, fe) {
 	var ipToMac = {};
 	function ensureClient(mac) {
 		mac = (mac || '').toLowerCase();
-		if (!mac || routerMacs[mac]) return null;
+		if (!mac || routerMacs[mac] || isMulticastMac(mac)) return null;
 		if (!clientMap[mac]) {
 			clientMap[mac] = {
 				mac: mac, name: '', ip: '', ip6: '', port: '', speed: 0, online: false,
@@ -715,14 +810,16 @@ function processSnapshot(st, ppe, fe) {
 		var newIps = extractEndpointIPs(e.new_flow);
 		var ethSrcMac = ethObj.macs.length >= 2 ? ethObj.macs[0] : null;
 		var ethDstMac = ethObj.macs.length ? ethObj.macs[ethObj.macs.length - 1] : null;
+		var isMcastDst = isMulticastIp(origIps[1]) || isMulticastIp(newIps[1]) || isMulticastMac(ethDstMac);
 		var srcMac = (origIps[0] && ipToMac[origIps[0]]) || (ethSrcMac && clientMap[ethSrcMac] ? ethSrcMac : null);
-		var dstMac = (origIps[1] && ipToMac[origIps[1]]) || (newIps[1] && ipToMac[newIps[1]]) || (ethDstMac && clientMap[ethDstMac] ? ethDstMac : null);
+		var dstMac = isMcastDst ? null : ((origIps[1] && ipToMac[origIps[1]]) || (newIps[1] && ipToMac[newIps[1]]) || (ethDstMac && clientMap[ethDstMac] ? ethDstMac : null));
 
 		var matchedMacs = {};
 		for (var i = 0; i < ethObj.macs.length; i++) {
+			if (isMcastDst && i === ethObj.macs.length - 1) continue;
 			if (clientMap[ethObj.macs[i]]) matchedMacs[ethObj.macs[i]] = true;
 		}
-		var ips = origIps.concat(newIps);
+		var ips = isMcastDst ? [origIps[0], newIps[0]].filter(Boolean) : origIps.concat(newIps);
 		for (var j = 0; j < ips.length; j++) {
 			if (ipToMac[ips[j]]) matchedMacs[ipToMac[ips[j]]] = true;
 		}
@@ -807,9 +904,11 @@ function processSnapshot(st, ppe, fe) {
 		if (!pr || !list.length) return;
 		var sumDown = 0, sumUp = 0;
 		list.forEach(function(c) { sumDown += c.downMbps; sumUp += c.upMbps; });
-		if (pr.downMbps > sumDown + 0.005 || pr.upMbps > sumUp + 0.005) {
-			var remD = Math.max(0, pr.downMbps - sumDown);
-			var remU = Math.max(0, pr.upMbps - sumUp);
+		var unicastDown = Math.max(0, pr.downMbps - (pr.mcastDownMbps || 0));
+		var unicastUp = Math.max(0, pr.upMbps - (pr.mcastUpMbps || 0));
+		if (unicastDown > sumDown + 0.005 || unicastUp > sumUp + 0.005) {
+			var remD = Math.max(0, unicastDown - sumDown);
+			var remU = Math.max(0, unicastUp - sumUp);
 			var bndPool = list.filter(function(c) { return c.bndCnt > 0; });
 			var pool = bndPool.length ? bndPool : list;
 			var weightSum = pool.reduce(function(s, c) { return s + Math.max(1, c.bndCnt); }, 0);
@@ -824,7 +923,7 @@ function processSnapshot(st, ppe, fe) {
 	// Fallback for router-on-a-stick or custom-bridge VLAN wired clients whose physical port
 	// is shared with WAN (not present in lan_ports): attribute remaining WAN HW rate to BND clients.
 	if (unmatchedWiredBnd.length > 0 && hwMbps > 0.1) {
-		var attrDown = staDownSum, attrUp = staUpSum;
+		var attrDown = staDownSum + totalMcastDown, attrUp = staUpSum + totalMcastUp;
 		Object.keys(clientMap).forEach(function(mac) {
 			var c = clientMap[mac];
 			if (c.online && !c.band) { attrDown += c.downMbps; attrUp += c.upMbps; }
@@ -882,9 +981,11 @@ function processSnapshot(st, ppe, fe) {
 
 	var ppeTruncated = (Number(ppe && ppe.bound_count) || 0) > 300;
 	// Global flow conservation: NPU 98K RX Wi-Fi upload is the only uncounted ingress.
+	// Subtract multi-port multicast fan-out excess so 1-to-N multicast replication never leaks into Wi-Fi upload.
+	var mcastFanoutExcess = Math.max(0, totalMcastDown - wanDownMbps);
 	var totalWifiHwUp = (brDownMbps > wiredDownSum * 0.85 && wanTotalMbps < 0.5 && staDownSum < 0.5)
 		? 0
-		: Math.max(0, (wiredDownSum + staDownSum + wanUpMbps + brUpMbps) - (wanDownMbps + wiredUpSum + staUpSum + brDownMbps * 1.06));
+		: Math.max(0, (wiredDownSum - mcastFanoutExcess + staDownSum + wanUpMbps + brUpMbps) - (wanDownMbps + wiredUpSum + staUpSum + brDownMbps * 1.06));
 	var remWifiHwUp = totalWifiHwUp;
 
 	// (A) Local Wi-Fi -> Wired LAN NPU 98K RX offload residual
@@ -983,7 +1084,33 @@ function processSnapshot(st, ppe, fe) {
 	}).filter(function(c) {
 		// Hide stale offline DHCP ghosts with no live connectivity or traffic
 		return c.online || c.totalRate > 0.01 || c.bndCnt > 0;
-	}).sort(function(a, b) {
+	});
+
+	var mcastTotalMbps = totalMcastDown + totalMcastUp;
+	if (mcastTotalMbps > 0.05) {
+		clients.push({
+			mac: 'multicast',
+			isVirtual: true,
+			name: _('Multicast Traffic'),
+			displayName: _('Multicast Traffic'),
+			ip: 'L2 / IPTV',
+			ip6: '',
+			port: mcastPorts.join(', '),
+			access: mcastPorts.length ? mcastPorts.join(', ') : _('LAN'),
+			phy: _('Multicast'),
+			speed: 0, online: true, band: '', signal: 0, txBitrate: 0,
+			downMbps: totalMcastDown, upMbps: totalMcastUp,
+			hwMbps: isMostlyCpu ? 0 : mcastTotalMbps,
+			staMbps: 0, staDown: 0, staUp: 0,
+			bndCnt: 0, flowCnt: 0, totalBytes: 0,
+			totalRate: mcastTotalMbps,
+			pathTone: isMostlyCpu ? 'warn' : 'ok',
+			pathLabel: isMostlyCpu ? _('CPU Path') : _('Multicast'),
+			offloadRatio: isMostlyCpu ? 0 : Math.max(offloadPct, 95)
+		});
+	}
+
+	clients.sort(function(a, b) {
 		if (b.totalRate !== a.totalRate) return b.totalRate - a.totalRate;
 		if (b.bndCnt !== a.bndCnt) return b.bndCnt - a.bndCnt;
 		return b.totalBytes - a.totalBytes;
@@ -1702,17 +1829,21 @@ function renderBottomSection() {
 				var barCol = c.pathTone === 'ok' ? 'var(--anpu-ok)' : c.pathTone === 'wifi' ? 'var(--anpu-wifi)' : 'var(--anpu-warn)';
 				var barW = Math.max(3, Math.round((c.totalRate / maxCliRate) * 100));
 				var onDrill = function() {
+					if (c.isVirtual) return;
 					_st.query = c.mac || c.ip;
 					var inp = document.getElementById('anpu-search');
 					if (inp) inp.value = _st.query;
 					setBottomView('flows');
 				};
+				var subId = c.isVirtual ? (c.ip || _('Multicast')) : ((c.ip ? c.ip + ' \u00b7 ' : '') + c.mac);
 				cTbody.appendChild(E('tr', {}, [
 					E('td', {}, [
 						E('div', {}, [
-							E('span', { 'class': 'anpu-cli-link', 'click': onDrill, 'title': _('Filter PPE flows by MAC (IPv4 & IPv6)') }, c.displayName)
+							c.isVirtual
+								? E('span', { 'style': 'font-weight:600' }, c.displayName)
+								: E('span', { 'class': 'anpu-cli-link', 'click': onDrill, 'title': _('Filter PPE flows by MAC (IPv4 & IPv6)') }, c.displayName)
 						]),
-						E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px;user-select:text' }, (c.ip ? c.ip + ' \u00b7 ' : '') + c.mac)
+						E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px;user-select:text' }, subId)
 					]),
 					E('td', { 'class': 'anpu-nowrap' }, [
 						E('div', { 'style': 'font-weight:500;color:' + (c.band ? 'var(--anpu-wifi)' : 'var(--anpu-pri-txt)') }, c.access),
@@ -1736,13 +1867,15 @@ function renderBottomSection() {
 				cMob.appendChild(E('div', { 'class': 'anpu-mob-card' }, [
 					E('div', { 'style': 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, [
 						E('div', { 'style': 'min-width:0' }, [
-							E('span', { 'class': 'anpu-cli-link', 'click': onDrill }, c.displayName),
+							c.isVirtual
+								? E('span', { 'style': 'font-weight:600' }, c.displayName)
+								: E('span', { 'class': 'anpu-cli-link', 'click': onDrill }, c.displayName),
 							E('span', { 'class': 'anpu-muted', 'style': 'font-size:11px;margin-left:5px' }, '(' + c.access + ')')
 						]),
 						E('span', { 'class': 'anpu-badge ' + badgeCls }, c.pathLabel)
 					]),
 					E('div', { 'class': 'anpu-mono anpu-muted', 'style': 'font-size:11px;display:flex;justify-content:space-between;gap:6px;user-select:text' }, [
-						E('span', {}, (c.ip ? c.ip + ' \u00b7 ' : '') + c.mac),
+						E('span', {}, subId),
 						E('span', {}, c.phy)
 					]),
 					E('div', { 'class': 'anpu-mono', 'style': 'display:flex;justify-content:space-between;gap:6px;font-weight:600' }, [
@@ -2297,29 +2430,31 @@ return view.extend({
 						E('li', { 'class': 'anpu-dl-row' }, [E('span', { 'class': 'anpu-muted' }, _('Reserved Memory')), E('span', { 'id': 'anpu-npu-mem', 'class': 'anpu-mono anpu-break' }, '-')]),
 						E('li', { 'id': 'anpu-qdma-row', 'class': 'anpu-dl-row', 'style': 'display:none;align-items:center;gap:8px' }, [
 							E('span', { 'class': 'anpu-muted' }, _('QDMA Forwarding Pool')),
-							E('select', { 'id': 'anpu-qdma-sel', 'class': 'cbi-input-select', 'style': 'flex:1' },
-								[2048, 4096, 8192, 16384].map(function(n) {
-									return E('option', { 'value': String(n) }, n / 1024 + 'K (' + (n * 3 / 1024) + ' MiB)');
-								})),
-							E('button', {
-								'type': 'button',
-								'id': 'anpu-qdma-apply',
-								'class': 'anpu-btn',
-								'click': function() {
-									var sel = document.getElementById('anpu-qdma-sel');
-									var btn = document.getElementById('anpu-qdma-apply');
-									btn.disabled = true;
-									callSetQdmaPool(parseInt(sel.value, 10)).then(function(r) {
-										if (r && r.reboot_required)
-											ui.addNotification(null, E('p', {}, _('Saved. Reboot to apply the new QDMA pool.')), 'info');
-										else
-											ui.addNotification(null, E('p', {}, _('QDMA pool applied.')), 'info');
-										return refreshCpuNow();
-									}).finally(function() {
-										btn.disabled = false;
-									});
-								}
-							}, _('Apply'))
+							E('div', { 'style': 'display:inline-flex;align-items:center;gap:6px;margin-left:auto' }, [
+								E('select', { 'id': 'anpu-qdma-sel', 'class': 'cbi-input-select', 'style': 'width:auto;min-width:136px;max-width:168px;margin:0' },
+									[2048, 4096, 8192, 16384].map(function(n) {
+										return E('option', { 'value': String(n) }, n / 1024 + 'K (' + (n * 3 / 1024) + ' MiB)');
+									})),
+								E('button', {
+									'type': 'button',
+									'id': 'anpu-qdma-apply',
+									'class': 'anpu-btn',
+									'click': function() {
+										var sel = document.getElementById('anpu-qdma-sel');
+										var btn = document.getElementById('anpu-qdma-apply');
+										btn.disabled = true;
+										callSetQdmaPool(parseInt(sel.value, 10)).then(function(r) {
+											if (r && r.reboot_required)
+												ui.addNotification(null, E('p', {}, _('Saved. Reboot to apply the new QDMA pool.')), 'info');
+											else
+												ui.addNotification(null, E('p', {}, _('QDMA pool applied.')), 'info');
+											return refreshCpuNow();
+										}).finally(function() {
+											btn.disabled = false;
+										});
+									}
+								}, _('Apply'))
+							])
 						]),
 						E('li', { 'id': 'anpu-qdma-hint', 'class': 'anpu-muted', 'style': 'display:none;font-size:11px' }, ''),
 						E('li', { 'class': 'anpu-dl-row' }, [E('span', { 'id': 'anpu-npu-row4-lbl', 'class': 'anpu-muted' }, _('Intra-BSS Wi-Fi Offload')), E('span', { 'id': 'anpu-npu-ibss', 'class': 'anpu-mono anpu-break' }, '-')]),

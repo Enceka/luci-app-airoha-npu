@@ -86,6 +86,51 @@ var css = [
 	'.na-root{--na-ctrl-h:34px;--na-ctrl-h-sm:30px}',
 	'.na-root .na-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 11px!important;margin:0!important;border-radius:7px!important;font-size:12px!important;font-weight:600;line-height:1!important;box-shadow:none!important}',
 	'.na-root .na-toolbar input,.na-root .na-toolbar select{height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;border-radius:7px!important;font-size:12px!important;padding:0 9px!important;margin:0!important}',
+	'.na-stream-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px}',
+	'.na-history-bar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}',
+	'.na-root #na-source{width:auto!important;min-width:0!important;max-width:210px!important;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 28px 0 10px!important;margin:0!important;border:1px solid var(--na-border)!important;border-radius:7px!important;background:var(--na-sub)!important;color:var(--na-fg)!important;font-size:12px!important;font-weight:600;cursor:pointer}',
+	'.na-root #na-source:hover{border-color:var(--na-primary)!important}',
+	'.na-history-bar #na-history-nav:empty{display:none}',
+	'.na-phead{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-bottom:14px}',
+	'.na-pfilters{display:flex;align-items:center;flex-wrap:wrap;gap:8px}',
+	'.na-root .na-pfilters select{width:auto!important;height:var(--na-ctrl-h-sm)!important;min-height:var(--na-ctrl-h-sm)!important;padding:0 26px 0 10px!important;border:1px solid var(--na-border)!important;border-radius:7px!important;background:var(--na-sub)!important;color:var(--na-fg)!important;font-size:12px!important;margin:0!important}',
+	'.na-pgrid{display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}',
+	'.na-pgrid::-webkit-scrollbar{height:6px}.na-pgrid::-webkit-scrollbar-thumb{background:var(--na-border);border-radius:99px}',
+	'.na-pcard{flex:0 0 calc((100% - 24px) / 3);min-width:270px;max-width:380px;scroll-snap-align:start;border:1px solid var(--na-border);border-radius:10px;padding:13px;background:var(--na-bg);cursor:pointer;transition:border-color .15s,box-shadow .15s}',
+	'.na-pcard:hover{border-color:color-mix(in srgb,var(--na-primary) 55%,var(--na-border))}',
+	'.na-pcard.na-selected{border-color:var(--na-primary);box-shadow:inset 0 0 0 1px var(--na-primary)}',
+	'.na-pcard-h{display:flex;align-items:center;gap:9px}',
+	'.na-pcard-id{display:grid;min-width:0;flex:1;line-height:1.35}',
+	'.na-pcard-id b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.na-pcard-id span{font-size:11px;color:var(--na-muted);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.na-avatar{width:32px;height:32px;border-radius:9px;flex:none;display:grid;place-items:center;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--na-primary) 18%,transparent);color:var(--na-primary)}',
+	'.na-avatar.alt1{background:color-mix(in srgb,var(--na-teal) 18%,transparent);color:var(--na-teal)}',
+	'.na-avatar.alt2{background:color-mix(in srgb,var(--na-purple) 18%,transparent);color:var(--na-purple)}',
+	'.na-prisk{display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid currentColor}',
+	'.na-prisk.ok{color:var(--na-success);background:color-mix(in srgb,var(--na-success) 12%,transparent)}',
+	'.na-prisk.med{color:var(--na-warning);background:color-mix(in srgb,var(--na-warning) 12%,transparent)}',
+	'.na-prisk.high{color:var(--na-critical);background:color-mix(in srgb,var(--na-critical) 12%,transparent)}',
+	'.na-pmetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0;padding:10px 0;border-block:1px solid var(--na-border)}',
+	'.na-pmetrics div{display:grid;gap:2px}',
+	'.na-pmetrics small,.na-plabel{font-size:10.5px;color:var(--na-muted)}',
+	'.na-pmetrics b{font:600 15px ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}',
+	'.na-ptags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;min-height:22px}',
+	'.na-ptags span{font-size:10.5px;background:var(--na-sub);border:1px solid var(--na-border);padding:2px 7px;border-radius:5px;color:var(--na-fg)}',
+	'.na-pfoot{margin-top:12px;padding-top:9px;border-top:1px solid var(--na-border);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--na-muted)}',
+	'.na-pfoot-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.na-pmini{height:24px;padding:0 9px;border:1px solid var(--na-border);border-radius:6px;background:var(--na-sub);color:var(--na-fg);font-size:11px;font-weight:600;cursor:pointer;flex:none}',
+	'.na-pmini:hover{border-color:var(--na-primary);color:var(--na-primary)}',
+	'.na-pdetail{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px}',
+	'.na-pdetail-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}',
+	'.na-pdetail-h h3{margin:0;font-size:14px;font-weight:700;width:auto!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.na-pdetail-h .na-muted{white-space:nowrap;flex:none}',
+	'.na-pcats{display:flex;flex-direction:column;gap:8px}',
+	'.na-pcat-row{display:grid;grid-template-columns:10px minmax(0,1fr) 88px 42px;align-items:center;gap:8px;font-size:12px}',
+	'.na-pcat-row i{width:8px;height:8px;border-radius:50%;display:block}',
+	'.na-pcat-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.na-pcat-row em{font-style:normal;text-align:right;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--na-muted)}',
+	'@container (max-width:960px){.na-pcard{flex:0 0 calc((100% - 12px) / 2);min-width:260px}.na-pdetail{grid-template-columns:1fr}}',
+	'@container (max-width:600px){.na-pcard{flex:0 0 min(300px,84%);min-width:240px}}',
 	'.na-root{--na-success:var(--success-color,#15835b);--na-warning:var(--warning-color,#b47916);--na-purple:#9261d6;--na-teal:#188a91;--na-scrim:rgba(0,0,0,.48)}',
 	'.na-root{--na-indigo:#6775c9;--na-rose:#bb5275}',
 	'.na-settings-bar,.na-settings-line{display:flex;align-items:center;gap:10px;min-width:0}.na-settings-line{flex:1;padding:8px 12px;background:var(--na-bg);border:1px solid var(--na-border);border-radius:9px;font-size:12px}.na-settings-line strong,.na-settings-bar>.na-btn{flex:none}.na-settings-line .na-ellipsis{color:var(--na-muted)}.na-settings-line .na-dirty{margin-left:auto;white-space:nowrap}.na-settings-line .na-dirty:empty{display:none}',
@@ -1671,7 +1716,7 @@ function setHistory(hours) {
 	});
 }
 function historyControls() {
-	return el('div', { class: 'na-stack' }, [
+	return el('div', { class: 'na-history-bar' }, [
 		el('select', {id:'na-source', 'aria-label':_('Event source'), change:function () {
 			archive.selected = this.value === 'archive'; archive.key = ''; archive.filters = '';
 			renderEvents(state.data);
@@ -1943,141 +1988,334 @@ function exportCsv() {
 function riskColor(score) {
 	return score >= 70 ? 'var(--na-critical)' : score >= 30 ? 'var(--na-warning)' : 'var(--na-success)';
 }
+var profileState = { selectedIp: '', riskFilter: 'all' };
+
+function exportProfiles(data) {
+	var payload = {
+		captured_at: Math.floor(Date.now() / 1000),
+		clients: data.clients || [],
+		sankey_edges: data.sankey_edges || [],
+		dhcp_hosts: data.dhcp_hosts || {},
+	};
+	var url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+	var a = el('a', { href: url, download: 'npu-client-profiles.json' });
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
 function clientProfiles() {
-	var headers = [_('Client'), _('Risk score'), _('Active flows'), _('New events per poll (40s)'),
-		_('Application mix'), _('Alert tags')];
-	return card(_('Active client risk profiles'), [
-		el('div', { id: 'na-clients', class: 'na-empty', hidden: true }),
-		el('div', { id: 'na-client-table', class: 'na-table na-profile-table' }, [
-			el('table', {}, [
-				el('thead', {}, [el('tr', {}, headers.map(function (label) { return el('th', { scope: 'col' }, label); }))]),
-				el('tbody'),
-				el('tbody', { hidden: true }, [el('tr', {}, [el('td', { colspan: headers.length }, [
-					button('', function () {
-						this.setAttribute('aria-expanded', String(this.getAttribute('aria-expanded') !== 'true'));
-						renderClients(state.data);
-					}, { class: 'na-link na-remote-toggle', 'aria-expanded': 'false', 'aria-controls': 'na-remote-rows' }),
-				])])]),
-				el('tbody', { id: 'na-remote-rows', hidden: true }),
+	var filterSel = el('select', {
+		id: 'na-profile-filter',
+		'aria-label': _('Client risk filter'),
+		change: function () {
+			profileState.riskFilter = this.value;
+			renderClients(state.data);
+		},
+	}, [
+		option('all', _('All clients')),
+		option('risk', _('Risk alerts only')),
+	]);
+	return el('div', { class: 'na-pane' }, [
+		el('section', { class: 'na-card' }, [
+			el('div', { class: 'na-phead' }, [
+				el('div', {}, [
+					el('h2', { class: 'na-title' }, _('Client behavior profiles')),
+					el('p', { class: 'na-subtitle' }, _('Inspect recent traffic, application mix, risk events and recognition per client.')),
+				]),
+				el('div', { class: 'na-pfilters' }, [
+					filterSel,
+					button('‹', function () {
+						var g = find('na-profile-grid');
+						if (g) g.scrollBy({ left: -320, behavior: 'smooth' });
+					}, { class: 'na-btn', 'aria-label': _('Scroll left') }),
+					button('›', function () {
+						var g = find('na-profile-grid');
+						if (g) g.scrollBy({ left: 320, behavior: 'smooth' });
+					}, { class: 'na-btn', 'aria-label': _('Scroll right') }),
+					button(_('Export profiles'), function () { exportProfiles(state.data || {}); }),
+				]),
+			]),
+			el('div', { id: 'na-clients', class: 'na-empty', hidden: true }),
+			el('div', { id: 'na-profile-grid', class: 'na-pgrid' }),
+		]),
+		el('div', { id: 'na-profile-detail', class: 'na-pdetail', hidden: true }, [
+			el('section', { class: 'na-card' }, [
+				el('div', { class: 'na-pdetail-h' }, [
+					el('h3', { id: 'na-profile-trend-title', class: 'na-title' }, _('Selected client')),
+					el('span', { class: 'na-muted' }, _('Recent 40s')),
+				]),
+				el('canvas', { id: 'na-profile-trend', style: 'width:100%;height:210px;display:block' }),
+				el('div', { class: 'na-chart-legend' }, [
+					el('span', { class: 'na-legend-item' }, [
+						el('span', { class: 'na-swatch', style: 'background:var(--na-primary)' }),
+						_('Audit events / poll'),
+					]),
+				]),
+			]),
+			el('section', { class: 'na-card' }, [
+				el('div', { class: 'na-pdetail-h' }, [
+					el('h3', { class: 'na-title' }, _('Application composition')),
+				]),
+				el('div', { id: 'na-profile-cats', class: 'na-pcats' }),
+				el('div', { id: 'na-profile-updated', class: 'na-pfoot' }, ''),
 			]),
 		]),
 	]);
 }
-function clientSpark(cell, series, now) {
-	var points = [], maximum = 1, spark = cell.firstChild;
-	if (series) for (var index = 0; index < series.points.length; index++) {
-		var point = series.points[(series.next + index) % series.points.length];
-		if (!point || now - point.time > 40000) continue;
-		points.push(point);
-		maximum = Math.max(maximum, point.hits);
+
+function drawProfileTrend(ip) {
+	var canvas = find('na-profile-trend');
+	if (!canvas || !canvas.isConnected) return;
+	var dpr = Math.min(window.devicePixelRatio || 1, 2);
+	var w = canvas.clientWidth || 560, h = canvas.clientHeight || 210;
+	if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+		canvas.width = Math.round(w * dpr);
+		canvas.height = Math.round(h * dpr);
 	}
-	spark.style.visibility = points.length ? 'visible' : 'hidden';
-	if (!points.length) {
-		cell.lastChild.textContent = '—';
-		cell.title = _('Collecting samples…');
-		return;
+	var ctx = canvas.getContext('2d');
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	ctx.clearRect(0, 0, w, h);
+
+	var cs = getComputedStyle(canvas.closest('.na-root') || document.documentElement);
+	var cPri = cs.getPropertyValue('--na-primary').trim() || '#3987e5';
+	var cMuted = cs.getPropertyValue('--na-muted').trim() || '#7a8294';
+	var cBorder = cs.getPropertyValue('--na-border').trim() || '#2d323d';
+
+	var series = state.clientRates.get(ip);
+	var now = state.liveRing.time || Date.now();
+	var vals = [];
+	if (series && series.points) {
+		for (var i = 0; i < series.points.length; i++) {
+			var pt = series.points[(series.next + i) % series.points.length];
+			if (pt && now - pt.time <= 60000) vals.push(pt.hits);
+		}
 	}
-	var coordinates = points.map(function (point) {
-		return [fixed(99 - 98 * (now - point.time) / 40000), fixed(22 - 20 * point.hits / maximum)];
+	while (vals.length < 2) vals.unshift(0);
+
+	var pl = 38, pr = 14, pt0 = 14, pb = 24, cw = w - pl - pr, ch = h - pt0 - pb;
+	var mx = Math.max(10, Math.max.apply(null, vals));
+	mx = Math.ceil(mx / 5) * 5;
+
+	ctx.font = '11px ui-monospace,SFMono-Regular,Consolas,monospace';
+	ctx.textBaseline = 'middle';
+	for (var g = 0; g <= 4; g++) {
+		var y = pt0 + (ch * g) / 4;
+		ctx.strokeStyle = cBorder;
+		ctx.globalAlpha = 0.45;
+		ctx.setLineDash([3, 4]);
+		ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + cw, y); ctx.stroke();
+		ctx.setLineDash([]);
+		ctx.globalAlpha = 1;
+		ctx.fillStyle = cMuted;
+		ctx.textAlign = 'right';
+		ctx.fillText(String(Math.round(mx * (1 - g / 4))), pl - 6, y);
+	}
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'top';
+	ctx.fillStyle = cMuted;
+	[['-40s', 0], ['-20s', 0.5], [_('Now'), 1]].forEach(function (tk) {
+		ctx.fillText(tk[0], pl + cw * tk[1], pt0 + ch + 7);
 	});
-	var last = coordinates[coordinates.length - 1], hits = points[points.length - 1].hits;
-	spark.firstChild.setAttribute('points', coordinates.join(' '));
-	spark.lastChild.setAttribute('cx', last[0]);
-	spark.lastChild.setAttribute('cy', last[1]);
-	cell.lastChild.textContent = num(hits);
-	cell.title = _('%s new events').format(num(hits));
-}
-function clientMix(cell, apps) {
-	var segments = apps ? Array.from(apps.values()).sort(byHits) : [];
-	if (segments.length > 4) {
-		var rest = segments.splice(4);
-		segments.push({ key: '@other', label: _('Other'),
-			hits: rest.reduce(function (sum, item) { return sum + item.hits; }, 0) });
+
+	var X = function (idx) { return pl + (cw * idx) / Math.max(1, vals.length - 1); };
+	var Y = function (v) { return pt0 + ch - (Math.min(v, mx) / mx) * ch; };
+
+	ctx.beginPath();
+	vals.forEach(function (v, idx) {
+		if (idx === 0) ctx.moveTo(X(idx), Y(v));
+		else ctx.lineTo(X(idx), Y(v));
+	});
+	ctx.strokeStyle = cPri;
+	ctx.lineWidth = 2;
+	ctx.stroke();
+
+	ctx.lineTo(X(vals.length - 1), pt0 + ch);
+	ctx.lineTo(X(0), pt0 + ch);
+	ctx.closePath();
+	var grad = ctx.createLinearGradient(0, pt0, 0, pt0 + ch);
+	grad.addColorStop(0, 'rgba(57,135,229,0.28)');
+	grad.addColorStop(1, 'rgba(57,135,229,0.0)');
+	ctx.fillStyle = grad;
+	ctx.fill();
+
+	var pi = 0;
+	for (var k = 1; k < vals.length; k++) if (vals[k] > vals[pi]) pi = k;
+	if (vals[pi] > 0) {
+		var px = X(pi), py = Y(vals[pi]), right = px > pl + cw - 72;
+		ctx.fillStyle = cPri;
+		ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+		ctx.textBaseline = 'bottom';
+		ctx.textAlign = right ? 'right' : 'left';
+		ctx.fillText(_('Peak %s').format(vals[pi]), px + (right ? -6 : 6), py - 4);
 	}
-	var signature = JSON.stringify(segments);
-	if (cell.dataset.signature === signature) return;
-	cell.dataset.signature = signature;
-	clear(cell);
-	if (!segments.length) {
-		cell.textContent = '—';
+	ctx.fillStyle = cPri;
+	ctx.beginPath(); ctx.arc(X(vals.length - 1), Y(vals[vals.length - 1]), 3, 0, Math.PI * 2); ctx.fill();
+}
+
+function renderClients(data) {
+	var message = find('na-clients'), grid = find('na-profile-grid'), detail = find('na-profile-detail');
+	if (!grid) return;
+	var notice = overviewNotice(data);
+	var byIp = new Map();
+
+	if (!notice) {
+		(data.clients || []).forEach(function (c) {
+			if (!c.ip || !isLanClient(data, c.ip)) return;
+			byIp.set(c.ip, {
+				ip: c.ip,
+				active_flows: n(c.active_flows),
+				risk_score: n(c.risk_score),
+				alerts: n(c.port_scan_hits) + n(c.high_fanout_hits) + n(c.flow_flood_hits) + n(c.watch_hits),
+				events: 0,
+				apps: new Map(),
+				lastActivity: '',
+				online: n(c.active_flows) > 0,
+			});
+		});
+		(data.sankey_edges || []).forEach(function (edge) {
+			var ip = edge.client_ip;
+			if (!ip || !isLanClient(data, ip)) return;
+			if (!byIp.has(ip)) {
+				byIp.set(ip, { ip: ip, active_flows: 0, risk_score: 0, alerts: 0, events: 0, apps: new Map(), lastActivity: '', online: true });
+			}
+			var item = byIp.get(ip);
+			var hits = n(edge.hits);
+			item.events += hits;
+			var label = edge.app_name || edge.cat_name || _('Regular web / Other');
+			item.apps.set(label, (item.apps.get(label) || 0) + hits);
+		});
+		(data.events || []).forEach(function (ev) {
+			var ip = ev.src_ip;
+			if (!ip || !isLanClient(data, ip)) return;
+			if (!byIp.has(ip)) {
+				byIp.set(ip, { ip: ip, active_flows: 0, risk_score: 0, alerts: 0, events: 0, apps: new Map(), lastActivity: '', online: true });
+			}
+			var item = byIp.get(ip);
+			if (!item.lastActivity) {
+				if (ev.host) item.lastActivity = _('Visited %s').format(ev.host);
+				else if (ev.app_name) item.lastActivity = ev.app_name;
+				else item.lastActivity = ev.proto + ' :' + ev.dst_port;
+			}
+			if (item.events === 0) {
+				var lbl = ev.app_name || ev.cat_name || _('Regular web / Other');
+				item.apps.set(lbl, (item.apps.get(lbl) || 0) + 1);
+			}
+		});
+		(data.alerts || []).forEach(function (al) {
+			var ip = al.client_ip;
+			if (ip && byIp.has(ip) && !byIp.get(ip).lastActivity)
+				byIp.get(ip).lastActivity = alertLabel(al.type);
+		});
+	}
+
+	var list = Array.from(byIp.values()).filter(function (item) {
+		if (profileState.riskFilter === 'risk') return item.risk_score >= 30 || item.alerts > 0;
+		return true;
+	});
+	list.sort(function (a, b) {
+		return b.risk_score - a.risk_score || b.events - a.events || b.active_flows - a.active_flows || a.ip.localeCompare(b.ip);
+	});
+
+	message.hidden = !!list.length;
+	message.textContent = notice || _('No active LAN clients detected');
+	grid.hidden = !list.length;
+	if (!list.length) {
+		if (detail) detail.hidden = true;
+		clear(grid);
 		return;
 	}
-	var titles = segments.map(function (item) { return item.label + ' · ' + _('%s hits').format(num(item.hits)); });
-	cell.appendChild(el('div', { class: 'na-client-mix', role: 'img', 'aria-label': titles.join('; ') },
-		segments.map(function (item, index) {
-			return el('span', { title: titles[index], style: 'flex:' + item.hits + ' 1 0%;background:' +
-				categoryColor(item.key === '@other' ? 'other' : item.key) });
-		})));
-}
-function clientTags(cell, client) {
-	var tags = [
-		['port_scan_hits', _('Port scan')], ['high_fanout_hits', _('High fanout')],
-		['flow_flood_hits', _('Connection flood'), 'red'], ['watch_hits', _('Rule hit'), 'red'],
-	].filter(function (tag) { return n(client[tag[0]]) > 0; });
-	var signature = tags.map(function (tag) { return tag[0]; }).join(',');
-	if (cell.dataset.signature === signature) return;
-	cell.dataset.signature = signature;
-	clear(cell);
-	if (!tags.length) cell.textContent = '—';
-	else cell.appendChild(el('div', { class: 'na-tags' }, tags.map(function (tag) {
-		return el('span', { class: 'na-tag ' + (tag[2] || '') }, tag[1]);
-	})));
-}
-function clientRow(data, client, row, apps) {
-	var ip = client.ip, host = dhcp(data, ip);
-	if (!row) row = el('tr', { class: 'na-profile-row', click: function () { jumpToStream('client', ip); } }, [
-		el('td', {}, [el('button', { type: 'button', class: 'na-link' })]),
-		el('td', {}, [el('span', { class: 'na-risk-track' }, [el('i')]), el('span')]),
-		el('td'),
-		el('td', {}, [svgEl('svg', { viewBox: '0 0 100 24', class: 'na-rate-spark', 'aria-hidden': 'true' },
-			[svgEl('polyline'), svgEl('circle', { r: 2 })]), el('span')]),
-		el('td'), el('td'),
-	]);
-	if (row.dataset.host !== host) {
-		var identity = row.cells[0].firstChild;
-		clear(identity);
-		identity.appendChild(clientIdentity(data, ip));
-		row.dataset.host = host;
+
+	if (!profileState.selectedIp || !byIp.has(profileState.selectedIp))
+		profileState.selectedIp = list[0].ip;
+
+	clear(grid);
+	var palette = ['#3987e5', '#199e70', '#e66767', '#9261d6', '#c98500', '#64748b'];
+	list.forEach(function (item, idx) {
+		var host = dhcp(data, item.ip);
+		var displayName = host || item.ip;
+		var initial = displayName.replace(/^[^A-Za-z0-9\u4e00-\u9fff]+/, '').charAt(0).toUpperCase() || 'L';
+		var avClass = idx % 3 === 1 ? 'na-avatar alt1' : idx % 3 === 2 ? 'na-avatar alt2' : 'na-avatar';
+		var riskCls = item.risk_score >= 60 ? 'high' : (item.risk_score >= 25 || item.alerts > 0 ? 'med' : 'ok');
+		var riskTxt = riskCls === 'high' ? _('High risk') : riskCls === 'med' ? _('Medium risk') : _('Normal');
+
+		var appEntries = Array.from(item.apps.entries()).sort(function (a, b) { return b[1] - a[1]; });
+		var totalHits = appEntries.reduce(function (s, e) { return s + e[1]; }, 0) || 1;
+		var top3 = appEntries.slice(0, 3);
+		var eventCount = item.events || totalHits;
+		var appCount = appEntries.filter(function (e) { return e[0] !== _('Regular web / Other'); }).length || appEntries.length;
+
+		var cardEl = el('article', {
+			class: 'na-pcard' + (profileState.selectedIp === item.ip ? ' na-selected' : ''),
+			click: function () {
+				profileState.selectedIp = item.ip;
+				renderClients(state.data);
+			},
+		}, [
+			el('div', { class: 'na-pcard-h' }, [
+				el('div', { class: avClass }, initial),
+				el('div', { class: 'na-pcard-id' }, [
+					el('b', {}, displayName),
+					el('span', {}, item.ip + (host ? ' · DHCP' : '') + ' · ' + (item.online ? _('Online') : _('Idle'))),
+				]),
+				el('span', { class: 'na-prisk ' + riskCls }, riskTxt),
+			]),
+			el('div', { class: 'na-pmetrics' }, [
+				el('div', {}, [el('small', {}, _('Audit events')), el('b', {}, num(eventCount))]),
+				el('div', {}, [el('small', {}, _('Active apps')), el('b', {}, num(appCount))]),
+				el('div', {}, [el('small', {}, _('Risk alerts')), el('b', {}, num(item.alerts))]),
+			]),
+			el('div', { class: 'na-plabel' }, _('Top applications')),
+			el('div', { class: 'na-ptags' }, top3.length ? top3.map(function (e) {
+				var pct = Math.max(1, Math.round((e[1] / totalHits) * 100));
+				return el('span', {}, e[0] + ' ' + pct + '%');
+			}) : [el('span', {}, '—')]),
+			el('div', { class: 'na-pfoot' }, [
+				el('span', { class: 'na-pfoot-txt' }, _('Recent') + ': ' + (item.lastActivity || _('Active flows %s').format(item.active_flows))),
+				el('button', {
+					type: 'button',
+					class: 'na-pmini',
+					click: function (ev) {
+						ev.stopPropagation();
+						jumpToStream('client', item.ip);
+					},
+				}, _('View details')),
+			]),
+		]);
+		grid.appendChild(cardEl);
+	});
+
+	var sel = byIp.get(profileState.selectedIp) || list[0];
+	if (detail && sel) {
+		detail.hidden = false;
+		var selName = dhcp(data, sel.ip) || sel.ip;
+		setText('na-profile-trend-title', _('Selected client') + ' · ' + selName);
+		drawProfileTrend(sel.ip);
+
+		var catsBox = find('na-profile-cats');
+		clear(catsBox);
+		var selApps = Array.from(sel.apps.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+		var selTot = selApps.reduce(function (s, e) { return s + e[1]; }, 0) || 1;
+		if (!selApps.length) {
+			catsBox.appendChild(el('div', { class: 'na-empty' }, _('No application data yet')));
+		} else {
+			selApps.forEach(function (e, i) {
+				var pct = Math.max(1, Math.round((e[1] / selTot) * 100));
+				var col = palette[i % palette.length];
+				catsBox.appendChild(el('div', { class: 'na-pcat-row' }, [
+					el('i', { style: 'background:' + col }),
+					el('span', {}, e[0]),
+					el('div', { class: 'na-bar-track' }, [
+						el('div', { class: 'na-bar-fill', style: 'width:' + pct + '%;background:' + col }),
+					]),
+					el('em', {}, pct + '%'),
+				]));
+			});
+		}
+		var d = new Date(), p = function (v) { return (v < 10 ? '0' : '') + v; };
+		setText('na-profile-updated', _('Profile updated') + ': ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()));
 	}
-	row.classList.toggle('na-selected', state.client === ip);
-	var score = client.risk_score == null ? null : clamp(client.risk_score, 0, 100), track = row.cells[1].firstChild;
-	track.hidden = score == null;
-	if (!track.hidden) {
-		track.firstChild.style.width = score + '%';
-		track.firstChild.style.background = riskColor(score);
-	}
-	row.cells[1].lastChild.textContent = score == null ? '—' : num(score);
-	row.cells[2].textContent = client.active_flows == null ? '—' : num(client.active_flows);
-	clientSpark(row.cells[3], Array.isArray(data.events) && state.clientRates.get(ip), state.liveRing.time);
-	clientMix(row.cells[4], apps.get(ip));
-	clientTags(row.cells[5], client);
-	return row;
-}
-function renderClients(data) {
-	var message = find('na-clients'), wrapper = find('na-client-table'), notice = overviewNotice(data);
-	var bodies = wrapper.firstChild.tBodies, toggle = bodies[1].querySelector('button');
-	var clients = new Map(), local = [], remote = [];
-	if (!notice) (data.clients || []).forEach(function (client) { if (client.ip) clients.set(client.ip, client); });
-	clients.forEach(function (client) { (isLanClient(data, client.ip) ? local : remote).push(client); });
-	message.hidden = !!local.length;
-	message.textContent = notice || _('No active LAN clients detected');
-	wrapper.hidden = !clients.size;
-	var apps = clients.size ? clientApplications(state.liveRing) : null;
-	function rows(body, items) {
-		items.sort(function (first, second) {
-			return n(second.risk_score) - n(first.risk_score) || n(second.active_flows) - n(first.active_flows) ||
-				first.ip.localeCompare(second.ip);
-		});
-		keyedRows(body, items, function (client) { return client.ip; }, function (client, row) {
-			return clientRow(data, client, row, apps);
-		});
-	}
-	rows(bodies[0], local);
-	bodies[1].hidden = !remote.length;
-	var remoteRows = find('na-remote-rows');
-	remoteRows.hidden = !remote.length || toggle.getAttribute('aria-expanded') !== 'true';
-	toggle.textContent = _('Remote addresses (%s)').format(num(remote.length));
-	rows(remoteRows, remoteRows.hidden ? [] : remote);
 }
 function severityLabel(value) {
 	return value === 3 ? _('High') : value === 2 ? _('Medium') : _('Low');
@@ -3338,7 +3576,7 @@ function dashboard(data) {
 		]),
 		pane('stream', [
 			el('section', { class: 'na-card' }, [
-				el('div', { class: 'na-toolbar' }, [
+				el('div', { class: 'na-stream-head' }, [
 					el('div', {}, [
 						el('h2', { class: 'na-title' }, _('Live L7 domain event stream')),
 						el(
@@ -3347,6 +3585,9 @@ function dashboard(data) {
 							_('Search, filter, and inspect decoded traffic'),
 						),
 					]),
+					historyControls(),
+				]),
+				el('div', { class: 'na-toolbar' }, [
 					el('div', { class: 'na-toolbar-group' }, [
 						el('div', { class: 'na-proto-pills', role: 'group', 'aria-label': _('All protocols') },
 							[['ALL', _('All')], ['TLS_SNI', 'TLS'], ['QUIC', 'QUIC'], ['DNS_QUERY', 'DNS'], ['UDP', 'UDP']].map(function (item) {
@@ -3404,7 +3645,6 @@ function dashboard(data) {
 						button(_('Export displayed rows (CSV)'), exportCsv),
 					]),
 				]),
-				historyControls(),
 				el('div', { id: 'na-filters', class: 'na-filter-bar' }),
 				el('div', { id: 'na-events' }),
 			]),

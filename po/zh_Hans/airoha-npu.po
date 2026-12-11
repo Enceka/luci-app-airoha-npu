@@ -2444,3 +2444,195 @@ msgstr "Bulk 上行 (Q1 · 桶 66)"
 
 msgid "Game Priority (Q7 · SP)"
 msgstr "游戏保障 (Q7 · SP)"
+
+msgid "Copy diagnostics"
+msgstr "复制诊断 JSON"
+
+msgid "Copied"
+msgstr "已复制"
+
+msgid "Clipboard unavailable; use Export diagnostics instead."
+msgstr "剪贴板不可用，请使用“导出诊断报告”。"
+
+msgid "SQM is enabled in UCI but not active in NPU SHM."
+msgstr "SQM 在配置中已启用，但 NPU SHM 中未激活。"
+
+msgid "QDMA ingress meter programming failures: %s"
+msgstr "QDMA 入向限速桶编程失败次数：%s"
+
+msgid "FOE rewrite failures: %s"
+msgstr "FOE 流表改写失败次数：%s"
+
+msgid "Pre-bind sample ring"
+msgstr "Pre-bind 首包采样环"
+
+msgid "nf_flow_prebind_tap missing in nf_flow_table.ko (TCP ClientHello pre-bind capture inactive)."
+msgstr "nf_flow_table.ko 缺少 nf_flow_prebind_tap（TCP ClientHello 绑定前采样未生效）。"
+
+msgid "Pre-bind sample ring dropped %s packets."
+msgstr "Pre-bind 采样环已丢弃 %s 个数据包。"
+
+msgid "Saved pool (%s) differs from active (%s); reboot required to apply."
+msgstr "已保存缓冲池 (%s) 与当前运行值 (%s) 不同，需重启生效。"
+
+msgid "PPE bind rate"
+msgstr "PPE 绑定阈值"
+
+msgid "WAN interface"
+msgstr "WAN 接口"
+
+msgid "Bound flows (v4 / v6)"
+msgstr "已绑定流数 (IPv4 / IPv6)"
+
+msgid "All L4 flows (2)"
+msgstr "全 L4 流 (2)"
+
+msgid "L7 ports (1)"
+msgstr "L7 端口 (1)"
+
+msgid "Off (0)"
+msgstr "关闭 (0)"
+
+msgid "%s cats / %s apps / %s rules"
+msgstr "%s 分类 / %s 应用 / %s 规则"
+
+msgid "Not loaded"
+msgstr "未加载"
+
+msgid "ABI / DPI mode"
+msgstr "ABI / DPI 模式"
+
+msgid "RX16 + Pre-bind pkts"
+msgstr "RX16 + Pre-bind 采样包"
+
+msgid "L7 parsed (TLS / HTTP / DNS / QUIC)"
+msgstr "L7 解析 (TLS / HTTP / DNS / QUIC)"
+
+msgid "OAF rules / classified"
+msgstr "OAF 规则 / 已分类数"
+
+msgid "Flowtable pre-bind tap"
+msgstr "流表绑定前采样点"
+
+msgid "Configured bandwidth"
+msgstr "配置带宽"
+
+msgid "Dynamic bulk caps"
+msgstr "动态大流限速桶"
+
+msgid "Hardware WRED (Q0 / Q1)"
+msgstr "硬件 WRED (QDMA0 / QDMA1)"
+
+msgid "FOE rewrites / Rev sync / WED skip"
+msgstr "FOE 改写 / 反向同步 / WED 跳过"
+
+msgid "Auto-demoted / Meter prog (ok/fail)"
+msgstr "自动降级 / 桶编程 (成功/失败)"
+
+msgid "Reboot required"
+msgstr "需重启生效"
+
+msgid "Active / Saved descriptors"
+msgstr "当前 / 已保存描述符数"
+
+msgid "Pool backing mode"
+msgstr "缓冲池分配模式"
+
+msgid "LMGR free (QDMA0 / QDMA1)"
+msgstr "LMGR 空闲描述符 (QDMA0 / QDMA1)"
+
+msgid "PSE P7 OQ / NPU clock"
+msgstr "PSE P7 水位 / NPU 主频"
+
+msgid "QDMA SQM hardware state (/sys/kernel/debug/ppe/sqm_qos)"
+msgstr "QDMA SQM 硬件状态 (/sys/kernel/debug/ppe/sqm_qos)"
+
+msgid "PPE configuration (/sys/kernel/debug/ppe/config)"
+msgstr "PPE 硬件配置 (/sys/kernel/debug/ppe/config)"
+
+msgid "NPU auxiliary cores (/sys/kernel/debug/airoha_npu_aux/status)"
+msgstr "NPU 辅助核心状态 (/sys/kernel/debug/airoha_npu_aux/status)"
+
+msgid "UCI NPU & SQM configuration (sanitized)"
+msgstr "UCI NPU 与 SQM 配置（脱敏）"
+
+msgid "Kernel NPU / QDMA / WED log (dmesg)"
+msgstr "内核 NPU / QDMA / WED 日志 (dmesg)"
+
+msgid "Full JSON bundle (exported/shared content)"
+msgstr "完整 JSON 诊断包（导出与分享内容）"
+
+msgid "Client behavior profiles"
+msgstr "终端行为画像"
+
+msgid "Inspect recent traffic, application mix, risk events and recognition per client."
+msgstr "从终端视角查看近期流量、应用构成、风险事件与识别稳定性。"
+
+msgid "Client risk filter"
+msgstr "终端风险筛选"
+
+msgid "Risk alerts only"
+msgstr "仅风险告警"
+
+msgid "Export profiles"
+msgstr "导出画像"
+
+msgid "Selected client"
+msgstr "选中终端"
+
+msgid "Recent 40s"
+msgstr "近 40 秒"
+
+msgid "Audit events / poll"
+msgstr "审计事件 / 轮询"
+
+msgid "Application composition"
+msgstr "应用构成"
+
+msgid "Peak %s"
+msgstr "峰值 %s"
+
+msgid "Visited %s"
+msgstr "访问 %s"
+
+msgid "High risk"
+msgstr "高风险"
+
+msgid "Medium risk"
+msgstr "中风险"
+
+msgid "Online"
+msgstr "在线"
+
+msgid "Audit events"
+msgstr "审计事件"
+
+msgid "Active apps"
+msgstr "活跃应用"
+
+msgid "Risk alerts"
+msgstr "风险告警"
+
+msgid "Top applications"
+msgstr "主要应用"
+
+msgid "Recent"
+msgstr "最近活动"
+
+msgid "Active flows %s"
+msgstr "活跃流 %s 条"
+
+msgid "View details"
+msgstr "查看详情"
+
+msgid "No application data yet"
+msgstr "暂无应用数据"
+
+msgid "Profile updated"
+msgstr "画像最近更新"
+
+msgid "Multicast Traffic"
+msgstr "组播流量"
+
+msgid "Multicast"
+msgstr "组播转发"

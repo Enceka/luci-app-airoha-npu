@@ -483,10 +483,19 @@ read_netdev_bytes() {
 	local base="${ROOT}/sys/class/net/$ifn/statistics"
 	NET_RX_B=0
 	NET_TX_B=0
+	NET_RX_P=0
+	NET_TX_P=0
+	NET_RX_MC=0
 	[ -r "$base/rx_bytes" ] && read -r NET_RX_B < "$base/rx_bytes" 2>/dev/null
 	[ -r "$base/tx_bytes" ] && read -r NET_TX_B < "$base/tx_bytes" 2>/dev/null
+	[ -r "$base/rx_packets" ] && read -r NET_RX_P < "$base/rx_packets" 2>/dev/null
+	[ -r "$base/tx_packets" ] && read -r NET_TX_P < "$base/tx_packets" 2>/dev/null
+	[ -r "$base/multicast" ] && read -r NET_RX_MC < "$base/multicast" 2>/dev/null
 	to_uint "$NET_RX_B"; NET_RX_B=$_U
 	to_uint "$NET_TX_B"; NET_TX_B=$_U
+	to_uint "$NET_RX_P"; NET_RX_P=$_U
+	to_uint "$NET_TX_P"; NET_TX_P=$_U
+	to_uint "$NET_RX_MC"; NET_RX_MC=$_U
 }
 
 WAN_PHYS_CACHE="/tmp/.airoha_npu_wan.cache"
@@ -1222,6 +1231,11 @@ get_ppe_entries() {
 	# Build IPv6 neighbor map (<ipv6> -> <mac>) for smac_id=15 & IPv6 client resolution.
 	if [ -n "$neigh_tmp" ]; then
 		v6_neigh=$(printf '%s\n' "$neigh_tmp" | awk -v wan_if="$wan_if" -v wan_phys="$wan_phys" -v br_ports="$br_ports_tmp" '
+		function is_mcast_mac(m) {
+			if (length(m) < 2) return 0
+			c = substr(m, 2, 1)
+			return (c == "1" || c == "3" || c == "5" || c == "7" || c == "9" || c == "b" || c == "d" || c == "f")
+		}
 		function is_wan_dev(d) {
 			if (d == "") return 0
 			if (wan_if != "" && d == wan_if) return 1
@@ -1274,6 +1288,11 @@ get_ppe_entries() {
 		done
 		clients_meta=$(awk -v wan_if="$wan_if" -v wan_phys="$wan_phys" -v br_ports="$br_ports_tmp" -v leases="$leases_tmp" -v neigh="$neigh_tmp" -v fdb="$fdb_tmp" -v speeds="$speeds_tmp" '
 		function esc(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return s }
+		function is_mcast_mac(m) {
+			if (length(m) < 2) return 0
+			c = substr(m, 2, 1)
+			return (c == "1" || c == "3" || c == "5" || c == "7" || c == "9" || c == "b" || c == "d" || c == "f")
+		}
 		function is_wan_dev(d) {
 			if (d == "") return 0
 			if (wan_if != "" && d == wan_if) return 1
@@ -1305,7 +1324,7 @@ get_ppe_entries() {
 					else if (a[j] == "dev") dev = a[j+1]
 				}
 				if (is_wan_dev(dev)) { if (mac != "") wan_mac[mac] = 1; continue }
-				if (mac ~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/) {
+				if (mac ~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/ && !is_mcast_mac(mac)) {
 					seen[mac] = 1
 					if (!(mac in ip4) && ip ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) ip4[mac] = ip
 					if (ip ~ /:/ && (!(mac in ip6) || (ip6[mac] ~ /^fe80:/ && ip !~ /^fe80:/))) ip6[mac] = ip
@@ -1318,7 +1337,7 @@ get_ppe_entries() {
 				if (fl[i] ~ /permanent/) continue
 				nf = split(fl[i], a, " ")
 				mac = tolower(a[1]); dev = ""
-				if (mac !~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/) continue
+				if (mac !~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/ || is_mcast_mac(mac)) continue
 				for (j = 2; j < nf; j++) { if (a[j] == "dev") { dev = a[j+1]; break } }
 				if (is_wan_dev(dev)) continue
 				if (dev != "" && dev != "br-lan") { seen[mac] = 1; port[mac] = dev; online[mac] = 1 }
@@ -1738,19 +1757,21 @@ devmem_v() {
 read_gdm_counters_v() {
 	local base="$1" rx_b="${2:-0}" tx_b="${3:-0}" skip_regs="${4:-0}"
 	if [ "$skip_regs" -eq 1 ]; then
-		GDM_JSON="{\"tx\":0,\"tx_drop\":0,\"rx\":0,\"rx_drop\":0,\"tx_bytes\":${tx_b},\"rx_bytes\":${rx_b}}"
+		GDM_JSON="{\"tx\":0,\"tx_drop\":0,\"tx_mc\":0,\"rx\":0,\"rx_drop\":0,\"rx_mc\":0,\"tx_bytes\":${tx_b},\"rx_bytes\":${rx_b}}"
 		return
 	fi
-	local tx txd rx rxd=0
+	local tx txd rx rxd=0 tx_mc=0 rx_mc=0
 	devmem_v $((base + 0x104)); tx=$_DV
 	devmem_v $((base + 0x118)); txd=$_DV
+	devmem_v $((base + 0x120)); tx_mc=$_DV
 	devmem_v $((base + 0x148)); rx=$_DV
 	devmem_v $((base + 0x14c)); rxd=$((rxd + _DV))
 	devmem_v $((base + 0x150)); rxd=$((rxd + _DV))
 	devmem_v $((base + 0x154)); rxd=$((rxd + _DV))
 	devmem_v $((base + 0x158)); rxd=$((rxd + _DV))
 	devmem_v $((base + 0x168)); rxd=$((rxd + _DV))
-	GDM_JSON="{\"tx\":${tx},\"tx_drop\":${txd},\"rx\":${rx},\"rx_drop\":${rxd},\"tx_bytes\":${tx_b},\"rx_bytes\":${rx_b}}"
+	devmem_v $((base + 0x170)); rx_mc=$_DV
+	GDM_JSON="{\"tx\":${tx},\"tx_drop\":${txd},\"tx_mc\":${tx_mc},\"rx\":${rx},\"rx_drop\":${rxd},\"rx_mc\":${rx_mc},\"tx_bytes\":${tx_b},\"rx_bytes\":${rx_b}}"
 }
 
 sum_ifaces_bytes() {
@@ -1821,7 +1842,7 @@ get_frame_engine() {
 				;;
 		esac
 		[ -n "$lan_ports_json" ] && lan_ports_json="${lan_ports_json},"
-		lan_ports_json="${lan_ports_json}\"${lp}\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B}}"
+		lan_ports_json="${lan_ports_json}\"${lp}\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B},\"rx_pkts\":${NET_RX_P},\"tx_pkts\":${NET_TX_P},\"rx_mc\":${NET_RX_MC}}"
 		lan_ports_seen="${lan_ports_seen}${lp} "
 		case "$lp" in
 			*.*)
@@ -1849,7 +1870,7 @@ get_frame_engine() {
 		lan_ports_seen="${lan_ports_seen}${phys_lp} "
 		read_netdev_bytes "$phys_lp"
 		[ -n "$lan_ports_json" ] && lan_ports_json="${lan_ports_json},"
-		lan_ports_json="${lan_ports_json}\"${phys_lp}\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B},\"parent_phys\":true}"
+		lan_ports_json="${lan_ports_json}\"${phys_lp}\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B},\"rx_pkts\":${NET_RX_P},\"tx_pkts\":${NET_TX_P},\"rx_mc\":${NET_RX_MC},\"parent_phys\":true}"
 	done
 	local wifi_sw_json="{\"rx_bytes\":${wifi_sw_rx},\"tx_bytes\":${wifi_sw_tx}}"
 
@@ -2369,15 +2390,53 @@ ppe_start_issue() {
 }
 
 get_diagnostics() (
+	local wan_dev wan_base wan_port qdma_desc qdma_mode qdma_saved npu_clk
+	local pb_w pb_r pb_c pb_d pb_f pb_u pb_tap meta audit oaf sqm_json
 	. /usr/share/libubox/jshn.sh
 	json_init
 	json_add_int captured_at "$(date +%s)"
-	json_add_string board "$(cat /tmp/sysinfo/board_name)"
-	json_add_string release "$(sed -n "s/^DISTRIB_REVISION='\(.*\)'/\1/p" /etc/openwrt_release)"
-	json_add_string packages "$(apk list --installed 2>/dev/null | grep -E '^(airoha-npu-audit|luci-app-airoha-npu|luci-i18n-airoha-npu-zh-cn)-' | cut -d' ' -f1)"
+	json_add_string board "$(cat /tmp/sysinfo/board_name 2>/dev/null)"
+	json_add_string release "$(sed -n "s/^DISTRIB_REVISION='\(.*\)'/\1/p" /etc/openwrt_release 2>/dev/null)"
+	json_add_string kernel "$(uname -r 2>/dev/null)"
+	json_add_string uptime "$(awk '{print int($1)}' /proc/uptime 2>/dev/null)"
+	json_add_string packages "$(apk list --installed 2>/dev/null | grep -E '^(airoha-npu-audit|luci-app-airoha-npu|luci-i18n-airoha-npu-)-' | cut -d' ' -f1)"
 	json_add_string ppe "$(sed -n 's/^ppe_initialized:[[:space:]]*//p' /sys/kernel/debug/ppe/config 2>/dev/null)"
 	json_add_string hardware_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')"
 	json_add_string software_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading')"
+	json_add_string ppe_bind_rate "$(cat /sys/kernel/debug/ppe/bind_rate 2>/dev/null | tr '\n' '; ' | sed 's/; $//')"
+	wan_dev=$(ubus call network.interface.wan status 2>/dev/null | jsonfilter -q -e '@.l3_device')
+	wan_base=${wan_dev%%.*}
+	wan_port=""
+	[ -n "$wan_base" ] && [ -r "/sys/class/net/$wan_base/phys_port_name" ] && wan_port=$(cat "/sys/class/net/$wan_base/phys_port_name" 2>/dev/null)
+	json_add_string wan_iface "$wan_dev"
+	json_add_string wan_phys_port "$wan_port"
+	qdma_desc=$(cat /sys/devices/platform/soc/1fb50000.ethernet/qdma_hfwd_desc 2>/dev/null)
+	qdma_mode=$(cat /sys/devices/platform/soc/1fb50000.ethernet/qdma_hfwd_mode 2>/dev/null)
+	qdma_saved=$(uci -q get airoha-npu.qdma.pool_desc 2>/dev/null)
+	json_add_string qdma_pool_desc "$qdma_desc"
+	json_add_string qdma_pool_mode "$qdma_mode"
+	json_add_string qdma_pool_saved "$qdma_saved"
+	npu_clk=$(awk '$1=="npu"{print $5; exit}' /sys/kernel/debug/clk/clk_summary 2>/dev/null)
+	json_add_string npu_clock_hz "$npu_clk"
+	pb_tap=0
+	strings /lib/modules/*/nf_flow_table.ko 2>/dev/null | grep -q 'nf_flow_prebind_tap' && pb_tap=1
+	json_add_int prebind_tap "$pb_tap"
+	if command -v devmem >/dev/null 2>&1 && [ -r /sys/kernel/debug/airoha_npu_aux/status ]; then
+		pb_w=$(printf '%d' "$(devmem 0x845e8000 2>/dev/null || echo 0)" 2>/dev/null || echo 0)
+		pb_r=$(printf '%d' "$(devmem 0x845e8004 2>/dev/null || echo 0)" 2>/dev/null || echo 0)
+		pb_c=$(printf '%d' "$(devmem 0x845e8008 2>/dev/null || echo 0)" 2>/dev/null || echo 0)
+		pb_d=$(printf '%d' "$(devmem 0x845e800c 2>/dev/null || echo 0)" 2>/dev/null || echo 0)
+		pb_f=$(printf '%d' "$(devmem 0x845e8010 2>/dev/null || echo 0)" 2>/dev/null || echo 0)
+		pb_u=$(printf '%d' "$(devmem 0x845e8014 2>/dev/null || echo 0)" 2>/dev/null || echo 0)
+	else
+		pb_w=0; pb_r=0; pb_c=0; pb_d=0; pb_f=0; pb_u=0
+	fi
+	json_add_int prebind_write "$pb_w"
+	json_add_int prebind_read "$pb_r"
+	json_add_int prebind_cap "$pb_c"
+	json_add_int prebind_dropped "$pb_d"
+	json_add_int prebind_fed "$pb_f"
+	json_add_int prebind_consumed "$pb_u"
 	issue=$(audit_prerequisite)
 	[ -n "$issue" ] || issue=$(ppe_start_issue)
 	json_add_string audit_issue "$issue"
@@ -2385,10 +2444,18 @@ get_diagnostics() (
 	json_add_string storage_free_kib "$(df -Pk / | awk 'END {print $4}')"
 	json_add_int history_hours "$(history_hours)"
 	json_add_string history_error "$(cat /tmp/airoha-history-state 2>/dev/null)"
-	json_add_string log "$(logread 2>/dev/null | grep -Ei 'airoha-npu-audit|airoha-history|ppe did not initialize' | tail -25 | tail -c 4096)"
+	json_add_string sqm_qos_raw "$(cat /sys/kernel/debug/ppe/sqm_qos 2>/dev/null | head -c 4096)"
+	json_add_string ppe_config "$(cat /sys/kernel/debug/ppe/config 2>/dev/null | head -c 4096)"
+	json_add_string npu_aux_status "$(cat /sys/kernel/debug/airoha_npu_aux/status 2>/dev/null | head -c 2048)"
+	json_add_string uci_audit "$(uci -q show airoha_npu_audit 2>/dev/null | grep -v '@rule\[' | head -c 4096)"
+	json_add_string dmesg_npu "$(dmesg 2>/dev/null | grep -Ei 'airoha|npu|qdma|ppe|wed|mt7915|hfwd|cma' | tail -40 | tail -c 4096)"
+	json_add_string log "$(logread 2>/dev/null | grep -Ei 'airoha-npu-audit|airoha-history|airoha-qdma|ppe did not initialize' | tail -30 | tail -c 4096)"
 	meta=$(json_dump)
 	audit=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@')
-	printf '{"system":%s,"audit":%s}\n' "$meta" "${audit:-null}"
+	oaf=$("$OAF_CLI" snapshot --json --limit 0 2>/dev/null | jsonfilter -q -e '@.oaf')
+	sqm_json=$(get_sqm_status 2>/dev/null)
+	printf '{"system":%s,"audit":%s,"oaf":%s,"sqm":%s}\n' \
+		"$meta" "${audit:-null}" "${oaf:-null}" "${sqm_json:-null}"
 )
 
 # Keep stderr for the operator and stdout exclusively for the rpcd JSON reply.

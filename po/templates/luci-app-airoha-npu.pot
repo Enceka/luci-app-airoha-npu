@@ -2416,3 +2416,195 @@ msgstr ""
 
 msgid "Game Priority (Q7 · SP)"
 msgstr ""
+
+msgid "Copy diagnostics"
+msgstr ""
+
+msgid "Copied"
+msgstr ""
+
+msgid "Clipboard unavailable; use Export diagnostics instead."
+msgstr ""
+
+msgid "SQM is enabled in UCI but not active in NPU SHM."
+msgstr ""
+
+msgid "QDMA ingress meter programming failures: %s"
+msgstr ""
+
+msgid "FOE rewrite failures: %s"
+msgstr ""
+
+msgid "Pre-bind sample ring"
+msgstr ""
+
+msgid "nf_flow_prebind_tap missing in nf_flow_table.ko (TCP ClientHello pre-bind capture inactive)."
+msgstr ""
+
+msgid "Pre-bind sample ring dropped %s packets."
+msgstr ""
+
+msgid "Saved pool (%s) differs from active (%s); reboot required to apply."
+msgstr ""
+
+msgid "PPE bind rate"
+msgstr ""
+
+msgid "WAN interface"
+msgstr ""
+
+msgid "Bound flows (v4 / v6)"
+msgstr ""
+
+msgid "All L4 flows (2)"
+msgstr ""
+
+msgid "L7 ports (1)"
+msgstr ""
+
+msgid "Off (0)"
+msgstr ""
+
+msgid "%s cats / %s apps / %s rules"
+msgstr ""
+
+msgid "Not loaded"
+msgstr ""
+
+msgid "ABI / DPI mode"
+msgstr ""
+
+msgid "RX16 + Pre-bind pkts"
+msgstr ""
+
+msgid "L7 parsed (TLS / HTTP / DNS / QUIC)"
+msgstr ""
+
+msgid "OAF rules / classified"
+msgstr ""
+
+msgid "Flowtable pre-bind tap"
+msgstr ""
+
+msgid "Configured bandwidth"
+msgstr ""
+
+msgid "Dynamic bulk caps"
+msgstr ""
+
+msgid "Hardware WRED (Q0 / Q1)"
+msgstr ""
+
+msgid "FOE rewrites / Rev sync / WED skip"
+msgstr ""
+
+msgid "Auto-demoted / Meter prog (ok/fail)"
+msgstr ""
+
+msgid "Reboot required"
+msgstr ""
+
+msgid "Active / Saved descriptors"
+msgstr ""
+
+msgid "Pool backing mode"
+msgstr ""
+
+msgid "LMGR free (QDMA0 / QDMA1)"
+msgstr ""
+
+msgid "PSE P7 OQ / NPU clock"
+msgstr ""
+
+msgid "QDMA SQM hardware state (/sys/kernel/debug/ppe/sqm_qos)"
+msgstr ""
+
+msgid "PPE configuration (/sys/kernel/debug/ppe/config)"
+msgstr ""
+
+msgid "NPU auxiliary cores (/sys/kernel/debug/airoha_npu_aux/status)"
+msgstr ""
+
+msgid "UCI NPU & SQM configuration (sanitized)"
+msgstr ""
+
+msgid "Kernel NPU / QDMA / WED log (dmesg)"
+msgstr ""
+
+msgid "Full JSON bundle (exported/shared content)"
+msgstr ""
+
+msgid "Client behavior profiles"
+msgstr ""
+
+msgid "Inspect recent traffic, application mix, risk events and recognition per client."
+msgstr ""
+
+msgid "Client risk filter"
+msgstr ""
+
+msgid "Risk alerts only"
+msgstr ""
+
+msgid "Export profiles"
+msgstr ""
+
+msgid "Selected client"
+msgstr ""
+
+msgid "Recent 40s"
+msgstr ""
+
+msgid "Audit events / poll"
+msgstr ""
+
+msgid "Application composition"
+msgstr ""
+
+msgid "Peak %s"
+msgstr ""
+
+msgid "Visited %s"
+msgstr ""
+
+msgid "High risk"
+msgstr ""
+
+msgid "Medium risk"
+msgstr ""
+
+msgid "Online"
+msgstr ""
+
+msgid "Audit events"
+msgstr ""
+
+msgid "Active apps"
+msgstr ""
+
+msgid "Risk alerts"
+msgstr ""
+
+msgid "Top applications"
+msgstr ""
+
+msgid "Recent"
+msgstr ""
+
+msgid "Active flows %s"
+msgstr ""
+
+msgid "View details"
+msgstr ""
+
+msgid "No application data yet"
+msgstr ""
+
+msgid "Profile updated"
+msgstr ""
+
+msgid "Multicast Traffic"
+msgstr ""
+
+msgid "Multicast"
+msgstr ""

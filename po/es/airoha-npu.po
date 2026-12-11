@@ -2467,3 +2467,195 @@ msgstr "Subida Bulk (Q1 · Medidor 66)"
 
 msgid "Game Priority (Q7 · SP)"
 msgstr "Prioridad juegos (Q7 · SP)"
+
+msgid "Copy diagnostics"
+msgstr "Copiar diagnóstico"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Clipboard unavailable; use Export diagnostics instead."
+msgstr "Portapapeles no disponible; use Exportar diagnóstico."
+
+msgid "SQM is enabled in UCI but not active in NPU SHM."
+msgstr "SQM está activado en UCI pero inactivo en la SHM de la NPU."
+
+msgid "QDMA ingress meter programming failures: %s"
+msgstr "Fallos de programación del medidor QDMA: %s"
+
+msgid "FOE rewrite failures: %s"
+msgstr "Fallos de reescritura FOE: %s"
+
+msgid "Pre-bind sample ring"
+msgstr "Anillo de muestreo pre-bind"
+
+msgid "nf_flow_prebind_tap missing in nf_flow_table.ko (TCP ClientHello pre-bind capture inactive)."
+msgstr "Falta nf_flow_prebind_tap en nf_flow_table.ko (captura TCP pre-bind inactiva)."
+
+msgid "Pre-bind sample ring dropped %s packets."
+msgstr "El anillo pre-bind descartó %s paquetes."
+
+msgid "Saved pool (%s) differs from active (%s); reboot required to apply."
+msgstr "El pool guardado (%s) difiere del activo (%s); requiere reinicio."
+
+msgid "PPE bind rate"
+msgstr "Umbral de enlace PPE"
+
+msgid "WAN interface"
+msgstr "Interfaz WAN"
+
+msgid "Bound flows (v4 / v6)"
+msgstr "Flujos enlazados (v4 / v6)"
+
+msgid "All L4 flows (2)"
+msgstr "Todos los flujos L4 (2)"
+
+msgid "L7 ports (1)"
+msgstr "Puertos L7 (1)"
+
+msgid "Off (0)"
+msgstr "Desactivado (0)"
+
+msgid "%s cats / %s apps / %s rules"
+msgstr "%s cat. / %s apps / %s reglas"
+
+msgid "Not loaded"
+msgstr "No cargado"
+
+msgid "ABI / DPI mode"
+msgstr "ABI / modo DPI"
+
+msgid "RX16 + Pre-bind pkts"
+msgstr "Paquetes RX16 + Pre-bind"
+
+msgid "L7 parsed (TLS / HTTP / DNS / QUIC)"
+msgstr "L7 analizado (TLS / HTTP / DNS / QUIC)"
+
+msgid "OAF rules / classified"
+msgstr "Reglas OAF / clasificados"
+
+msgid "Flowtable pre-bind tap"
+msgstr "Gancho pre-bind de tabla de flujos"
+
+msgid "Configured bandwidth"
+msgstr "Ancho de banda configurado"
+
+msgid "Dynamic bulk caps"
+msgstr "Límites dinámicos bulk"
+
+msgid "Hardware WRED (Q0 / Q1)"
+msgstr "WRED hardware (Q0 / Q1)"
+
+msgid "FOE rewrites / Rev sync / WED skip"
+msgstr "Reescrituras FOE / Sinc. inv. / Omisión WED"
+
+msgid "Auto-demoted / Meter prog (ok/fail)"
+msgstr "Degradados / Prog. medidor (ok/fallo)"
+
+msgid "Reboot required"
+msgstr "Reinicio requerido"
+
+msgid "Active / Saved descriptors"
+msgstr "Descriptores activos / guardados"
+
+msgid "Pool backing mode"
+msgstr "Modo de respaldo del pool"
+
+msgid "LMGR free (QDMA0 / QDMA1)"
+msgstr "LMGR libre (QDMA0 / QDMA1)"
+
+msgid "PSE P7 OQ / NPU clock"
+msgstr "PSE P7 OQ / reloj NPU"
+
+msgid "QDMA SQM hardware state (/sys/kernel/debug/ppe/sqm_qos)"
+msgstr "Estado hardware QDMA SQM (/sys/kernel/debug/ppe/sqm_qos)"
+
+msgid "PPE configuration (/sys/kernel/debug/ppe/config)"
+msgstr "Configuración PPE (/sys/kernel/debug/ppe/config)"
+
+msgid "NPU auxiliary cores (/sys/kernel/debug/airoha_npu_aux/status)"
+msgstr "Núcleos auxiliares NPU (/sys/kernel/debug/airoha_npu_aux/status)"
+
+msgid "UCI NPU & SQM configuration (sanitized)"
+msgstr "Configuración UCI NPU y SQM (sanitizada)"
+
+msgid "Kernel NPU / QDMA / WED log (dmesg)"
+msgstr "Registro del kernel NPU / QDMA / WED (dmesg)"
+
+msgid "Full JSON bundle (exported/shared content)"
+msgstr "Paquete JSON completo (contenido exportado/compartido)"
+
+msgid "Client behavior profiles"
+msgstr "Perfiles de comportamiento de clientes"
+
+msgid "Inspect recent traffic, application mix, risk events and recognition per client."
+msgstr "Inspeccione el tráfico reciente, aplicaciones, riesgos y reconocimiento por cliente."
+
+msgid "Client risk filter"
+msgstr "Filtro de riesgo de clientes"
+
+msgid "Risk alerts only"
+msgstr "Solo alertas de riesgo"
+
+msgid "Export profiles"
+msgstr "Exportar perfiles"
+
+msgid "Selected client"
+msgstr "Cliente seleccionado"
+
+msgid "Recent 40s"
+msgstr "Últimos 40 s"
+
+msgid "Audit events / poll"
+msgstr "Eventos de auditoría / sondeo"
+
+msgid "Application composition"
+msgstr "Composición de aplicaciones"
+
+msgid "Peak %s"
+msgstr "Pico %s"
+
+msgid "Visited %s"
+msgstr "Visitó %s"
+
+msgid "High risk"
+msgstr "Riesgo alto"
+
+msgid "Medium risk"
+msgstr "Riesgo medio"
+
+msgid "Online"
+msgstr "En línea"
+
+msgid "Audit events"
+msgstr "Eventos de auditoría"
+
+msgid "Active apps"
+msgstr "Apps activas"
+
+msgid "Risk alerts"
+msgstr "Alertas de riesgo"
+
+msgid "Top applications"
+msgstr "Aplicaciones principales"
+
+msgid "Recent"
+msgstr "Reciente"
+
+msgid "Active flows %s"
+msgstr "%s flujos activos"
+
+msgid "View details"
+msgstr "Ver detalles"
+
+msgid "No application data yet"
+msgstr "Sin datos de aplicaciones"
+
+msgid "Profile updated"
+msgstr "Perfil actualizado"
+
+msgid "Multicast Traffic"
+msgstr "Tráfico multidifusión"
+
+msgid "Multicast"
+msgstr "Multidifusión"
