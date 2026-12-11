@@ -62,6 +62,7 @@ def run_checks(r):
     write("sys/kernel/debug/airoha_npu_aux/shm")
     write("sys/kernel/debug/ppe/config", "ppe_initialized: 1\n")
     write("sys/kernel/debug/ppe/audit_dpi_mode")
+    write("sys/kernel/debug/ppe/sqm_qos", "port lan1 gdm=4 qdma=0 chan=0\nport eth0 gdm=1 qdma=0 chan=1\n")
     write("proc/meminfo", "MemTotal: 500000 kB\n")
     (r / "usr/sbin/airoha-npu-audit").rename(r / "usr/sbin/audit-real")
     write(
@@ -75,6 +76,8 @@ snapshot) if [ -f /tmp/bad_status ]; then exit 1; fi
  if [ -f /tmp/on ]; then echo '{"available":true,"running":true}'; else echo '{"available":true,"running":false}'; fi ;;
 start) if [ -f /tmp/fail ]; then echo "PPE did not initialize" >&2; exit 1; fi; touch /tmp/on ;;
 stop) rm -f /tmp/on ;;
+sqm-apply) echo "$@" > /tmp/sqm-args; [ ! -f /tmp/fail-sqm ] || exit 1 ;;
+sqm-stop) rm -f /tmp/sqm-args ;;
 rules-load|oaf-load|oaf-clear) [ -f "/tmp/fail-$1" ] && { echo "$1: device busy" >&2; exit 1; }; echo '{"ok":true}';;
 compile-db) exec /usr/sbin/audit-real "$@" ;;
 esac
@@ -110,6 +113,7 @@ esac
             ("setOverclock", "freq_mhz", "Integer"),
             ("setQdmaPool", "desc", "Integer"),
             ("setAuditConfig", "enabled", "Integer"),
+            ("setSqmConfig", "ul_kbps", "Integer"),
             ("setAuditRules", "rules", "Array"),
             ("getStatus", "skip_ppe_counts", "Boolean"),
         ]:
@@ -129,10 +133,34 @@ esac
             check("read " + k, sorted((key, str(reply[key])) for key in {"ubus_error", "error"} & reply.keys()), [])
         expect("setAuditConfig", {"enabled": 1}, ok=True, running=True)
         expect("setAuditConfig", {"enabled": 0}, ok=True, running=False)
+        expect("setSqmConfig", {"enabled": 1, "wan_if": "lan1", "ul_kbps": 0, "dl_kbps": 123456}, ok=True)
+        expect("setAuditConfig", {"enabled": 0}, ok=True, running=True)
+        check("audit off with SQM", call("getAuditSnapshot")["config"]["enabled"], 0)
+        expect("setSqmConfig", {"bucket_kib": 4}, ok=True)
+        check("partial update", call("getSqmStatus")["config"], {"ul_kbps": 0, "dl_kbps": 123456, "wan_if": "lan1"})
+        check("resolved WAN", "--wan-bank 0 --wan-chan 0" in shell("cat /tmp/sqm-args"), True)
+        for key, invalid in [("bulk_pct_game", 101), ("bt_pct_game", 71), ("bucket_kib", 3),
+                             ("auto_demote_sec", 16), ("rtt_thresh_ms", 1001), ("ul_kbps", -1),
+                             ("wred", 2), ("rtt_target", "-V"), ("dscp_mark", 1)]:
+            expect("setSqmConfig", {key: invalid}, ok=False)
+        before = (r / "etc/config/airoha_npu_audit").read_bytes()
+        expect("setSqmConfig", {"wan_if": "missingwan"}, ok=False)
+        write("tmp/fail-sqm")
+        expect("setSqmConfig", {"enabled": 1}, error="sqm configuration restored but reload failed")
+        (r / "tmp/fail-sqm").unlink()
+        check("rollback", (r / "etc/config/airoha_npu_audit").read_bytes() == before, True)
+        expect("setSqmConfig", {"enabled": 0, "wan_if": ""}, ok=True)
+        expect("getAuditSnapshot", {}, running=False)
+        for cycle in range(int(os.environ.get("SQM_CYCLES", "1"))):
+            expect("setSqmConfig", {"enabled": 1, "wan_if": "lan1"}, ok=True)
+            expect("getAuditSnapshot", {}, running=True)
+            expect("setSqmConfig", {"enabled": 0}, ok=True)
+            expect("getAuditSnapshot", {}, running=False)
+            check(f"clean stop {cycle}", (r / "var/run/airoha-npu-audit.wan").exists(), False)
         for key, lo, hi in [
             ("dpi_mode", 0, 2),
-            ("port_scan_thresh", 5, 255),
-            ("fanout_thresh", 5, 255),
+            ("port_scan_thresh", 5, 32),
+            ("fanout_thresh", 5, 32),
             ("flow_flood_thresh", 16, 4096),
             ("max_sample_pkts", 1, 63),
         ]:
@@ -177,7 +205,7 @@ esac
         for m in [
             "setAuditConfig",
             "setAuditRules",
-
+            "setSqmConfig",
             "uploadOafFile",
             "clearOafRules",
         ]:
@@ -351,6 +379,10 @@ def main():
             / "root/usr/libexec/rpcd/luci.airoha_npu"
         )
         shutil.copy2(plugin, r / "usr/libexec/rpcd/luci.airoha_npu")
+        init = os.environ.get("AUDIT_INIT")
+        if init:
+            shutil.copy2(init, r / "etc/init.d/airoha-npu-audit")
+            (r / "etc/init.d/airoha-npu-audit").chmod(0o755)
         (r / "dev/null").touch()
         run_checks(r)
 

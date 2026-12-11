@@ -21,9 +21,9 @@ var callSetSqmConfig = rpc.declare({
 });
 
 var PRESETS = {
-	gaming: { bulk_pct_idle: 90, bulk_pct_game: 50, bt_pct_idle: 60, bt_pct_game: 20, bucket_kib: 128, auto_demote: 1, wred: 1 },
-	balanced: { bulk_pct_idle: 95, bulk_pct_game: 60, bt_pct_idle: 70, bt_pct_game: 25, bucket_kib: 128, auto_demote: 1, wred: 1 },
-	speed: { bulk_pct_idle: 98, bulk_pct_game: 75, bt_pct_idle: 85, bt_pct_game: 45, bucket_kib: 256, auto_demote: 1, wred: 1 },
+	gaming: { bulk_pct_idle: 90, bulk_pct_game: 50, bt_pct_idle: 60, bt_pct_game: 20, bucket_kib: 128, auto_demote: 0, wred: 1 },
+	balanced: { bulk_pct_idle: 95, bulk_pct_game: 60, bt_pct_idle: 70, bt_pct_game: 25, bucket_kib: 128, auto_demote: 0, wred: 1 },
+	speed: { bulk_pct_idle: 98, bulk_pct_game: 75, bt_pct_idle: 85, bt_pct_game: 45, bucket_kib: 256, auto_demote: 0, wred: 1 },
 };
 
 var QUEUES = [
@@ -34,7 +34,7 @@ var QUEUES = [
 	{ qid: 3, tag: 'Q3 · @q3', label: 'WRR 16 · 网页默认', color: 'ok' },
 	{ qid: 2, tag: 'Q2 · @q4', label: 'WRR 10 · 影音流媒', color: 'pink' },
 	{ qid: 1, tag: 'Q1 · @bulk', label: 'WRR 4 · 大流/下载', color: 'warn' },
-	{ qid: 0, tag: 'Q0 · @bt', label: 'WRR 1 · P2P/BT', color: 'err' },
+	{ qid: 0, tag: 'Q0 · @bt', label: 'WRR 1 · BT / 未绑定默认', color: 'err' },
 ];
 
 var CSS = [
@@ -42,13 +42,13 @@ var CSS = [
 	'@media(prefers-color-scheme:dark){:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ns-root{--bg:#14161b;--card:#1c1f26;--sub:#242832;--bd:#2d323d;--fg:#e8eaf0;--fg2:#b6bccb;--muted:#7a8294;--pri:#3987e5;--ind:#9085e9;--ok:#0ca30c;--warn:#c98500;--err:#e66767;--pur:#d55181;--teal:#199e70;--pink:#e66767;--grid:#ffffff;--ga:.06}}',
 	':root[data-argon-mode="dark"] .ns-root,[data-darkmode="true"] .ns-root{--bg:#14161b;--card:#1c1f26;--sub:#242832;--bd:#2d323d;--fg:#e8eaf0;--fg2:#b6bccb;--muted:#7a8294;--pri:#3987e5;--ind:#9085e9;--ok:#0ca30c;--warn:#c98500;--err:#e66767;--pur:#d55181;--teal:#199e70;--pink:#e66767;--grid:#ffffff;--ga:.06}',
 	'.ns-root *{box-sizing:border-box}',
-	'.ns-root h2,.ns-root h3{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important;line-height:1.35;text-transform:none!important}',
+	'.ns-root h2,.ns-root h3{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:inherit!important;line-height:1.35;text-transform:none!important;width:auto!important;flex:0 0 auto}',
 	'.ns-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}',
 	'.ns-head-l,.ns-head-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
 	'.ns-head h2{margin:0;font-size:18px;font-weight:700;border:0;padding:0}',
 	'.ns-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-family:var(--mono);background:var(--sub);border:1px solid var(--bd);color:var(--muted)}',
-	'.ns-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sub);border:1px solid var(--bd);color:var(--muted)}',
-	'.ns-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}',
+	'.ns-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sub);border:1px solid var(--bd);color:var(--muted);white-space:nowrap;flex-shrink:0}',
+	'.ns-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}',
 	'.ns-badge.ok{background:#15803d;border-color:#15803d;color:#fff}',
 	'.ns-badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--bd))}',
 	'.ns-badge.pri{color:var(--pri);border-color:color-mix(in srgb,var(--pri) 40%,var(--bd))}',
@@ -60,6 +60,7 @@ var CSS = [
 	'.ns-presets{display:inline-flex;gap:4px;padding:3px;background:var(--sub);border:1px solid var(--bd);border-radius:8px}',
 	'.ns-btn{height:30px;padding:0 12px;border:1px solid var(--bd);border-radius:7px;background:var(--card);color:var(--fg);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}',
 	'.ns-btn:hover{border-color:var(--pri)}',
+	'.ns-btn:disabled{opacity:.55;cursor:not-allowed}',
 	'.ns-btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}',
 	'.ns-presets .ns-btn{height:26px;border:0;background:transparent;color:var(--muted);padding:0 10px}',
 	'.ns-presets .ns-btn.on{background:var(--pri);color:#fff}',
@@ -217,6 +218,7 @@ return view.extend({
 			lastReason: null,
 			events: [],
 			saving: false,
+			saveSeq: 0,
 			paused: false,
 			supPct: 0,
 			dlMaxMbps: 300,
@@ -292,6 +294,7 @@ return view.extend({
 
 		// Top Policy Summary Bar
 		var sumText = E('span', {}, '--');
+		var dirtyTopBadge = E('span', { 'class': 'ns-badge warn', 'style': 'display:none' }, _('Unsaved changes'));
 		var presetBtns = {};
 		var presetBox = E('div', { 'class': 'ns-presets' });
 		[['gaming', _('Gaming')], ['balanced', _('Balanced')], ['speed', _('Max Speed')]].forEach(function(item) {
@@ -301,7 +304,7 @@ return view.extend({
 		});
 		var editBtn = E('button', { 'type': 'button', 'class': 'ns-btn pri', 'click': openDrawer }, _('Edit'));
 		root.appendChild(E('div', { 'class': 'ns-sbar' }, [
-			E('div', { 'class': 'ns-summary' }, [E('strong', {}, _('Policy Summary')), sumText]),
+			E('div', { 'class': 'ns-summary' }, [E('strong', {}, _('Policy Summary')), sumText, dirtyTopBadge]),
 			presetBox,
 			editBtn,
 		]));
@@ -314,7 +317,7 @@ return view.extend({
 		}
 		var fcEngine = featureCard('#15835b', _('SQM Engine'), 'M2 12h5l3-8 4 16 3-8h5', function(on) { quickToggle({ enabled: on ? 1 : 0 }); }, true);
 		var fcWred = featureCard('#3987e5', _('Hardware WRED'), 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4z', function(on) { quickToggle({ wred: on ? 1 : 0 }); }, true);
-		var fcDemote = featureCard('#b47916', _('Elephant Auto-Demote'), 'M3 7l6 6 4-4 8 8M17 17h4v-4', function(on) { quickToggle({ auto_demote: on ? 1 : 0 }); }, true);
+		var fcDemote = featureCard('#b47916', _('Long Flow Demotion'), 'M3 7l6 6 4-4 8 8M17 17h4v-4', function(on) { quickToggle({ auto_demote: on ? 1 : 0 }); }, true);
 		var fcRtt = featureCard('#188a91', _('RTT Probe'), 'M12 6v6l4 2M12 22a10 10 0 1 1 0-20 10 10 0 0 1 0 20z', function(on) { quickToggle({ rtt_probe: on ? 1 : 0 }); }, true);
 		var fcTune = featureCard('#9261d6', _('Bandwidth & Tuning'), 'M4 6h16M4 12h16M4 18h16M9 4v4M15 10v4M11 16v4', openDrawer, false);
 		root.appendChild(E('div', { 'class': 'ns-fstrip' }, [fcEngine.el, fcWred.el, fcDemote.el, fcRtt.el, fcTune.el]));
@@ -389,9 +392,9 @@ return view.extend({
 		});
 
 		var fEnabled = E('input', { 'type': 'checkbox' });
-		var fDlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '10' });
-		var fUlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '10' });
-		var fBucket = E('input', { 'type': 'number', 'min': '16', 'max': '1024', 'step': '16' });
+		var fDlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '0.001', 'required': 'required' });
+		var fUlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '0.001', 'required': 'required' });
+		var fBucket = E('input', { 'type': 'number', 'min': '4', 'max': '1024', 'step': '1' });
 		var fWred = E('input', { 'type': 'checkbox' });
 		var fWanIf = E('input', { 'type': 'text', 'placeholder': _('Auto-detect') });
 		var fBulkIdle = E('input', { 'type': 'number', 'min': '10', 'max': '100' });
@@ -400,17 +403,21 @@ return view.extend({
 		var fBtGame = E('input', { 'type': 'number', 'min': '5', 'max': '100' });
 		var fAutoDemote = E('input', { 'type': 'checkbox' });
 		var fDemoteSec = E('input', { 'type': 'number', 'min': '1', 'max': '15' });
-		var fGameHold = E('input', { 'type': 'number', 'min': '500', 'max': '30000', 'step': '500' });
+		var fGameHold = E('input', { 'type': 'number', 'min': '500', 'max': '30000', 'step': '1' });
 		var fRttProbe = E('input', { 'type': 'checkbox' });
 		var fRttTarget = E('input', { 'type': 'text', 'placeholder': '223.5.5.5' });
-		var fRttThresh = E('input', { 'type': 'number', 'min': '1', 'max': '500' });
-		var fDscp = E('input', { 'type': 'checkbox' });
+		var fRttThresh = E('input', { 'type': 'number', 'min': '1', 'max': '1000' });
 		var currentPreset = 'balanced';
+		var draftPreset = 'balanced';
+		var dirtyDrawerBadge = E('span', { 'class': 'ns-badge warn', 'style': 'display:none' }, _('Unsaved changes'));
 		var saveBtn = E('button', { 'type': 'button', 'class': 'ns-btn pri', 'click': saveDrawer }, _('Save & Apply'));
 
 		var drawer = E('aside', { 'class': 'ns-drawer', 'aria-hidden': 'true' }, [
 			E('div', { 'class': 'ns-dhead' }, [
-				E('h3', {}, _('SQM Policy')),
+				E('div', { 'style': 'display:flex;align-items:center;gap:8px' }, [
+					E('h3', {}, _('SQM Policy')),
+					dirtyDrawerBadge,
+				]),
 				E('button', { 'type': 'button', 'class': 'ns-btn', 'click': closeDrawer }, _('Close')),
 			]),
 			E('div', { 'class': 'ns-dbody' }, [
@@ -436,16 +443,15 @@ return view.extend({
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bulk Game Limit (%)')), fBulkGame]),
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bt Idle Limit (%)')), fBtIdle]),
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('@bt Game Limit (%)')), fBtGame]),
-							E('label', { 'class': 'ns-field' }, [E('span', {}, _('Elephant Demote Delay (s)')), fDemoteSec]),
+							E('label', { 'class': 'ns-field' }, [E('span', {}, _('Minimum Flow Age (s)')), fDemoteSec]),
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('Game Hold Hysteresis (ms)')), fGameHold]),
 						]),
-						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Auto-Demote Unclassified Elephant Flows'))].concat(makeSwitch(fAutoDemote))),
+						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Demote unclassified long connections during congestion or protection'))].concat(makeSwitch(fAutoDemote))),
 						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Optional 1Hz ICMP RTT Probe'))].concat(makeSwitch(fRttProbe))),
 						E('div', { 'class': 'ns-fgrid' }, [
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('RTT Probe Target')), fRttTarget]),
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('RTT Spike Threshold (ms)')), fRttThresh]),
 						]),
-						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Wi-Fi WED DSCP WMM Marking'))].concat(makeSwitch(fDscp))),
 					]),
 				]),
 			]),
@@ -533,14 +539,15 @@ return view.extend({
 		function drawLanes(dt) {
 			if (!lanesCanvas.isConnected) return;
 			var pal = getPal(), f = fitCanvas(lanesCanvas), ctx = f[0], w = f[1], h = f[2];
-			var lh = h / 8, L0 = Math.min(152, w * 0.34), R0 = w - Math.min(164, w * 0.34);
+			var lh = h / 8, L0 = Math.min(164, w * 0.36), R0 = w - Math.min(164, w * 0.34);
 			var maxD = Math.max(1, amax(state.qDeltaTx));
 			QUEUES.forEach(function(q, i) {
 				var qid = q.qid, cy = i * lh + lh / 2, cc = pal[q.color] || pal.pri;
 				var dtx = state.qDeltaTx[qid] || 0, ddr = state.qDeltaDrop[qid] || 0;
 				var fl = state.qFlows[qid] || 0, tot = state.qTotalTx[qid] || 0;
+				var laneCol = (qid === 0 && fl === 0 && ddr === 0) ? pal.muted : cc;
 
-				ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(6, cy - 5, 4, 0, 7); ctx.fill();
+				ctx.fillStyle = laneCol; ctx.beginPath(); ctx.arc(6, cy - 5, 4, 0, 7); ctx.fill();
 				ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
 				ctx.fillStyle = pal.fg; ctx.font = '600 12px ' + SANS; ctx.fillText(q.tag, 16, cy - 5);
 				ctx.fillStyle = pal.muted; ctx.font = '11px ' + SANS; ctx.fillText(q.label, 16, cy + 10);
@@ -549,7 +556,7 @@ return view.extend({
 				if (rr(ctx, L0, cy - 9, R0 - L0, 18, 9)) ctx.fill();
 				var u = dtx > 0 ? clamp(dtx / maxD, 0.08, 1) : (fl > 0 ? 0.06 : 0);
 				if (u > 0) {
-					ctx.fillStyle = hexAlpha(cc, 0.22);
+					ctx.fillStyle = hexAlpha(laneCol, 0.22);
 					if (rr(ctx, L0, cy - 9, (R0 - L0) * u, 18, 9)) ctx.fill();
 				}
 
@@ -569,7 +576,7 @@ return view.extend({
 				if (laneP.p.length > 40) laneP.p.splice(0, laneP.p.length - 40);
 				laneP.p.forEach(function(pt) {
 					var px = L0 + 9 + pt.x * Math.max(0, R0 - L0 - 18);
-					var a = 1, col = cc, dy = 0;
+					var a = 1, col = laneCol, dy = 0;
 					if (pt.dr && pt.x > 0.5) {
 						col = pal.err; a = clamp(1 - (pt.x - 0.5) * 3.3, 0, 1); dy = (pt.x - 0.5) * 28;
 					}
@@ -586,20 +593,74 @@ return view.extend({
 			});
 		}
 
-		function syncPresetButtons(name) {
+		function syncTopPresetButtons(name) {
 			currentPreset = name || 'balanced';
 			Object.keys(presetBtns).forEach(function(k) {
 				presetBtns[k].classList.toggle('on', k === currentPreset);
-				dPresetBtns[k].classList.toggle('on', k === currentPreset);
 			});
 		}
 
+		function syncDrawerPresetButtons(name) {
+			draftPreset = name || 'balanced';
+			Object.keys(dPresetBtns).forEach(function(k) {
+				dPresetBtns[k].classList.toggle('on', k === draftPreset);
+			});
+		}
+
+		function readDrawerConfig() {
+			return {
+				enabled: fEnabled.checked ? 1 : 0, preset: draftPreset,
+				ul_kbps: Math.max(0, Math.round((Number(fUlMbps.value) || 0) * 1000)),
+				dl_kbps: Math.max(0, Math.round((Number(fDlMbps.value) || 0) * 1000)),
+				bulk_pct_idle: Number(fBulkIdle.value) || 95, bulk_pct_game: Number(fBulkGame.value) || 60,
+				bt_pct_idle: Number(fBtIdle.value) || 70, bt_pct_game: Number(fBtGame.value) || 25,
+				bucket_kib: Number(fBucket.value) || 128, auto_demote: fAutoDemote.checked ? 1 : 0,
+				auto_demote_sec: Number(fDemoteSec.value) || 3, game_hold_ms: Number(fGameHold.value) || 3000,
+				wred: fWred.checked ? 1 : 0, rtt_probe: fRttProbe.checked ? 1 : 0,
+				rtt_target: (fRttTarget.value || '223.5.5.5').trim(), rtt_thresh_ms: Number(fRttThresh.value) || 15,
+				dscp_mark: 0, wan_if: (fWanIf.value || '').trim(),
+			};
+		}
+
+		function updateDirtyIndicator() {
+			var cfg = (state.data && state.data.config) || {};
+			var cur = readDrawerConfig();
+			var dirty = drawer.classList.contains('open') && (
+				cur.enabled !== (Number(cfg.enabled) === 1 ? 1 : 0) ||
+				cur.preset !== (cfg.preset || 'balanced') ||
+				cur.ul_kbps !== Number(cfg.ul_kbps == null ? 100000 : cfg.ul_kbps) ||
+				cur.dl_kbps !== Number(cfg.dl_kbps == null ? 500000 : cfg.dl_kbps) ||
+				cur.bulk_pct_idle !== (Number(cfg.bulk_pct_idle) || 95) ||
+				cur.bulk_pct_game !== (Number(cfg.bulk_pct_game) || 60) ||
+				cur.bt_pct_idle !== (Number(cfg.bt_pct_idle) || 70) ||
+				cur.bt_pct_game !== (Number(cfg.bt_pct_game) || 25) ||
+				cur.bucket_kib !== (Number(cfg.bucket_kib) || 128) ||
+				cur.auto_demote !== (Number(cfg.auto_demote) !== 0 ? 1 : 0) ||
+				cur.auto_demote_sec !== (Number(cfg.auto_demote_sec) || 3) ||
+				cur.game_hold_ms !== (Number(cfg.game_hold_ms) || 3000) ||
+				cur.wred !== (Number(cfg.wred) !== 0 ? 1 : 0) ||
+				cur.rtt_probe !== (Number(cfg.rtt_probe) === 1 ? 1 : 0) ||
+				cur.rtt_target !== String(cfg.rtt_target || '223.5.5.5').trim() ||
+				cur.rtt_thresh_ms !== (Number(cfg.rtt_thresh_ms) || 15) ||
+				cur.wan_if !== String(cfg.wan_if || '').trim()
+			);
+			dirtyDrawerBadge.style.display = dirty ? '' : 'none';
+			dirtyTopBadge.style.display = dirty ? '' : 'none';
+		}
+
+		[fEnabled, fDlMbps, fUlMbps, fBucket, fWred, fWanIf, fBulkIdle, fBulkGame, fBtIdle, fBtGame,
+			fAutoDemote, fDemoteSec, fGameHold, fRttProbe, fRttTarget, fRttThresh].forEach(function(inp) {
+			inp.addEventListener('input', updateDirtyIndicator);
+			inp.addEventListener('change', updateDirtyIndicator);
+		});
+
 		function fillForm(cfg) {
 			if (!cfg) return;
-			syncPresetButtons(cfg.preset || 'balanced');
+			syncTopPresetButtons(cfg.preset || 'balanced');
+			syncDrawerPresetButtons(cfg.preset || 'balanced');
 			fEnabled.checked = Number(cfg.enabled) === 1;
-			fDlMbps.value = Math.round((Number(cfg.dl_kbps) || 500000) / 1000);
-			fUlMbps.value = Math.round((Number(cfg.ul_kbps) || 100000) / 1000);
+			fDlMbps.value = Number(cfg.dl_kbps == null ? 500000 : cfg.dl_kbps) / 1000;
+			fUlMbps.value = Number(cfg.ul_kbps == null ? 100000 : cfg.ul_kbps) / 1000;
 			fBucket.value = Number(cfg.bucket_kib) || 128;
 			fWred.checked = Number(cfg.wred) !== 0;
 			fWanIf.value = cfg.wan_if || '';
@@ -613,7 +674,7 @@ return view.extend({
 			fRttProbe.checked = Number(cfg.rtt_probe) === 1;
 			fRttTarget.value = cfg.rtt_target || '223.5.5.5';
 			fRttThresh.value = Number(cfg.rtt_thresh_ms) || 15;
-			fDscp.checked = Number(cfg.dscp_mark) === 1;
+			updateDirtyIndicator();
 		}
 
 		function openDrawer() {
@@ -621,28 +682,51 @@ return view.extend({
 			scrim.classList.add('open');
 			drawer.classList.add('open');
 			drawer.setAttribute('aria-hidden', 'false');
+			updateDirtyIndicator();
 		}
 
 		function closeDrawer() {
 			scrim.classList.remove('open');
 			drawer.classList.remove('open');
 			drawer.setAttribute('aria-hidden', 'true');
+			if (!state.saving && state.data && state.data.config) fillForm(state.data.config);
+			else updateDirtyIndicator();
 		}
 
 		function applyPreset(name, immediate) {
 			var p = PRESETS[name];
 			if (!p) return;
-			syncPresetButtons(name);
+			if (immediate) {
+				if (state.saving) return;
+				var base = Object.assign({}, (state.data && state.data.config) || {}, {
+					preset: name,
+					bulk_pct_idle: p.bulk_pct_idle, bulk_pct_game: p.bulk_pct_game,
+					bt_pct_idle: p.bt_pct_idle, bt_pct_game: p.bt_pct_game,
+					bucket_kib: p.bucket_kib, auto_demote: p.auto_demote ? 1 : 0, wred: p.wred ? 1 : 0,
+				});
+				syncTopPresetButtons(name);
+				saveConfigObj(base);
+				return;
+			}
+			syncDrawerPresetButtons(name);
 			fBulkIdle.value = p.bulk_pct_idle; fBulkGame.value = p.bulk_pct_game;
 			fBtIdle.value = p.bt_pct_idle; fBtGame.value = p.bt_pct_game;
 			fBucket.value = p.bucket_kib; fAutoDemote.checked = !!p.auto_demote; fWred.checked = !!p.wred;
-			if (immediate) saveDrawer();
+			updateDirtyIndicator();
+		}
+
+		function setControlsDisabled(dis) {
+			saveBtn.disabled = dis;
+			[fcEngine, fcWred, fcDemote, fcRtt].forEach(function(fc) { fc.cb.disabled = dis; });
+			Object.keys(presetBtns).forEach(function(k) { presetBtns[k].disabled = dis; });
+			Object.keys(dPresetBtns).forEach(function(k) { dPresetBtns[k].disabled = dis; });
 		}
 
 		function saveConfigObj(c) {
 			if (state.saving) return;
-			state.saving = true; saveBtn.disabled = true;
-			[fcEngine, fcWred, fcDemote, fcRtt].forEach(function(fc) { fc.cb.disabled = true; });
+			state.saving = true;
+			state.saveSeq++;
+			setControlsDisabled(true);
 			callSetSqmConfig(
 				Number(c.enabled) ? 1 : 0, c.preset || currentPreset || 'balanced',
 				Number(c.ul_kbps) || 0, Number(c.dl_kbps) || 0,
@@ -652,35 +736,33 @@ return view.extend({
 				Number(c.auto_demote_sec) || 3, Number(c.game_hold_ms) || 3000,
 				Number(c.wred) ? 1 : 0, Number(c.rtt_probe) ? 1 : 0,
 				String(c.rtt_target || '223.5.5.5').trim(), Number(c.rtt_thresh_ms) || 15,
-				Number(c.dscp_mark) ? 1 : 0, String(c.wan_if || '').trim()
+				0, String(c.wan_if || '').trim()
 			).then(function(res) {
 				if (!res || !res.ok) {
 					ui.addNotification(null, E('p', {}, _('Failed to apply SQM policy: %s').format((res && res.error) || _('unknown error'))), 'danger');
+					if (state.data && state.data.config) fillForm(state.data.config);
 				} else {
+					state.saving = false;
 					closeDrawer();
 					return callSqmStatus().then(updateView);
 				}
 			}).catch(function(err) {
 				ui.addNotification(null, E('p', {}, String(err)), 'danger');
+				if (state.data && state.data.config) fillForm(state.data.config);
 			}).finally(function() {
-				state.saving = false; saveBtn.disabled = false;
-				[fcEngine, fcWred, fcDemote, fcRtt].forEach(function(fc) { fc.cb.disabled = false; });
+				state.saving = false;
+				setControlsDisabled(false);
+				updateDirtyIndicator();
 			});
 		}
 
 		function saveDrawer() {
-			saveConfigObj({
-				enabled: fEnabled.checked ? 1 : 0, preset: currentPreset,
-				ul_kbps: Math.max(0, Math.round((Number(fUlMbps.value) || 0) * 1000)),
-				dl_kbps: Math.max(0, Math.round((Number(fDlMbps.value) || 0) * 1000)),
-				bulk_pct_idle: Number(fBulkIdle.value) || 95, bulk_pct_game: Number(fBulkGame.value) || 60,
-				bt_pct_idle: Number(fBtIdle.value) || 70, bt_pct_game: Number(fBtGame.value) || 25,
-				bucket_kib: Number(fBucket.value) || 128, auto_demote: fAutoDemote.checked ? 1 : 0,
-				auto_demote_sec: Number(fDemoteSec.value) || 3, game_hold_ms: Number(fGameHold.value) || 3000,
-				wred: fWred.checked ? 1 : 0, rtt_probe: fRttProbe.checked ? 1 : 0,
-				rtt_target: (fRttTarget.value || '223.5.5.5').trim(), rtt_thresh_ms: Number(fRttThresh.value) || 15,
-				dscp_mark: fDscp.checked ? 1 : 0, wan_if: (fWanIf.value || '').trim(),
-			});
+			var inputs = drawer.querySelectorAll('input[type="number"]');
+			for (var index = 0; index < inputs.length; index++) {
+				inputs[index].required = true;
+				if (!inputs[index].reportValidity()) return;
+			}
+			saveConfigObj(readDrawerConfig());
 		}
 
 		function modeLabel(m) {
@@ -708,29 +790,36 @@ return view.extend({
 			if (!resp) return;
 			state.data = resp;
 			var st = resp.status || {}, sqm = st.sqm || {}, cfg = resp.config || {};
-			if (!drawer.classList.contains('open')) fillForm(cfg);
+			if (!drawer.classList.contains('open') && !state.saving) fillForm(cfg);
+			else if (!state.saving) syncTopPresetButtons(cfg.preset || 'balanced');
 
-			var active = !!sqm.active;
+			var active = !!(st.running && sqm.active);
+			var pending = active && (sqm.meter_pending || sqm.active_gen !== sqm.config_gen);
+			var hardwareWred = active && sqm.wred && sqm.wred[sqm.wan_bank];
+			var wredLabel = !active || hardwareWred == null ? '—' : hardwareWred ? _('ON') : _('OFF');
 			statusBadge.className = 'ns-badge ' + (active ? 'ok' : '');
-			statusBadge.textContent = active ? _('Running') : _('Stopped');
+			statusBadge.textContent = pending ? _('Meter update pending') : active ? _('Running') : _('Stopped');
+			if (pending) statusBadge.className = 'ns-badge warn';
 			var ml = modeLabel(sqm.mode_name || 'idle');
 			modeBadge.className = 'ns-badge ' + (active ? ml[1] : '');
 			modeBadge.textContent = ml[0];
 
 			var presetNames = { gaming: _('Gaming'), balanced: _('Balanced'), speed: _('Max Speed') };
 			sumText.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps) +
-				' · SP2+WRR6 · WRED ' + (Number(cfg.wred) ? _('ON') : _('OFF')) +
+				' · SP2+WRR6 · WRED ' + wredLabel +
 				' · ' + _('Preset') + ': ' + (presetNames[cfg.preset] || cfg.preset || _('Balanced')) +
-				' · ' + _('Bucket') + ' ' + (cfg.bucket_kib || 128) + ' KiB';
+				' · ' + _('Bucket') + ' ' + (cfg.bucket_kib || 128) + ' KiB' +
+				(active ? ' · ' + _('Bulk bucket') + ' ↓' + fmtN(sqm.dl_bucket_kib) + ' ↑' + fmtN(sqm.ul_bucket_kib) + ' KiB' +
+					' · ' + (resp.wan_device || cfg.wan_if || 'WAN') + ' QDMA' + sqm.wan_bank + ' CH' + sqm.wan_chan : '');
 
 			var enCfg = Number(cfg.enabled) === 1, wredCfg = Number(cfg.wred) !== 0;
 			var demCfg = Number(cfg.auto_demote) !== 0, rttCfg = Number(cfg.rtt_probe) === 1;
 			fcEngine.cb.checked = enCfg; fcEngine.el.classList.toggle('off', !enCfg);
 			fcEngine.sub.textContent = active ? _('Running') : (enCfg ? _('Starting...') : _('Stopped'));
 			fcWred.cb.checked = wredCfg; fcWred.el.classList.toggle('off', !wredCfg);
-			fcWred.sub.textContent = wredCfg ? _('Active Queue Drop') : _('Disabled');
+			fcWred.sub.textContent = _('Hardware WRED') + ' · ' + wredLabel;
 			fcDemote.cb.checked = demCfg; fcDemote.el.classList.toggle('off', !demCfg);
-			fcDemote.sub.textContent = demCfg ? (_('After %ds load').format(Number(cfg.auto_demote_sec) || 3)) : _('Disabled');
+			fcDemote.sub.textContent = demCfg ? (_('Flow age ≥ %ds').format(Number(cfg.auto_demote_sec) || 3)) : _('Disabled');
 			fcRtt.cb.checked = rttCfg; fcRtt.el.classList.toggle('off', !rttCfg);
 			fcRtt.sub.textContent = rttCfg ? ((cfg.rtt_target || '223.5.5.5') + (sqm.rtt_ms ? (' · ' + sqm.rtt_ms + ' ms') : '')) : _('Disabled');
 			fcTune.sub.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps);
@@ -743,8 +832,8 @@ return view.extend({
 			var txM = (Number(sqm.wan_tx_kbps) || 0) / 1000;
 			var capM = (Number(sqm.qdma0_bulk_kbps) || 0) / 1000;
 			var btM = (Number(sqm.qdma0_bt_kbps) || 0) / 1000;
-			var idleCapM = dlMax * (Number(cfg.bulk_pct_idle) || 95) / 100;
-			var idleBtM = dlMax * (Number(cfg.bt_pct_idle) || 70) / 100;
+			var idleCapM = Number(cfg.dl_kbps) / 1000 * (Number(cfg.bulk_pct_idle) || 95) / 100;
+			var idleBtM = Number(cfg.dl_kbps) / 1000 * (Number(cfg.bt_pct_idle) || 70) / 100;
 			var supPct = (active && idleCapM > 0 && capM > 0) ? clamp((1 - capM / idleCapM) * 100, 0, 100) : 0;
 			state.supPct = supPct;
 
@@ -755,7 +844,7 @@ return view.extend({
 			stEng.innerHTML = throttling ? '<b style="color:var(--warn)">● ' + _('Throttling') + '</b>' :
 				(active ? '<b>● ' + _('Normal') + '</b>' : '<span style="color:var(--muted)">● ' + _('Stopped') + '</span>');
 			vEng.textContent = !active ? _('Stopped') : (throttling ? ml[0] : (rxM > 1 ? _('Idle Full Speed') : _('Standby')));
-			sEng.textContent = 'SP2+WRR6 · WRED ' + (wredCfg ? _('ON') : _('OFF')) + ' · ' + _('Suppression') + ' ' + Math.round(supPct) + '%';
+			sEng.textContent = 'SP2+WRR6 · WRED ' + wredLabel + ' · ' + _('Suppression') + ' ' + Math.round(supPct) + '%';
 			var GL = Math.PI * 50;
 			gArc.setAttribute('stroke-dasharray', (GL * supPct / 100).toFixed(1) + ' 200');
 			gTx.textContent = _('Suppress') + ' ' + Math.round(supPct) + '%';
@@ -773,7 +862,7 @@ return view.extend({
 			drawSpark(scTx, state.h.tx, 'teal', 2);
 
 			// KPI 4: Dynamic Bulk Cap
-			stCap.textContent = 'FOE ' + fmtN(sqm.foe_rewrite_ok);
+			stCap.textContent = 'FOE ' + fmtN(sqm.foe_rewrite_ok) + (sqm.meter_prog_fail ? ' · ' + _('Meter errors') + ' ' + fmtN(sqm.meter_prog_fail) : '');
 			vCap.innerHTML = capM.toFixed(1) + '<small>/ ' + idleCapM.toFixed(0) + ' Mbps</small>';
 			sCap.textContent = 'BT ' + btM.toFixed(0) + ' / ' + idleBtM.toFixed(0) + ' · WED ' + fmtN(sqm.wed_qid_skipped);
 			drawSpark(scCap, state.h.cap, 'warn', dlMax);
@@ -868,8 +957,12 @@ return view.extend({
 		requestAnimationFrame(anim);
 
 		poll.add(function() {
-			if (state.paused) return;
-			return callSqmStatus().then(updateView).catch(function() {});
+			if (state.paused || state.saving) return;
+			var seq = state.saveSeq;
+			return callSqmStatus().then(function(resp) {
+				if (state.saving || seq !== state.saveSeq) return;
+				updateView(resp);
+			}).catch(function() {});
 		}, 2);
 
 		return root;

@@ -2608,3 +2608,27 @@ msgstr ""
 
 msgid "Multicast"
 msgstr ""
+
+msgid "Audit off · SQM running"
+msgstr ""
+
+msgid "Long Flow Demotion"
+msgstr ""
+
+msgid "Minimum Flow Age (s)"
+msgstr ""
+
+msgid "Demote unclassified long connections during congestion or protection"
+msgstr ""
+
+msgid "Flow age ≥ %ds"
+msgstr ""
+
+msgid "Meter update pending"
+msgstr ""
+
+msgid "Meter errors"
+msgstr ""
+
+msgid "Bulk bucket"
+msgstr ""

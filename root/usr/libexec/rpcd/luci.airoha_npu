@@ -2068,13 +2068,22 @@ audit_rule_value() {
 	esac
 }
 
+sanitize_audit_uci() {
+	if [ -f /etc/config/airoha_npu_audit ] && grep -q "^config sqm 'global'" /etc/config/airoha_npu_audit 2>/dev/null; then
+		sed -i "s/^config sqm 'global'/config sqm 'sqm_global'/" /etc/config/airoha_npu_audit 2>/dev/null || true
+	fi
+}
+
 audit_config_json() {
 	local enabled dpi port fanout flood samples
+	sanitize_audit_uci
 	enabled=$(uci -q get airoha_npu_audit.global.enabled 2>/dev/null); dpi=$(uci -q get airoha_npu_audit.global.dpi_mode 2>/dev/null)
 	port=$(uci -q get airoha_npu_audit.global.port_scan_thresh 2>/dev/null); fanout=$(uci -q get airoha_npu_audit.global.fanout_thresh 2>/dev/null)
 	flood=$(uci -q get airoha_npu_audit.global.flow_flood_thresh 2>/dev/null); samples=$(uci -q get airoha_npu_audit.global.max_sample_pkts 2>/dev/null)
 	[ "$enabled" = 1 ] || enabled=0; case "$dpi" in 0|1|2) ;; *) dpi=1 ;; esac
 	audit_num "$port" 5 255 || port=20; audit_num "$fanout" 5 255 || fanout=30
+	[ "$port" -le 32 ] || port=32
+	[ "$fanout" -le 32 ] || fanout=32
 	audit_num "$flood" 16 4096 || flood=128; audit_num "$samples" 1 63 || samples=8
 	printf '{"enabled":%s,"dpi_mode":%s,"port_scan_thresh":%s,"fanout_thresh":%s,"flow_flood_thresh":%s,"max_sample_pkts":%s}' "$enabled" "$dpi" "$port" "$fanout" "$flood" "$samples"
 }
@@ -2101,15 +2110,53 @@ OAF_DB=$OAF_DIR/oaf.db
 OAF_CFG=$OAF_DIR/custom_oaf.cfg
 
 audit_dhcp_json() (
-	local expiry mac ip host rest
-	[ -r /tmp/dhcp.leases ] || { printf '{}'; return; }
-	. /usr/share/libubox/jshn.sh
-	json_init
-	while read -r expiry mac ip host rest; do
-		[ -n "$host" ] && [ "$host" != '*' ] && audit_ipv4 "$ip" || continue
-		json_add_string "$ip" "$host"
-	done < /tmp/dhcp.leases
-	json_dump -n
+	local leases="" odhcpd="" neigh6=""
+	[ -r /tmp/dhcp.leases ] && leases=$(cat /tmp/dhcp.leases 2>/dev/null)
+	[ -r /tmp/hosts/odhcpd ] && odhcpd=$(cat /tmp/hosts/odhcpd 2>/dev/null)
+	command -v ip >/dev/null 2>&1 && neigh6=$(ip -6 neigh show dev br-lan 2>/dev/null)
+	[ -n "$leases" ] || [ -n "$odhcpd" ] || { printf '{}'; return; }
+	awk -v leases="$leases" -v odhcpd="$odhcpd" -v neigh6="$neigh6" '
+	function esc(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return s }
+	BEGIN {
+		n = split(leases, ll, "\n")
+		for (i = 1; i <= n; i++) {
+			if (split(ll[i], a, " ") >= 4) {
+				mac = tolower(a[2]); ip = a[3]; host = a[4]
+				if (host == "" || host == "*") continue
+				if (ip ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) ip_host[ip] = host
+				if (mac ~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/) mac_host[mac] = host
+			}
+		}
+		n = split(odhcpd, ol, "\n")
+		for (i = 1; i <= n; i++) {
+			if (ol[i] ~ /^[[:space:]]*#/ || ol[i] == "") continue
+			if (split(ol[i], a, /[[:space:]]+/) >= 2) {
+				ip = tolower(a[1]); host = a[2]
+				sub(/\..*$/, "", host)
+				if (ip ~ /:/ && host != "" && host != "*" && !(ip in ip_host)) ip_host[ip] = host
+			}
+		}
+		n = split(neigh6, nl, "\n")
+		for (i = 1; i <= n; i++) {
+			nf = split(nl[i], a, " ")
+			if (nf < 3) continue
+			ip = tolower(a[1]); mac = ""
+			for (j = 2; j < nf; j++) {
+				if (a[j] == "lladdr") { mac = tolower(a[j+1]); break }
+			}
+			if (ip ~ /:/ && (mac in mac_host) && !(ip in ip_host)) {
+				ip_host[ip] = mac_host[mac]
+			}
+		}
+		printf "{"
+		first = 1
+		for (ip in ip_host) {
+			if (!first) printf ","
+			first = 0
+			printf "\"%s\":\"%s\"", esc(ip), esc(ip_host[ip])
+		}
+		printf "}"
+	}'
 )
 
 oaf_size() {
@@ -2404,7 +2451,9 @@ get_diagnostics() (
 	json_add_string hardware_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading_hw')"
 	json_add_string software_offload "$(uci -q get 'firewall.@defaults[0].flow_offloading')"
 	json_add_string ppe_bind_rate "$(cat /sys/kernel/debug/ppe/bind_rate 2>/dev/null | tr '\n' '; ' | sed 's/; $//')"
-	wan_dev=$(ubus call network.interface.wan status 2>/dev/null | jsonfilter -q -e '@.l3_device')
+	wan_dev=""
+	[ -r /proc/net/route ] && wan_dev=$(awk '$2 == "00000000" && $1 != "lo" && $1 != "br-lan" { print $1; exit }' /proc/net/route 2>/dev/null)
+	[ -n "$wan_dev" ] || wan_dev=$(ubus call network.interface.wan status 2>/dev/null | jsonfilter -q -e '@.l3_device')
 	wan_base=${wan_dev%%.*}
 	wan_port=""
 	[ -n "$wan_base" ] && [ -r "/sys/class/net/$wan_base/phys_port_name" ] && wan_port=$(cat "/sys/class/net/$wan_base/phys_port_name" 2>/dev/null)
@@ -2468,12 +2517,14 @@ audit_action() {
 	esac
 	logger -t airoha-npu-audit "$error: $(printf '%.512s' "$detail")"
 	detail=$(printf '%s' "$detail" | head -c 512 | tr '\n\r' '  ')
-	printf '{"ok":false,"error":"%s","detail":"%s","saved":true}\n' "$error" "$(json_escape "$detail")"
+	printf '{"ok":false,"error":"%s","detail":"%s","saved":false}\n' "$error" "$(json_escape "$detail")"
 	return 1
 }
 
-set_audit_config() {
-	local input="$1" enabled dpi port fanout flood samples running key kind value cfg issue
+set_audit_config() (
+	local input="$1" enabled dpi port fanout flood samples running key kind value cfg issue sqm_on
+	local backup file=/etc/config/airoha_npu_audit saved=0 accepted=0
+	sanitize_audit_uci
 	. /usr/share/libubox/jshn.sh
 	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
 	cfg=$(audit_config_json)
@@ -2489,8 +2540,8 @@ set_audit_config() {
 	done
 	audit_num "$enabled" 0 1 || { echo '{"ok":false,"error":"enabled must be 0 or 1"}'; return; }
 	audit_num "$dpi" 0 2 || { echo '{"ok":false,"error":"invalid dpi_mode"}'; return; }
-	audit_num "$port" 5 255 || { echo '{"ok":false,"error":"invalid port_scan_thresh"}'; return; }
-	audit_num "$fanout" 5 255 || { echo '{"ok":false,"error":"invalid fanout_thresh"}'; return; }
+	audit_num "$port" 5 32 || { echo '{"ok":false,"error":"invalid port_scan_thresh"}'; return; }
+	audit_num "$fanout" 5 32 || { echo '{"ok":false,"error":"invalid fanout_thresh"}'; return; }
 	audit_num "$flood" 16 4096 || { echo '{"ok":false,"error":"invalid flow_flood_thresh"}'; return; }
 	audit_num "$samples" 1 63 || { echo '{"ok":false,"error":"invalid max_sample_pkts"}'; return; }
 	if [ "$enabled" = 1 ]; then
@@ -2501,7 +2552,26 @@ set_audit_config() {
 		[ -x "$OAF_CLI" ] || { oaf_error audit_cli_missing; return; }
 		[ -x /etc/init.d/airoha-npu-audit ] || { oaf_error audit_service_missing; return; }
 	fi
-	[ -f /etc/config/airoha_npu_audit ] || touch /etc/config/airoha_npu_audit 2>/dev/null
+	[ -z "$(uci -q changes airoha_npu_audit)" ] || { oaf_error 'pending UCI changes'; return; }
+	backup=$(mktemp /etc/config/.audit.XXXXXX) || { oaf_error 'backup failed'; return; }
+	if [ -f "$file" ]; then
+		cp -p "$file" "$backup" || { rm -f "$backup"; oaf_error 'backup failed'; return; }
+		saved=1
+	fi
+	restore_audit() {
+		if [ "$accepted" = 0 ]; then
+			uci -q revert airoha_npu_audit
+			if [ "$saved" = 1 ]; then
+				mv -f "$backup" "$file" || return 1
+			else
+				rm -f "$file"
+			fi
+			/etc/init.d/airoha-npu-audit reload >/dev/null 2>&1
+		fi
+		rm -f "$backup"
+	}
+	trap restore_audit EXIT
+	[ -f "$file" ] || touch "$file"
 	uci -q get airoha_npu_audit.global >/dev/null 2>&1 || uci -q set airoha_npu_audit.global=audit
 	if ! { uci -q set airoha_npu_audit.global.enabled="$enabled" && uci -q set airoha_npu_audit.global.dpi_mode="$dpi" &&
 	uci -q set airoha_npu_audit.global.port_scan_thresh="$port" && uci -q set airoha_npu_audit.global.fanout_thresh="$fanout" && \
@@ -2513,16 +2583,22 @@ set_audit_config() {
 		audit_action audit_start_failed /etc/init.d/airoha-npu-audit restart || return 0
 		audit_action "enable failed" /etc/init.d/airoha-npu-audit enable || return 0
 	else
-		audit_action "stop failed" /etc/init.d/airoha-npu-audit stop || return 0
-		audit_action "disable failed" /etc/init.d/airoha-npu-audit disable || return 0
+		sqm_on=$(uci -q get airoha_npu_audit.@sqm[0].enabled 2>/dev/null || echo 0)
+		if [ "$sqm_on" = 1 ]; then
+			audit_action audit_start_failed /etc/init.d/airoha-npu-audit reload || return 0
+		else
+			audit_action "stop failed" /etc/init.d/airoha-npu-audit stop || return 0
+			audit_action "disable failed" /etc/init.d/airoha-npu-audit disable || return 0
+		fi
 	fi
 	running=$("$OAF_CLI" status --json 2>/dev/null | jsonfilter -q -e '@.running')
-	case "$enabled:$running" in
-		1:true|0:false) ;;
+	case "$enabled:$running:${sqm_on:-0}" in
+		1:true:*|0:false:0|0:true:1) ;;
 		*) oaf_error audit_state_mismatch; return ;;
 	esac
+	accepted=1
 	printf '{"ok":true,"running":%s}\n' "$running"
-}
+)
 
 set_audit_rules() (
 	local input="$1" index keys kind key enabled type severity value count=0 tmp rules_tmp section running hot=false
@@ -2585,8 +2661,9 @@ set_audit_rules() (
 
 get_sqm_status() {
 	local raw enabled preset ul dl bulk_idle bulk_game bt_idle bt_game bucket demote demote_sec hold wred rtt_probe rtt_target rtt_thresh dscp wan_if
+	sanitize_audit_uci
 	if [ -x "$OAF_CLI" ]; then
-		raw=$("$OAF_CLI" sqm-status --json 2>/dev/null)
+		raw=$("$OAF_CLI" sqm-status --json 2>/dev/null | jsonfilter -q -e '@')
 	fi
 	[ -n "$raw" ] || raw='{"available":false,"running":false}'
 	enabled=$(uci -q get airoha_npu_audit.@sqm[0].enabled || echo 0)
@@ -2598,74 +2675,132 @@ get_sqm_status() {
 	bt_idle=$(uci -q get airoha_npu_audit.@sqm[0].bt_pct_idle || echo 70)
 	bt_game=$(uci -q get airoha_npu_audit.@sqm[0].bt_pct_game || echo 25)
 	bucket=$(uci -q get airoha_npu_audit.@sqm[0].bucket_kib || echo 128)
-	demote=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote || echo 1)
+	demote=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote || echo 0)
 	demote_sec=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote_sec || echo 3)
 	hold=$(uci -q get airoha_npu_audit.@sqm[0].game_hold_ms || echo 3000)
 	wred=$(uci -q get airoha_npu_audit.@sqm[0].wred || echo 1)
 	rtt_probe=$(uci -q get airoha_npu_audit.@sqm[0].rtt_probe || echo 0)
 	rtt_target=$(uci -q get airoha_npu_audit.@sqm[0].rtt_target || echo 223.5.5.5)
 	rtt_thresh=$(uci -q get airoha_npu_audit.@sqm[0].rtt_thresh_ms || echo 15)
-	dscp=$(uci -q get airoha_npu_audit.@sqm[0].dscp_mark || echo 0)
+	dscp=0
 	wan_if=$(uci -q get airoha_npu_audit.@sqm[0].wan_if || echo '')
-	printf '{"status":%s,"config":{"enabled":%s,"preset":"%s","ul_kbps":%s,"dl_kbps":%s,"bulk_pct_idle":%s,"bulk_pct_game":%s,"bt_pct_idle":%s,"bt_pct_game":%s,"bucket_kib":%s,"auto_demote":%s,"auto_demote_sec":%s,"game_hold_ms":%s,"wred":%s,"rtt_probe":%s,"rtt_target":"%s","rtt_thresh_ms":%s,"dscp_mark":%s,"wan_if":"%s"}}\n' \
-		"$raw" "$enabled" "$preset" "$ul" "$dl" "$bulk_idle" "$bulk_game" "$bt_idle" "$bt_game" \
-		"$bucket" "$demote" "$demote_sec" "$hold" "$wred" "$rtt_probe" "$rtt_target" "$rtt_thresh" "$dscp" "$wan_if"
+	local wan_device
+	wan_device=$(cat /var/run/airoha-npu-audit.wan 2>/dev/null)
+	printf '{"wan_device":"%s","status":%s,"config":{"enabled":%s,"preset":"%s","ul_kbps":%s,"dl_kbps":%s,"bulk_pct_idle":%s,"bulk_pct_game":%s,"bt_pct_idle":%s,"bt_pct_game":%s,"bucket_kib":%s,"auto_demote":%s,"auto_demote_sec":%s,"game_hold_ms":%s,"wred":%s,"rtt_probe":%s,"rtt_target":"%s","rtt_thresh_ms":%s,"dscp_mark":%s,"wan_if":"%s"}}\n' \
+		"$(json_escape "$wan_device")" "$raw" "$enabled" "$(json_escape "$preset")" "$ul" "$dl" "$bulk_idle" "$bulk_game" "$bt_idle" "$bt_game" \
+		"$bucket" "$demote" "$demote_sec" "$hold" "$wred" "$rtt_probe" "$(json_escape "$rtt_target")" "$rtt_thresh" "$dscp" "$(json_escape "$wan_if")"
 }
 
 set_sqm_config() (
-	local input="$1" enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game
-	local bucket_kib auto_demote auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if
+	local input="$1" key kind value spec tmp file service previous enabled
+	local bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game
+	local keys='enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game bucket_kib auto_demote auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if'
+	file=/etc/config/airoha_npu_audit
+	service=/etc/init.d/airoha-npu-audit
+	sanitize_audit_uci
+	[ -x "$service" ] || { oaf_error audit_service_missing; return; }
 	. /usr/share/libubox/jshn.sh
-	json_init; json_load "$input" 2>/dev/null || { echo '{"ok":false,"error":"invalid JSON"}'; return; }
-	json_get_vars enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game \
-		bucket_kib auto_demote auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if
-	[ -n "$enabled" ] || enabled=0
-	[ -n "$preset" ] || preset=balanced
-	[ -n "$ul_kbps" ] || ul_kbps=100000
-	[ -n "$dl_kbps" ] || dl_kbps=500000
-	[ -n "$bulk_pct_idle" ] || bulk_pct_idle=95
-	[ -n "$bulk_pct_game" ] || bulk_pct_game=60
-	[ -n "$bt_pct_idle" ] || bt_pct_idle=70
-	[ -n "$bt_pct_game" ] || bt_pct_game=25
-	[ -n "$bucket_kib" ] || bucket_kib=128
-	[ -n "$auto_demote" ] || auto_demote=1
-	[ -n "$auto_demote_sec" ] || auto_demote_sec=3
-	[ -n "$game_hold_ms" ] || game_hold_ms=3000
-	[ -n "$wred" ] || wred=1
-	[ -n "$rtt_probe" ] || rtt_probe=0
-	[ -n "$rtt_target" ] || rtt_target=223.5.5.5
-	[ -n "$rtt_thresh_ms" ] || rtt_thresh_ms=15
-	[ -n "$dscp_mark" ] || dscp_mark=0
-	case "$enabled" in 0|1) ;; *) echo '{"ok":false,"error":"invalid enabled"}'; return ;; esac
-	case "$preset" in gaming|balanced|speed|custom) ;; *) echo '{"ok":false,"error":"invalid preset"}'; return ;; esac
-	case "$rtt_target" in *[![:alnum:].:-]*) echo '{"ok":false,"error":"invalid rtt_target"}'; return ;; esac
-	case "$wan_if" in *[![:alnum:]._-]*) echo '{"ok":false,"error":"invalid wan_if"}'; return ;; esac
-	if ! uci -q get airoha_npu_audit.@sqm[0] >/dev/null 2>&1; then
-		uci -q set airoha_npu_audit.sqm_global=sqm || { echo '{"ok":false,"error":"uci init failed"}'; return; }
+	json_init
+	json_load "$input" 2>/dev/null || { oaf_error 'invalid JSON'; return; }
+	[ -z "$(uci -q changes airoha_npu_audit)" ] || { oaf_error 'pending UCI changes'; return; }
+	tmp=$(mktemp -d /etc/config/.sqm.XXXXXX) || { oaf_error 'temporary config failed'; return; }
+	trap 'rm -rf "$tmp"' EXIT
+	mkdir "$tmp/delta" || { oaf_error 'temporary config failed'; return; }
+	previous=0
+	if [ -f "$file" ]; then
+		cp -p "$file" "$tmp/previous" && cp -p "$file" "$tmp/airoha_npu_audit" || { oaf_error 'backup failed'; return; }
+		previous=1
+	else
+		printf "config audit 'global'\n" > "$tmp/airoha_npu_audit"
 	fi
-	uci -q set "airoha_npu_audit.@sqm[0].enabled=$enabled"
-	uci -q set "airoha_npu_audit.@sqm[0].preset=$preset"
-	uci -q set "airoha_npu_audit.@sqm[0].ul_kbps=$ul_kbps"
-	uci -q set "airoha_npu_audit.@sqm[0].dl_kbps=$dl_kbps"
-	uci -q set "airoha_npu_audit.@sqm[0].bulk_pct_idle=$bulk_pct_idle"
-	uci -q set "airoha_npu_audit.@sqm[0].bulk_pct_game=$bulk_pct_game"
-	uci -q set "airoha_npu_audit.@sqm[0].bt_pct_idle=$bt_pct_idle"
-	uci -q set "airoha_npu_audit.@sqm[0].bt_pct_game=$bt_pct_game"
-	uci -q set "airoha_npu_audit.@sqm[0].bucket_kib=$bucket_kib"
-	uci -q set "airoha_npu_audit.@sqm[0].auto_demote=$auto_demote"
-	uci -q set "airoha_npu_audit.@sqm[0].auto_demote_sec=$auto_demote_sec"
-	uci -q set "airoha_npu_audit.@sqm[0].game_hold_ms=$game_hold_ms"
-	uci -q set "airoha_npu_audit.@sqm[0].wred=$wred"
-	uci -q set "airoha_npu_audit.@sqm[0].rtt_probe=$rtt_probe"
-	uci -q set "airoha_npu_audit.@sqm[0].rtt_target=$rtt_target"
-	uci -q set "airoha_npu_audit.@sqm[0].rtt_thresh_ms=$rtt_thresh_ms"
-	uci -q set "airoha_npu_audit.@sqm[0].dscp_mark=$dscp_mark"
-	uci -q set "airoha_npu_audit.@sqm[0].wan_if=$wan_if"
-	uci -q commit airoha_npu_audit || { echo '{"ok":false,"error":"uci commit failed"}'; return; }
-	if [ -x /etc/init.d/airoha-npu-audit ]; then
-		/etc/init.d/airoha-npu-audit reload >/dev/null 2>&1 || { echo '{"ok":false,"error":"sqm reload failed"}'; return; }
+	sqm_uci() { uci -q -c "$tmp" -t "$tmp/delta" "$@"; }
+	sqm_uci get 'airoha_npu_audit.@sqm[0]' >/dev/null ||
+		sqm_uci set airoha_npu_audit.sqm_global=sqm || { oaf_error 'uci init failed'; return; }
+	for key in $keys; do
+		kind=
+		json_get_type kind "$key"
+		if [ -n "$kind" ]; then
+			json_get_var value "$key"
+			case "$key:$kind" in
+				preset:string|rtt_target:string|wan_if:string) ;;
+				preset:*|rtt_target:*|wan_if:*) oaf_error "invalid $key"; return ;;
+				*:int) ;;
+				*) oaf_error "invalid $key"; return ;;
+			esac
+		else
+			value=$(sqm_uci get "airoha_npu_audit.@sqm[0].$key") || value=
+			case "$key" in
+				dscp_mark) value=0 ;;
+				enabled|rtt_probe|auto_demote) value=${value:-0} ;;
+				preset) value=${value:-balanced} ;;
+				ul_kbps) value=${value:-100000} ;;
+				dl_kbps) value=${value:-500000} ;;
+				bulk_pct_idle) value=${value:-95} ;;
+				bulk_pct_game) value=${value:-60} ;;
+				bt_pct_idle) value=${value:-70} ;;
+				bt_pct_game) value=${value:-25} ;;
+				bucket_kib) value=${value:-128} ;;
+				wred) value=${value:-1} ;;
+				auto_demote_sec) value=${value:-3} ;;
+				game_hold_ms) value=${value:-3000} ;;
+				rtt_target) value=${value:-223.5.5.5} ;;
+				rtt_thresh_ms) value=${value:-15} ;;
+			esac
+		fi
+		spec=
+		case "$key" in
+			enabled|auto_demote|wred|rtt_probe) spec='0 1' ;;
+			ul_kbps|dl_kbps) spec='0 10000000' ;;
+			bulk_pct_*) spec='10 100' ;;
+			bt_pct_*) spec='5 100' ;;
+			bucket_kib) spec='4 1024' ;;
+			auto_demote_sec) spec='1 15' ;;
+			game_hold_ms) spec='500 30000' ;;
+			rtt_thresh_ms) spec='1 1000' ;;
+			dscp_mark) spec='0 0' ;;
+			preset) case "$value" in gaming|balanced|speed|custom) ;; *) oaf_error 'invalid preset'; return ;; esac ;;
+			rtt_target) case "$value" in ''|-*|*[![:alnum:].:-]*) oaf_error 'invalid rtt_target'; return ;; esac ;;
+			wan_if) case "$value" in -*|.*|*[![:alnum:]._-]*) oaf_error 'invalid wan_if'; return ;; esac ;;
+		esac
+		if [ -n "$spec" ]; then
+			audit_num "$value" $spec || { oaf_error "invalid $key"; return; }
+		fi
+		case "$key" in
+			enabled) enabled=$value ;;
+			bulk_pct_idle) bulk_pct_idle=$value ;;
+			bulk_pct_game) bulk_pct_game=$value ;;
+			bt_pct_idle) bt_pct_idle=$value ;;
+			bt_pct_game) bt_pct_game=$value ;;
+		esac
+		if [ "$key" = wan_if ] && [ -z "$value" ]; then
+			sqm_uci delete 'airoha_npu_audit.@sqm[0].wan_if' || :
+		else
+			sqm_uci set "airoha_npu_audit.@sqm[0].$key=$value" || { oaf_error 'uci write failed'; return; }
+		fi
+	done
+	[ "$bulk_pct_game" -le "$bulk_pct_idle" ] && [ "$bt_pct_game" -le "$bt_pct_idle" ] ||
+		{ oaf_error 'game limit exceeds idle limit'; return; }
+	sqm_uci commit airoha_npu_audit && mv -f "$tmp/airoha_npu_audit" "$file" ||
+		{ oaf_error 'uci commit failed'; return; }
+	if "$service" reload >/dev/null 2>&1 && {
+		if [ "$enabled" = 1 ]; then
+			"$service" enable >/dev/null 2>&1
+		elif [ "$(uci -q get airoha_npu_audit.global.enabled)" != 1 ]; then
+			"$service" disable >/dev/null 2>&1
+		else
+			true
+		fi
+	}; then
+		echo '{"ok":true}'
+		return
 	fi
-	echo '{"ok":true}'
+	if [ "$previous" = 1 ]; then
+		mv -f "$tmp/previous" "$file" || { oaf_error 'sqm rollback failed'; return; }
+	else
+		rm -f "$file" || { oaf_error 'sqm rollback failed'; return; }
+	fi
+	"$service" reload >/dev/null 2>&1 || { oaf_error 'sqm configuration restored but reload failed'; return; }
+	oaf_error 'sqm apply failed, previous configuration restored'
 )
 
 case "$1" in

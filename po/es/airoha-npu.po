@@ -2659,3 +2659,27 @@ msgstr "Tráfico multidifusión"
 
 msgid "Multicast"
 msgstr "Multidifusión"
+
+msgid "Audit off · SQM running"
+msgstr "Auditoría desactivada · SQM en ejecución"
+
+msgid "Long Flow Demotion"
+msgstr "Degradación de conexiones largas"
+
+msgid "Minimum Flow Age (s)"
+msgstr "Duración mínima de conexión (s)"
+
+msgid "Demote unclassified long connections during congestion or protection"
+msgstr "Reducir la prioridad de conexiones largas sin clasificar durante la congestión o protección"
+
+msgid "Flow age ≥ %ds"
+msgstr "Duración ≥ %d s"
+
+msgid "Meter update pending"
+msgstr "Actualización del medidor pendiente"
+
+msgid "Meter errors"
+msgstr "Errores del medidor"
+
+msgid "Bulk bucket"
+msgstr "Cubeta de tráfico masivo"

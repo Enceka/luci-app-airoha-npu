@@ -35,6 +35,7 @@ function collect(h) {
 	}
 	// Expire records even while the audit engine is stopped.
 	write('DELETE FROM events WHERE ts < ' + cutoff + '; PRAGMA incremental_vacuum(64)');
+	if (trim(output("uci -q get airoha_npu_audit.global.enabled || echo 0")) != '1') return;
 	let disk = fs.statvfs(dir);
 	if (!disk || disk.bavail * disk.frsize < 4194304) die('low disk space');
 	let snap = json(output('airoha-npu-audit snapshot --json --limit 512'));

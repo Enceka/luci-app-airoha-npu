@@ -299,11 +299,14 @@ function empty(label) {
 }
 function dhcp(data, ip) {
 	var hosts = data.dhcp_hosts || {};
-	return Object.prototype.hasOwnProperty.call(hosts, ip) ? text(hosts[ip]) : '';
+	if (!ip) return '';
+	if (Object.prototype.hasOwnProperty.call(hosts, ip)) return text(hosts[ip]);
+	var low = String(ip).toLowerCase();
+	return Object.prototype.hasOwnProperty.call(hosts, low) ? text(hosts[low]) : '';
 }
 function isLanClient(data, ip) {
 	if (!ip) return false;
-	if (Object.prototype.hasOwnProperty.call(data.dhcp_hosts || {}, ip)) return true;
+	if (dhcp(data, ip)) return true;
 	if (/^(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):/i.test(ip)) return true;
 	if (!/^\d{1,3}(?:\.\d{1,3}){3}$/.test(ip)) return false;
 	var octets = ip.split('.').map(Number);
@@ -525,9 +528,12 @@ function recordSample(data) {
 	}).slice(-240);
 }
 function statusCode(data) {
-	return data.available !== true ? 0 : data.running === true ? 2 : 3;
+	if (data.available !== true) return 0;
+	if (data.running === true && data.config && n(data.config.enabled) === 0) return 4;
+	return data.running === true ? 2 : 3;
 }
 function statusLabel(code) {
+	if (code === 4) return _('Audit off · SQM running');
 	return code === 2 ? _('RUNNING') : code === 3 ? _('STOPPED') : _('UNAVAILABLE');
 }
 function statusBadge(value) {
@@ -537,7 +543,7 @@ function statusBadge(value) {
 		{
 			class:
 				'na-status ' +
-				(value === 2 ? 'na-ok' : value === 3 ? 'na-warn' : 'na-err'),
+				(value === 2 ? 'na-ok' : value === 3 || value === 4 ? 'na-warn' : 'na-err'),
 		},
 		statusLabel(value),
 	);
@@ -2566,7 +2572,7 @@ function saveConfig() {
 		}
 		if (!confirmRetention(hours)) return;
 	}
-	if (config && !config.enabled && state.data.running === true && !confirmAuditorStop()) return;
+	if (config && !config.enabled && n((state.data.config || {}).enabled) === 1 && !confirmAuditorStop()) return;
 	return writeSettings('apply', function () {
 		var audit = config ? writeAuditConfig(config).then(function () {
 			Object.keys(state.configEdits).forEach(function (id) {
@@ -2589,7 +2595,7 @@ function confirmAuditorStop() {
 	return window.confirm(_('Stop the auditor? Restarting it later resets live counters.'));
 }
 function toggleAuditor() {
-	var enabled = state.data.running === true ? 0 : 1;
+	var enabled = n((state.data.config || {}).enabled) === 1 ? 0 : 1;
 	if (!enabled && !confirmAuditorStop()) return renderSettings(state.data);
 	return writeSettings('engine', function () {
 		return writeAuditConfig(Object.assign({}, state.data.config, { enabled: enabled }));
@@ -3250,6 +3256,8 @@ function renderFeature(key, detail, enabled) {
 }
 function renderSettings(data) {
 	var cfg = data.config || {}, code = statusCode(data);
+	var auditEnabled = n(cfg.enabled) === 1;
+	var engineLabel = statusLabel(code);
 	var mode = n(cfg.dpi_mode), hours = n(data.history_hours);
 	if (mode > 0) state.lastDpiMode = mode;
 	if (hours > 0) state.lastHistoryHours = hours;
@@ -3258,9 +3266,9 @@ function renderSettings(data) {
 	var toggle = find('na-toggle'), save = find('na-config-save');
 	if (toggle) {
 		toggle.textContent = state.settingsBusy === 'engine' ? _('Working…')
-			: code === 2 ? _('Stop Auditor') : _('Start Auditor');
+			: auditEnabled ? _('Stop Auditor') : _('Start Auditor');
 		toggle.disabled = !!state.settingsBusy || !data.available;
-		toggle.classList.toggle('na-btn-primary', code !== 2);
+		toggle.classList.toggle('na-btn-primary', !auditEnabled);
 	}
 	if (save) {
 		save.textContent = state.settingsBusy === 'apply' ? _('Working…') : _('Save and apply');
@@ -3274,13 +3282,13 @@ function renderSettings(data) {
 	);
 	var retention = hours > 0 ? _('%s hours').format(num(hours)) : _('Off');
 	summary.textContent = [
-		statusLabel(code), _('DPI: %s').format(dpi), _('Thresholds: %s').format(thresholds),
+		engineLabel, _('DPI: %s').format(dpi), _('Thresholds: %s').format(thresholds),
 		_('Sampling: %s packets').format(num(cfg.max_sample_pkts)),
 		_('History retention: %s').format(retention),
 	].join(' · ');
 	summary.title = summary.textContent;
 	var alerts = (data.alerts || []).length, oaf = data.oaf || {};
-	renderFeature('engine', statusLabel(code), code === 2);
+	renderFeature('engine', engineLabel, auditEnabled);
 	renderFeature('dpi', dpi, mode !== 0);
 	renderFeature('behavior', alerts ? _('Core 4 alerts: %s').format(num(alerts)) + ' · ' + thresholds : thresholds);
 	renderFeature('oaf', oaf.loaded ? _('%s apps / %s rules').format(num(oaf.apps), num(oaf.rules)) : _('Not imported'), !!oaf.loaded);
@@ -3390,8 +3398,8 @@ function auditFields() {
 		]),
 		settingsGroup(_('Anomaly detection thresholds'), _('Set the thresholds used by Core 4 to raise an alert.'), [
 			el('div', { class: 'na-field-grid' }, [
-				controlInput('na-port', _('Port scan threshold'), [5, 255]),
-				controlInput('na-fanout', _('Fanout threshold'), [5, 255]),
+				controlInput('na-port', _('Port scan threshold'), [5, 32]),
+				controlInput('na-fanout', _('Fanout threshold'), [5, 32]),
 				controlInput('na-flood', _('Flow flood threshold'), [16, 4096]),
 			]),
 		]),

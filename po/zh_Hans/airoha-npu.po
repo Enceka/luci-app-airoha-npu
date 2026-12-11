@@ -2636,3 +2636,27 @@ msgstr "组播流量"
 
 msgid "Multicast"
 msgstr "组播转发"
+
+msgid "Audit off · SQM running"
+msgstr "审计已关闭 · SQM 运行中"
+
+msgid "Long Flow Demotion"
+msgstr "长连接降级"
+
+msgid "Minimum Flow Age (s)"
+msgstr "最短连接时长（秒）"
+
+msgid "Demote unclassified long connections during congestion or protection"
+msgstr "拥塞或保护期间降低未分类长连接的优先级"
+
+msgid "Flow age ≥ %ds"
+msgstr "连接时长 ≥ %d 秒"
+
+msgid "Meter update pending"
+msgstr "限速器等待更新"
+
+msgid "Meter errors"
+msgstr "限速器错误"
+
+msgid "Bulk bucket"
+msgstr "大流实际桶容量"
