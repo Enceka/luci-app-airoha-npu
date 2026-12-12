@@ -439,6 +439,28 @@ function pushHist(arr, v) {
 	if (arr.length > 60) arr.shift();
 }
 
+// Ordered endpoints preserve direction, including IPv6 without translation.
+function flowKey(e) {
+	return JSON.stringify([e.ppe, e.index, e.state, e.type, e.proto, e.orig, e.new_flow, e.bind_gen]);
+}
+
+function sampleFlowRates(entries, previous, seconds) {
+	var next = {}, rates = {};
+	entries.forEach(function(e) {
+		if (e.state !== 'BND' || !e.ppe || !e.index || !e.orig ||
+		    (e.proto !== 6 && e.proto !== 17) ||
+		    (e.type !== 'IPv6 5T' && (e.type !== 'IPv4 5T' || !e.new_flow)) ||
+		    typeof e.bind_gen !== 'string' || !/^\d+$/.test(e.bind_gen) ||
+		    !Number.isSafeInteger(e.bytes) || e.bytes < 0 || (!e.bytes && !e.packets))
+			return;
+		var key = flowKey(e);
+		next[key] = e.bytes;
+		if (seconds > 0 && previous[key] != null && e.bytes >= previous[key])
+			rates[key] = (e.bytes - previous[key]) * 8 / (seconds * 1e6);
+	});
+	return { next: next, rates: rates };
+}
+
 /* ── Real-Time Delta Engine (computes rates, offload %, softirq %, per-client traffic) ── */
 function processSnapshot(st, ppe, fe) {
 	var now = Date.now();
@@ -455,22 +477,16 @@ function processSnapshot(st, ppe, fe) {
 	if (typeof ppe.total_count === 'number') st.offload_total = ppe.total_count;
 
 	// 1. Per-flow live byte rates (Δbytes / Δt)
-	var nextFlowBytes = {};
-	var flowRates = {};
+	var flowDt = (curTsMs - prevTsMs) / 1000;
+	var sample = sampleFlowRates(entries, _st.prevFlowBytes,
+		prevTsMs > 0 && flowDt <= _st.pollSec * 2 ? flowDt : 0);
+	var flowRates = sample.rates;
 	var ppeHwMbps = 0;
 	var v4Cnt = 0, v6Cnt = 0, ibssCnt = 0;
 
 	entries.forEach(function(e) {
-		var key = e.index + '|' + (e.orig || '');
-		var b = Number(e.bytes) || 0;
-		nextFlowBytes[key] = b;
-		var mbps = 0;
-		if (dt > 0 && _st.prevFlowBytes[key] !== undefined) {
-			mbps = (deltaU(b, _st.prevFlowBytes[key]) * 8) / (dt * 1e6);
-		}
-		flowRates[key] = mbps;
 		if (e.state === 'BND') {
-			ppeHwMbps += mbps;
+			ppeHwMbps += flowRates[flowKey(e)] || 0;
 			if ((e.type || '').indexOf('IPv6') !== -1) v6Cnt++;
 			else v4Cnt++;
 		}
@@ -803,7 +819,7 @@ function processSnapshot(st, ppe, fe) {
 	var wifiToWifiPairs = {};
 	var flowClientTags = {};
 	entries.forEach(function(e) {
-		var key = e.index + '|' + (e.orig || '');
+		var key = flowKey(e);
 		var mbps = flowRates[key] || 0;
 		var ethObj = formatPpeEth(e, smacMap, neighMap);
 		var origIps = extractEndpointIPs(e.orig);
@@ -1147,7 +1163,7 @@ function processSnapshot(st, ppe, fe) {
 	_st.lastTs = now;
 	_st.prevFe = fe;
 	_st.prevCpuStat = cpuStat;
-	_st.prevFlowBytes = nextFlowBytes;
+	_st.prevFlowBytes = sample.next;
 	_st.prevStaBytes = nextStaBytes;
 	_st.prevBandStats = nextBandStats;
 
@@ -1898,20 +1914,20 @@ function renderBottomSection() {
 		if (_st.typeFilter === 'IPv6' && (e.type || '').indexOf('IPv6') === -1) return false;
 		if (_st.typeFilter === 'IBSS' && e.smac_id !== 15) return false;
 		if (!q) return true;
-		var key = e.index + '|' + (e.orig || '');
+		var key = flowKey(e);
 		var ethObj = formatPpeEth(e, smacMap, neighMap);
 		var origFmt = formatPpeFlow(e.orig), newFmt = formatPpeFlow(e.new_flow);
 		return [e.index, e.state, e.type, e.orig, origFmt, e.new_flow, newFmt, e.eth, ethObj.text, flowClientTags[key] || ''].join(' ').toLowerCase().indexOf(q) !== -1;
 	}).sort(function(a, b) {
-		var ra = flowRates[a.index + '|' + (a.orig || '')] || 0;
-		var rb = flowRates[b.index + '|' + (b.orig || '')] || 0;
+		var ra = flowRates[flowKey(a)] || 0;
+		var rb = flowRates[flowKey(b)] || 0;
 		if (rb !== ra) return rb - ra;
 		if (a.state !== b.state) return a.state === 'BND' ? -1 : 1;
 		return (b.bytes || 0) - (a.bytes || 0);
 	});
 
 	var maxFlowRate = Math.max(0.1, fFlows.slice(0, 150).reduce(function(m, e) {
-		return Math.max(m, flowRates[e.index + '|' + (e.orig || '')] || 0);
+		return Math.max(m, flowRates[flowKey(e)] || 0);
 	}, 0));
 
 	if (sumEl) {
@@ -1932,8 +1948,8 @@ function renderBottomSection() {
 			fMob.appendChild(E('div', { 'class': 'anpu-mob-card anpu-muted', 'style': 'text-align:center' }, _('No matching PPE entries')));
 		} else {
 			fFlows.slice(0, 150).forEach(function(e) {
-				var key = e.index + '|' + (e.orig || '');
-				var rate = flowRates[key] || 0;
+				var key = flowKey(e);
+				var rate = flowRates[key];
 				var ethObj = formatPpeEth(e, smacMap, neighMap);
 				var traffic = ((e.packets || 0) > 0 || (e.bytes || 0) > 0) ? (fmtK(e.packets) + ' / ' + fmtBytes(e.bytes)) : '-';
 				var bnd = e.state === 'BND';
@@ -1949,7 +1965,7 @@ function renderBottomSection() {
 					E('td', { 'class': 'anpu-mono anpu-break', 'title': e.orig || '' }, formatPpeFlow(e.orig)),
 					E('td', { 'class': 'anpu-mono anpu-break' }, ethNodes),
 					E('td', { 'class': 'anpu-r' }, [
-						E('div', { 'class': 'anpu-mono', 'style': 'font-weight:600' }, rate > 0.005 ? fmtRate(rate) : '-'),
+						E('div', { 'class': 'anpu-mono', 'style': 'font-weight:600' }, rate != null ? fmtRate(rate) : '-'),
 						barW > 0 ? E('div', { 'class': 'anpu-bar-track', 'style': 'width:80px;height:4px;margin-left:auto;margin-top:3px' }, [
 							E('div', { 'class': 'anpu-bar-fill', 'style': 'width:' + barW + '%;background:' + (bnd ? 'var(--anpu-ok)' : 'var(--anpu-warn)') })
 						]) : null
@@ -1963,7 +1979,7 @@ function renderBottomSection() {
 							E('span', { 'class': 'anpu-badge ' + (bnd ? 'anpu-badge-ok' : 'anpu-badge-off') }, e.state),
 							E('strong', {}, e.type + ' #' + e.index)
 						]),
-						E('span', { 'class': 'anpu-mono', 'style': 'font-weight:700' }, rate > 0.005 ? fmtRate(rate) : traffic)
+						E('span', { 'class': 'anpu-mono', 'style': 'font-weight:700' }, rate != null ? fmtRate(rate) : traffic)
 					]),
 					E('div', { 'class': 'anpu-mono anpu-break', 'style': 'font-size:11.5px' }, formatPpeFlow(e.orig)),
 					E('div', { 'class': 'anpu-mono anpu-muted anpu-break', 'style': 'font-size:11px;display:flex;justify-content:space-between;gap:6px' }, [
@@ -2316,7 +2332,10 @@ function restartPoll() {
 		try { poll.remove(_st.pollFn); } catch (e) {}
 	}
 	_st.pollFn = function() {
-		if (document.hidden || _st.paused) return Promise.resolve();
+		if (document.hidden || _st.paused) {
+			_st.prevFlowBytes = {};
+			return Promise.resolve();
+		}
 		return collect().then(function(d) {
 			processSnapshot(d[0] || {}, d[1] || {}, d[2] || {});
 			updateAllDom();
@@ -2373,6 +2392,7 @@ return view.extend({
 							'type': 'button', 'id': 'anpu-pause-btn', 'class': 'anpu-btn',
 							'click': function(ev) {
 								_st.paused = !_st.paused;
+								_st.prevFlowBytes = {};
 								ev.target.textContent = _st.paused ? _('Resume') : _('Pause');
 								var r = document.getElementById('anpu-root');
 								if (r) r.classList.toggle('anpu-paused', _st.paused);

@@ -1394,11 +1394,25 @@ get_ppe_entries() {
 		if (match($0, /smac_id=[0-9]+/)) smac_id = substr($0, RSTART+8, RLENGTH-8) + 0
 		if (match($0, /pppoe_sid=[0-9]+/)) pppoe_sid = substr($0, RSTART+10, RLENGTH-10) + 0
 		if (match($0, /packets=[0-9]+/)) pkts = substr($0, RSTART+8, RLENGTH-8) + 0
-		if (match($0, /bytes=[0-9]+/)) bytes = substr($0, RSTART+6, RLENGTH-6) + 0
+		bytes = "null"
+		if (match($0, / bytes=[0-9]+( |$)/)) bytes = sprintf("%.0f", substr($0, RSTART+7, RLENGTH-7) + 0)
+		# The current driver exports one global PPE table. IB1 bit 30
+		# distinguishes UDP from TCP on bound five-tuples. The timestamp
+		# changes during traffic, so only accept an explicit generation.
+		proto = 0; gen = ""; ppe = "ppe"
+		if (state == "BND" && subtype == "5T" && match($0, / ib1=[0-9a-fA-F]+( |$)/)) {
+			ib = substr($0, RSTART+5, RLENGTH-5)
+			sub(/ $/, "", ib)
+			if (length(ib) == 8) proto = (ib ~ /^[4-7c-fC-F]/) ? 17 : 6
+		}
+		for (j = 4; j <= NF; j++) {
+			if ($j ~ /^bind_gen=[0-9]+$/) gen = substr($j, 10)
+			if ($j ~ /^ppe=[0-9]+$/) ppe = substr($j, 5)
+		}
 
 		type_str = (subtype != "") ? (type " " subtype) : type
-		row = sprintf("{\"index\":\"%s\",\"state\":\"%s\",\"type\":\"%s\",\"orig\":\"%s\",\"new_flow\":\"%s\",\"eth\":\"%s\",\"smac_id\":%d,\"pppoe_sid\":%d,\"packets\":%.0f,\"bytes\":%.0f}",
-			index_val, state, type_str, orig, new_flow, eth, smac_id, pppoe_sid, pkts, bytes)
+		row = sprintf("{\"index\":\"%s\",\"state\":\"%s\",\"type\":\"%s\",\"orig\":\"%s\",\"new_flow\":\"%s\",\"eth\":\"%s\",\"smac_id\":%d,\"pppoe_sid\":%d,\"packets\":%.0f,\"bytes\":%s,\"ppe\":\"%s\",\"proto\":%d,\"bind_gen\":\"%s\"}",
+			index_val, state, type_str, orig, new_flow, eth, smac_id, pppoe_sid, pkts, bytes, ppe, proto, gen)
 		if (state == "BND") {
 			bnd[++bnd_n] = row
 		} else {

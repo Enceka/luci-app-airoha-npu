@@ -131,6 +131,14 @@ esac
         ]:
             reply = call(k)
             check("read " + k, sorted((key, str(reply[key])) for key in {"ubus_error", "error"} & reply.keys()), [])
+        write("sys/kernel/debug/ppe/entries",
+              "000ab BND IPv4 5T orig=a->b new=c->d ib1=21000001 packets=20 bytes=125000\n"
+              "000ac BND IPv6 5T orig=e->f ib1=61000002 ppe=1 bind_gen=9007199254740993 bytes=0\n"
+              "000ad UNB IPv4 5T orig=g->h ib1=41000003 packets=1\n")
+        rows = call("getPpeEntries")["entries"]
+        check("TCP without generation", rows[0], {"proto": 6, "bind_gen": "", "ppe": "ppe", "bytes": 125000})
+        check("UDP with explicit generation", rows[1], {"proto": 17, "ppe": "1", "bind_gen": "9007199254740993", "bytes": 0})
+        check("unbound missing counter", rows[2], {"proto": 0, "bytes": None})
         expect("setAuditConfig", {"enabled": 1}, ok=True, running=True)
         expect("setAuditConfig", {"enabled": 0}, ok=True, running=False)
         expect("setSqmConfig", {"enabled": 1, "wan_if": "lan1", "ul_kbps": 0, "dl_kbps": 123456}, ok=True)
