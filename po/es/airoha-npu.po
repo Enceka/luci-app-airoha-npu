@@ -2716,3 +2716,36 @@ msgstr "Muestras"
 
 msgid "TCP payload rate lower bound"
 msgstr "Límite inferior de la tasa de carga útil TCP"
+
+msgid "Waiting for pressure or candidates"
+msgstr "Esperando congestión, juegos o flujos candidatos"
+
+msgid "Measured flows"
+msgstr "Flujos medidos"
+
+msgid "Waiting flows"
+msgstr "Flujos en espera"
+
+msgid "Longest wait"
+msgstr "Espera máxima"
+
+msgid "Rotations"
+msgstr "Rotaciones"
+
+msgid "Candidate limit exceeded"
+msgstr "Se excedió el límite de candidatos"
+
+msgid "Persistent IFC scheduling"
+msgstr "Planificación persistente de IFC"
+
+msgid "Retry interval"
+msgstr "Intervalo de reintento"
+
+msgid "Candidate overflows"
+msgstr "Veces que se superó el límite de candidatos"
+
+msgid "Use IFC to measure eligible wired IPv4 flows and disable age-based demotion"
+msgstr "Medir con IFC los flujos IPv4 por cable compatibles y desactivar la degradación por duración"
+
+msgid "Rate-based demotion"
+msgstr "Degradación por tasa medida"

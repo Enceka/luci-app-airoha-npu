@@ -2665,3 +2665,36 @@ msgstr ""
 
 msgid "TCP payload rate lower bound"
 msgstr ""
+
+msgid "Waiting for pressure or candidates"
+msgstr ""
+
+msgid "Measured flows"
+msgstr ""
+
+msgid "Waiting flows"
+msgstr ""
+
+msgid "Longest wait"
+msgstr ""
+
+msgid "Rotations"
+msgstr ""
+
+msgid "Candidate limit exceeded"
+msgstr ""
+
+msgid "Persistent IFC scheduling"
+msgstr ""
+
+msgid "Retry interval"
+msgstr ""
+
+msgid "Candidate overflows"
+msgstr ""
+
+msgid "Use IFC to measure eligible wired IPv4 flows and disable age-based demotion"
+msgstr ""
+
+msgid "Rate-based demotion"
+msgstr ""

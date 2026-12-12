@@ -2677,9 +2677,21 @@ get_ifc_observer() {
 	local file=/sys/kernel/debug/ppe/ifc_status
 	[ -r "$file" ] || return 1
 	awk '
+	function reading(suffix,    seq,decision,valid,show) {
+		seq = v["seq" suffix]
+		decision = v["decision" suffix]
+		valid = live && (suffix && v["scheduler"] ? v["peersamples"] : v["samples"]) && seq && seq % 2 == 0 && seq == v["ack" suffix] && decision
+		if (dual && !v["migrated" suffix]) valid = 0
+		printf "\"decision\":%d,\"kbps\":%s", valid ? decision : 0, valid ? sprintf("%.0f", v["kbps" suffix]) : "null"
+		if (extra) {
+			show = valid && v["automatic"] && v["migrated" suffix]
+			printf ",\"migrated\":%d,\"qid\":%s", v["migrated" suffix], show ? sprintf("%d", v["qid" suffix]) : "null"
+		}
+	}
+	NR > 1 { exit 1 }
 	NR == 1 {
 		for (i = 1; i <= NF; i++) {
-			if ($i !~ /^[a-z]+=[0-9]+$/) exit 1
+			if ($i !~ /^[a-z]+=[0-9]+$/ && $i !~ /^(slot|migrated|seq|ack|kbps|decision|qid)2=[0-9]+$/) exit 1
 			split($i, a, "=")
 			if (a[1] in v || a[2]+0 > 4294967295) exit 1
 			v[a[1]] = a[2]+0
@@ -2694,15 +2706,50 @@ get_ifc_observer() {
 			if (v["automatic"] > 1 || v["direction"] > 1 || v["arming"] > 1 || v["migrated"] > 1 || v["qid"] > 7) exit 1
 		}
 		if (v["tcp"] > 1 || v["bounded"] > 1 || (v["bounded"] && (!v["tcp"] || !v["automatic"]))) exit 1
-		valid = (!v["tcp"] || v["bounded"]) && v["ready"] && v["active"] && !v["isolated"] && v["epoch"] && v["samples"] && v["seq"] && v["seq"] % 2 == 0 && v["seq"] == v["ack"] && v["decision"]
-		printf "{\"ready\":%d,\"active\":%d,\"isolated\":%d,\"failures\":%.0f,\"samples\":%.0f,\"decision\":%d,\"kbps\":%s", v["ready"], v["active"], v["isolated"], v["failures"], v["samples"], valid ? v["decision"] : 0, valid ? sprintf("%.0f", v["kbps"]) : "null"
+		dual = v["groups"] == 2
+		if (v["groups"] > 2 || (dual && !v["automatic"])) exit 1
+		n = split("slot slot2 migrated2 seq2 ack2 kbps2 decision2 qid2", names, " ")
+		for (i = 1; i <= n; i++) if ((names[i] in v) != dual) exit 1
+		if (dual && (v["migrated2"] > 1 || v["decision2"] > 2 || v["qid2"] > 7)) exit 1
+		live = (!v["tcp"] || v["bounded"]) && v["ready"] && v["active"] && !v["arming"] && !v["isolated"] && v["epoch"]
+		n = split("scheduler eligible waiting measured maxwait rotations overflow", names, " ")
+		for (i = 1; i <= n; i++) if ((names[i] in v) != ("scheduler" in v)) exit 1
+		resident = "persistent" in v
+		if (resident != ("retryms" in v) || (resident && !("scheduler" in v))) exit 1
+		if (v["scheduler"] > 3 || v["eligible"] > 64 || v["waiting"] > v["eligible"] ||
+		    v["measured"] > v["groups"] || v["measured"] + v["waiting"] > v["eligible"]) exit 1
+		if (v["scheduler"] && (!v["automatic"] || !v["groups"])) exit 1
+		if (v["scheduler"] && v["tcp"] && (!v["persistent"] || !v["bounded"] ||
+		    (dual && !("peertcp" in v)))) exit 1
+		if (("peertcp" in v) && (!dual || !v["scheduler"] || v["peertcp"] > 1 ||
+		    (v["peertcp"] && !v["persistent"]))) exit 1
+		if (("peersamples" in v) != (dual && v["scheduler"])) exit 1
+		if (resident) {
+			if (v["persistent"] > 1) exit 1
+			if (v["persistent"] && (v["scheduler"] != 3 || v["active"] == v["arming"])) exit 1
+			retry = v["retryms"]
+			if (retry && (!v["persistent"] || !v["arming"] || !v["overflow"] || v["eligible"] ||
+			    (retry != 5000 && retry != 10000 && retry != 20000 && retry != 30000))) exit 1
+		}
+		if (dual && v["slot"] == v["slot2"]) live = 0
+		printf "{\"ready\":%d,\"active\":%d,\"isolated\":%d,\"failures\":%.0f,\"samples\":%.0f,", v["ready"], v["active"], v["isolated"], v["failures"], v["samples"]
+		if (v["scheduler"] || v["overflow"]) {
+			for (i = 1; i <= n; i++) printf "\"%s\":%.0f,", names[i], v[names[i]]
+		}
+		if (resident) printf "\"persistent\":%d,\"retryms\":%d,", v["persistent"], retry
+		reading("")
 		printf ",\"tcp\":%d,\"bounded\":%d", v["tcp"], v["bounded"]
-		if (extra) {
-			show = valid && v["automatic"] && v["migrated"]
-			printf ",\"automatic\":%d,\"direction\":%d,\"arming\":%d,\"migrated\":%d,\"rejected\":%.0f,\"qid\":%s", v["automatic"], v["direction"], v["arming"], v["migrated"], v["rejected"], show ? sprintf("%d", v["qid"]) : "null"
+		if (extra)
+			printf ",\"automatic\":%d,\"direction\":%d,\"arming\":%d,\"rejected\":%.0f", v["automatic"], v["direction"], v["arming"], v["rejected"]
+		if (dual) {
+			printf ",\"second\":{"
+			reading("2")
+			if ("peertcp" in v) printf ",\"tcp\":%d,\"bounded\":%d", v["peertcp"], v["peertcp"]
+			printf "}"
 		}
 		printf "}"
-	}' "$file"
+	}
+	END { if (NR != 1) exit 1 }' "$file"
 }
 
 get_sqm_status() {
@@ -2722,6 +2769,8 @@ get_sqm_status() {
 	bt_game=$(uci -q get airoha_npu_audit.@sqm[0].bt_pct_game || echo 25)
 	bucket=$(uci -q get airoha_npu_audit.@sqm[0].bucket_kib || echo 128)
 	demote=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote || echo 0)
+	local ifc_auto=0
+	[ "$(uci -q get airoha_npu_audit.@sqm[0].ifc_auto)" = 1 ] && ifc_auto=1
 	demote_sec=$(uci -q get airoha_npu_audit.@sqm[0].auto_demote_sec || echo 3)
 	hold=$(uci -q get airoha_npu_audit.@sqm[0].game_hold_ms || echo 3000)
 	wred=$(uci -q get airoha_npu_audit.@sqm[0].wred || echo 1)
@@ -2733,15 +2782,16 @@ get_sqm_status() {
 	local wan_device observer
 	observer=$(get_ifc_observer 2>/dev/null) || observer=null
 	wan_device=$(cat /var/run/airoha-npu-audit.wan 2>/dev/null)
-	printf '{"ifc_observer":%s,"wan_device":"%s","status":%s,"config":{"enabled":%s,"preset":"%s","ul_kbps":%s,"dl_kbps":%s,"bulk_pct_idle":%s,"bulk_pct_game":%s,"bt_pct_idle":%s,"bt_pct_game":%s,"bucket_kib":%s,"auto_demote":%s,"auto_demote_sec":%s,"game_hold_ms":%s,"wred":%s,"rtt_probe":%s,"rtt_target":"%s","rtt_thresh_ms":%s,"dscp_mark":%s,"wan_if":"%s"}}\n' \
+	printf '{"ifc_observer":%s,"wan_device":"%s","status":%s,"config":{"enabled":%s,"preset":"%s","ul_kbps":%s,"dl_kbps":%s,"bulk_pct_idle":%s,"bulk_pct_game":%s,"bt_pct_idle":%s,"bt_pct_game":%s,"bucket_kib":%s,"auto_demote":%s,"ifc_auto":%s,"auto_demote_sec":%s,"game_hold_ms":%s,"wred":%s,"rtt_probe":%s,"rtt_target":"%s","rtt_thresh_ms":%s,"dscp_mark":%s,"wan_if":"%s"}}\n' \
 		"${observer:-null}" "$(json_escape "$wan_device")" "$raw" "$enabled" "$(json_escape "$preset")" "$ul" "$dl" "$bulk_idle" "$bulk_game" "$bt_idle" "$bt_game" \
-		"$bucket" "$demote" "$demote_sec" "$hold" "$wred" "$rtt_probe" "$(json_escape "$rtt_target")" "$rtt_thresh" "$dscp" "$(json_escape "$wan_if")"
+		"$bucket" "$demote" "$ifc_auto" "$demote_sec" "$hold" "$wred" "$rtt_probe" "$(json_escape "$rtt_target")" "$rtt_thresh" "$dscp" "$(json_escape "$wan_if")"
 }
 
 set_sqm_config() (
 	local input="$1" key kind value spec tmp file service previous enabled
 	local bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game
-	local keys='enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game bucket_kib auto_demote auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if'
+	local ifc_auto auto_demote ifc_control=/sys/kernel/debug/ppe/ifc_auto
+	local keys='enabled preset ul_kbps dl_kbps bulk_pct_idle bulk_pct_game bt_pct_idle bt_pct_game bucket_kib auto_demote ifc_auto auto_demote_sec game_hold_ms wred rtt_probe rtt_target rtt_thresh_ms dscp_mark wan_if'
 	file=/etc/config/airoha_npu_audit
 	service=/etc/init.d/airoha-npu-audit
 	sanitize_audit_uci
@@ -2778,7 +2828,7 @@ set_sqm_config() (
 			value=$(sqm_uci get "airoha_npu_audit.@sqm[0].$key") || value=
 			case "$key" in
 				dscp_mark) value=0 ;;
-				enabled|rtt_probe|auto_demote) value=${value:-0} ;;
+				enabled|rtt_probe|auto_demote|ifc_auto) value=${value:-0} ;;
 				preset) value=${value:-balanced} ;;
 				ul_kbps) value=${value:-100000} ;;
 				dl_kbps) value=${value:-500000} ;;
@@ -2796,7 +2846,7 @@ set_sqm_config() (
 		fi
 		spec=
 		case "$key" in
-			enabled|auto_demote|wred|rtt_probe) spec='0 1' ;;
+			enabled|auto_demote|ifc_auto|wred|rtt_probe) spec='0 1' ;;
 			ul_kbps|dl_kbps) spec='0 10000000' ;;
 			bulk_pct_*) spec='10 100' ;;
 			bt_pct_*) spec='5 100' ;;
@@ -2814,6 +2864,8 @@ set_sqm_config() (
 		fi
 		case "$key" in
 			enabled) enabled=$value ;;
+			auto_demote) auto_demote=$value ;;
+			ifc_auto) ifc_auto=$value ;;
 			bulk_pct_idle) bulk_pct_idle=$value ;;
 			bulk_pct_game) bulk_pct_game=$value ;;
 			bt_pct_idle) bt_pct_idle=$value ;;
@@ -2827,9 +2879,15 @@ set_sqm_config() (
 	done
 	[ "$bulk_pct_game" -le "$bulk_pct_idle" ] && [ "$bt_pct_game" -le "$bt_pct_idle" ] ||
 		{ oaf_error 'game limit exceeds idle limit'; return; }
+	if [ "$ifc_auto" = 1 ]; then
+		[ "$auto_demote" = 0 ] || { oaf_error 'IFC conflicts with flow age demotion'; return; }
+		[ "$enabled" = 0 ] || [ -w "$ifc_control" ] || { oaf_error 'IFC scheduling unavailable'; return; }
+	fi
 	sqm_uci commit airoha_npu_audit && mv -f "$tmp/airoha_npu_audit" "$file" ||
 		{ oaf_error 'uci commit failed'; return; }
 	if "$service" reload >/dev/null 2>&1 && {
+		[ "$enabled" = 0 ] || [ "$ifc_auto" = 0 ] || [ "$(cat "$ifc_control" 2>/dev/null)" = 1 ]
+	} && {
 		if [ "$enabled" = 1 ]; then
 			"$service" enable >/dev/null 2>&1
 		elif [ "$(uci -q get airoha_npu_audit.global.enabled)" != 1 ]; then
@@ -2852,7 +2910,7 @@ set_sqm_config() (
 
 case "$1" in
 	list)
-		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getHistory":{"before":0,"search":"","client":"","domain":"","category":"","app":"","protocol":"","hosts":[]},"setHistory":{"hours":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"preset":"str","ul_kbps":0,"dl_kbps":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"bucket_kib":0,"auto_demote":0,"auto_demote_sec":0,"game_hold_ms":0,"wred":0,"rtt_probe":0,"rtt_target":"str","rtt_thresh_ms":0,"dscp_mark":0,"wan_if":"str"}}'
+		echo '{"getStatus":{"skip_ppe_counts":false},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":0},"setMaxFreq":{"freq":0},"setOverclock":{"freq_mhz":0},"resetCpuFreq":{},"setQdmaPool":{"desc":0},"getHistory":{"before":0,"search":"","client":"","domain":"","category":"","app":"","protocol":"","hosts":[]},"setHistory":{"hours":0},"getDiagnostics":{},"getAuditSnapshot":{},"setAuditConfig":{"enabled":0,"dpi_mode":0,"port_scan_thresh":0,"fanout_thresh":0,"flow_flood_thresh":0,"max_sample_pkts":0},"setAuditRules":{"rules":[]},"readOafFile":{"target":"","offset":0,"length":0},"uploadOafFile":{"target":"str","mode":"str","hex":"str"},"compileOafDb":{},"clearOafRules":{"target":"str"},"getSqmStatus":{},"setSqmConfig":{"enabled":0,"preset":"str","ul_kbps":0,"dl_kbps":0,"bulk_pct_idle":0,"bulk_pct_game":0,"bt_pct_idle":0,"bt_pct_game":0,"bucket_kib":0,"auto_demote":0,"ifc_auto":0,"auto_demote_sec":0,"game_hold_ms":0,"wred":0,"rtt_probe":0,"rtt_target":"str","rtt_thresh_ms":0,"dscp_mark":0,"wan_if":"str"}}'
 		;;
 	call)
 		case "$2" in

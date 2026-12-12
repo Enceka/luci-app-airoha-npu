@@ -2693,3 +2693,36 @@ msgstr "采样次数"
 
 msgid "TCP payload rate lower bound"
 msgstr "TCP 载荷速率下限"
+
+msgid "Waiting for pressure or candidates"
+msgstr "等待拥塞、游戏或候选流"
+
+msgid "Measured flows"
+msgstr "已计量流"
+
+msgid "Waiting flows"
+msgstr "等待计量"
+
+msgid "Longest wait"
+msgstr "最长等待"
+
+msgid "Rotations"
+msgstr "轮换次数"
+
+msgid "Candidate limit exceeded"
+msgstr "候选流超出容量"
+
+msgid "Persistent IFC scheduling"
+msgstr "IFC 常驻调度"
+
+msgid "Retry interval"
+msgstr "重试间隔"
+
+msgid "Candidate overflows"
+msgstr "候选超限次数"
+
+msgid "Use IFC to measure eligible wired IPv4 flows and disable age-based demotion"
+msgstr "启用 IFC 常驻测速识别符合条件的有线 IPv4 大流，同时关闭按时长降级"
+
+msgid "Rate-based demotion"
+msgstr "按实测速率降级"

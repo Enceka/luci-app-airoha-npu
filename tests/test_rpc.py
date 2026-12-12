@@ -76,7 +76,10 @@ snapshot) if [ -f /tmp/bad_status ]; then exit 1; fi
  if [ -f /tmp/on ]; then echo '{"available":true,"running":true}'; else echo '{"available":true,"running":false}'; fi ;;
 start) if [ -f /tmp/fail ]; then echo "PPE did not initialize" >&2; exit 1; fi; touch /tmp/on ;;
 stop) rm -f /tmp/on ;;
-sqm-apply) echo "$@" > /tmp/sqm-args; [ ! -f /tmp/fail-sqm ] || exit 1 ;;
+sqm-apply) echo "$@" > /tmp/sqm-args; [ ! -f /tmp/fail-sqm ] || exit 1
+ if [ -f /sys/kernel/debug/ppe/ifc_auto ] && [ ! -f /tmp/ignore-ifc ]; then
+  case " $* " in *" --ifc-auto 1 "*) echo 1 ;; *) echo 0 ;; esac > /sys/kernel/debug/ppe/ifc_auto
+ fi ;;
 sqm-stop) rm -f /tmp/sqm-args ;;
 rules-load|oaf-load|oaf-clear) [ -f "/tmp/fail-$1" ] && { echo "$1: device busy" >&2; exit 1; }; echo '{"ok":true}';;
 compile-db) exec /usr/sbin/audit-real "$@" ;;
@@ -114,6 +117,7 @@ esac
             ("setQdmaPool", "desc", "Integer"),
             ("setAuditConfig", "enabled", "Integer"),
             ("setSqmConfig", "ul_kbps", "Integer"),
+            ("setSqmConfig", "ifc_auto", "Integer"),
             ("setAuditRules", "rules", "Array"),
             ("getStatus", "skip_ppe_counts", "Boolean"),
         ]:
@@ -160,6 +164,56 @@ esac
         for extra in ("", " tcp=0"):
             write(observer, auto + extra)
             check("UDP observer" + extra, call("getSqmStatus")["ifc_observer"], {"tcp": 0, "kbps": 24123, "qid": 1})
+        dual = auto + " tcp=0 bounded=0 groups=2 slot=5 slot2=9 migrated2=1 seq2=6 ack2=6 kbps2=1200 decision2=1 qid2=3"
+        second = dict(migrated=1, decision=1, kbps=1200, qid=3)
+        for change, first, other in [(dual, 24123, second), (dual.replace("ack=14", "ack=2"), None, second),
+                                     (dual.replace("ack2=6", "ack2=4"), 24123, None),
+                                     (dual.replace("slot2=9", "slot2=5"), None, None),
+                                     (dual.replace("active=1", "active=0"), None, None)]:
+            write(observer, change)
+            check("IFC independent groups", call("getSqmStatus")["ifc_observer"],
+                  dict(kbps=first, second=other or dict(migrated=1, decision=0, kbps=None, qid=None)))
+        rotation = dual + " scheduler=2 eligible=3 waiting=1 measured=1 maxwait=6240 rotations=2 overflow=0 peersamples=9"
+        write(observer, rotation.replace("samples=8", "samples=0"))
+        check("IFC peer during migration", call("getSqmStatus")["ifc_observer"],
+              dict(kbps=None, second=second, scheduler=2, eligible=3, waiting=1, measured=1, maxwait=6240, rotations=2))
+        write(observer, rotation.replace("peersamples=9", "peersamples=0"))
+        check("IFC peer reset", call("getSqmStatus")["ifc_observer"]["second"]["kbps"], None)
+        resumed = rotation.replace("scheduler=2", "scheduler=3").replace("overflow=0", "overflow=5") + " persistent=1 retryms=0"
+        write(observer, resumed)
+        check("IFC resumed", call("getSqmStatus")["ifc_observer"],
+              dict(kbps=24123, second=second, persistent=1, retryms=0, overflow=5))
+        tcp_first = resumed.replace("tcp=0 bounded=0", "tcp=1 bounded=1")
+        for primary, peer in ((1, 0), (0, 1), (1, 1), (0, 0)):
+            write(observer, (tcp_first if primary else resumed) + f" peertcp={peer}")
+            check("IFC protocol per group", call("getSqmStatus")["ifc_observer"],
+                  dict(tcp=primary, bounded=primary, kbps=24123, second=dict(second, tcp=peer, bounded=peer)))
+        for bad in (tcp_first, resumed + " peertcp=2", rotation + " peertcp=1",
+                    tcp_first.replace("bounded=1", "bounded=0") + " peertcp=0", auto + " peertcp=0"):
+            write(observer, bad)
+            check("invalid IFC protocols", call("getSqmStatus")["ifc_observer"], None)
+        pending = resumed.replace("active=1", "active=0").replace("arming=0", "arming=1").replace(
+            "eligible=3 waiting=1 measured=1", "eligible=0 waiting=0 measured=0")
+        for delay in (5000, 10000, 20000, 30000):
+            write(observer, pending.replace("retryms=0", f"retryms={delay}"))
+            check("IFC backoff", call("getSqmStatus")["ifc_observer"],
+                  dict(persistent=1, retryms=delay, kbps=None, qid=None,
+                       second=dict(migrated=1, decision=0, kbps=None, qid=None)))
+        for bad in (dual + " persistent=0 retryms=0", pending.replace(" retryms=0", ""), pending.replace(" persistent=1", ""),
+                    pending.replace("scheduler=3", "scheduler=1"), pending.replace("retryms=0", "retryms=500"),
+                    resumed.replace("retryms=0", "retryms=5000"), pending.replace("persistent=1", "persistent=2")):
+            write(observer, bad)
+            check("invalid IFC backoff", call("getSqmStatus")["ifc_observer"], None)
+        for bad in (rotation.replace(" peersamples=9", ""), rotation.replace(" waiting=1", ""),
+                    rotation.replace("measured=1", "measured=3"), rotation.replace("waiting=1", "waiting=3"),
+                    rotation.replace("eligible=3", "eligible=65"), rotation.replace("scheduler=2", "scheduler=4")):
+            write(observer, bad)
+            check("invalid rotation", call("getSqmStatus")["ifc_observer"], None)
+        for bad in (dual + " seq2=6", dual.replace("qid2=3", "qid2=8"), dual.replace("groups=2", "groups=1"),
+                    dual.replace("decision2=1", "decision2=3"), dual.replace("slot2=9", ""), dual + " foo2=1",
+                    dual + "\n" + dual, ""):
+            write(observer, bad)
+            check("invalid IFC groups", call("getSqmStatus")["ifc_observer"], None)
         write(observer, auto + " tcp=1 ms=235 blo=4294967295 bhi=0 plo=80 phi=0")
         check("TCP calibration", call("getSqmStatus")["ifc_observer"],
               {"tcp": 1, "samples": 8, "kbps": None, "qid": None, "decision": 0})
@@ -178,7 +232,24 @@ esac
         write(observer, "ready=1 active=1 malformed\n")
         check("invalid observer", call("getSqmStatus")["ifc_observer"], None)
         check("resolved WAN", "--wan-bank 0 --wan-chan 0" in shell("cat /tmp/sqm-args"), True)
+        check("legacy IFC default", call("getSqmStatus")["config"]["ifc_auto"], 0)
+        expect("setSqmConfig", {"ifc_auto": 1}, ok=False, error="IFC scheduling unavailable")
+        control = "sys/kernel/debug/ppe/ifc_auto"
+        write(control, "0\n")
+        write("tmp/ignore-ifc")
+        expect("setSqmConfig", {"ifc_auto": 1}, ok=False, error="sqm apply failed, previous configuration restored")
+        check("IFC rollback", call("getSqmStatus")["config"]["ifc_auto"], 0)
+        (r / "tmp/ignore-ifc").unlink()
+        expect("setSqmConfig", {"ifc_auto": 1, "auto_demote": 0}, ok=True)
+        check("IFC enabled", shell("cat /sys/kernel/debug/ppe/ifc_auto"), "1")
+        expect("setSqmConfig", {"bucket_kib": 8}, ok=True)
+        check("IFC retained", call("getSqmStatus")["config"], {"ifc_auto": 1, "auto_demote": 0})
+        expect("setSqmConfig", {"auto_demote": 1}, ok=False, error="IFC conflicts with flow age demotion")
+        expect("setSqmConfig", {"ifc_auto": 0, "auto_demote": 1}, ok=True)
+        check("IFC disabled", shell("cat /sys/kernel/debug/ppe/ifc_auto"), "0")
+        expect("setSqmConfig", {"auto_demote": 0}, ok=True)
         for key, invalid in [("bulk_pct_game", 101), ("bt_pct_game", 71), ("bucket_kib", 3),
+                             ("ifc_auto", 2), ("ifc_auto", -1),
                              ("auto_demote_sec", 16), ("rtt_thresh_ms", 1001), ("ul_kbps", -1),
                              ("wred", 2), ("rtt_target", "-V"), ("dscp_mark", 1)]:
             expect("setSqmConfig", {key: invalid}, ok=False)

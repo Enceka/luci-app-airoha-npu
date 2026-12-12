@@ -16,7 +16,7 @@ var callSetSqmConfig = rpc.declare({
 		'enabled', 'preset', 'ul_kbps', 'dl_kbps',
 		'bulk_pct_idle', 'bulk_pct_game', 'bt_pct_idle', 'bt_pct_game',
 		'bucket_kib', 'auto_demote', 'auto_demote_sec', 'game_hold_ms',
-		'wred', 'rtt_probe', 'rtt_target', 'rtt_thresh_ms', 'dscp_mark', 'wan_if',
+		'wred', 'rtt_probe', 'rtt_target', 'rtt_thresh_ms', 'dscp_mark', 'wan_if', 'ifc_auto',
 	],
 });
 
@@ -233,19 +233,41 @@ function queueScope(sample) {
 	}).join(' + ') : _('Unavailable');
 }
 
-function observerText(o) {
+function observerReading(o, perGroup, persistent) {
+	if (!o.decision || !Number.isFinite(o.kbps)) return _('Collecting samples');
+	var label = (o.decision === 2 ? _('Large flow detected') : _('Normal')) + ' · ' + fmtRate(o.kbps);
+	if (perGroup) label = (o.bounded ? _('TCP payload rate lower bound') : 'UDP') + ' · ' + label;
+	if (o.migrated && Number.isInteger(o.qid)) label += ' · ' + _('Queue') + ' Q' + o.qid;
+	if (persistent && o.migrated && o.decision === 2 && o.qid === 1) label += ' · ' + _('Rate-based demotion');
+	return label;
+}
+
+function observerText(o, expected, pending) {
+	if (pending && o && o.persistent && !o.isolated)
+		return _('Persistent IFC scheduling') + ' · ' + _('Meter update pending');
+	if (expected && !(o && o.persistent && (o.active || o.arming)) && !(o && o.isolated))
+		return _('Persistent IFC scheduling') + ' · ' + _('Stopped');
 	if (!o) return '';
 	var calibration = o.tcp && !o.bounded;
+	var perGroup = o.second && o.second.tcp != null;
 	var label = o.isolated ? _('Counter isolated') : !o.ready ? _('Unavailable') :
 		o.arming ? _('Checking both directions') : !o.active ? _('Idle') :
 		calibration ? _('TCP calibration (read-only)') + ' · ' + _('Samples') + ' ' + o.samples :
-		!o.decision || !Number.isFinite(o.kbps) ? _('Collecting samples') :
-		(o.decision === 2 ? _('Large flow detected') : _('Normal')) + ' · ' + fmtRate(o.kbps);
-	var title = o.automatic ? _('IFC test flow (automatic selection)') : _('IFC test flow (observation only)');
-	if ((o.active || o.arming) && o.bounded) title += ' · ' + _('TCP payload rate lower bound');
-	if ((o.active || o.arming) && o.direction != null) title += o.direction ? ' ↓' : ' ↑';
-	if (o.ready && o.active && !o.isolated && !calibration && o.automatic && o.migrated && o.decision && Number.isInteger(o.qid))
-		label += ' · ' + _('Queue') + ' Q' + o.qid;
+		o.second ? '#1 ' + observerReading(o, perGroup, o.persistent) + '  /  #2 ' + observerReading(o.second, perGroup, o.persistent) :
+		observerReading(o, false, o.persistent);
+	var title = o.persistent ? _('Persistent IFC scheduling') :
+		o.automatic ? _('IFC test flow (automatic selection)') : _('IFC test flow (observation only)');
+	if (o.active && !perGroup && o.bounded) title += ' · ' + _('TCP payload rate lower bound');
+	if ((o.active || o.arming) && o.direction != null && !(o.arming && o.scheduler === 3)) title += o.direction ? ' ↓' : ' ↑';
+	if (o.scheduler && o.ready && !o.isolated) {
+		if (o.retryms) label = _('Candidate limit exceeded') + ' · ' + _('Retry interval') + ' ' + o.retryms / 1000 + ' s';
+		else if (o.arming) label = o.eligible ? _('Checking both directions') : _('Waiting for pressure or candidates');
+		label += ' · ' + _('Measured flows') + ' ' + o.measured + '/' + o.eligible +
+			' · ' + _('Waiting flows') + ' ' + o.waiting + ' · ' + _('Longest wait') + ' ' +
+			(o.maxwait / 1000).toFixed(1) + ' s · ' + _('Rotations') + ' ' + o.rotations;
+	}
+	if (o.overflow) label += ' · ' + (o.persistent != null ? _('Candidate overflows') + ' ' + o.overflow :
+		_('Candidate limit exceeded'));
 	if (o.rejected) label += ' · ' + _('Rejected leases') + ' ' + o.rejected;
 	return title + ' · ' + label + ' · ' + _('Measurement failures') + ' ' + o.failures;
 }
@@ -503,6 +525,16 @@ return view.extend({
 		var fBtIdle = E('input', { 'type': 'number', 'min': '5', 'max': '100' });
 		var fBtGame = E('input', { 'type': 'number', 'min': '5', 'max': '100' });
 		var fAutoDemote = E('input', { 'type': 'checkbox' });
+		var fIfcAuto = E('input', { 'type': 'checkbox' });
+		var ifcRow = E('label', { 'class': 'ns-swrow' }, [
+			E('span', {}, _('Use IFC to measure eligible wired IPv4 flows and disable age-based demotion'))
+		].concat(makeSwitch(fIfcAuto)));
+		fIfcAuto.addEventListener('change', function() {
+			if (fIfcAuto.checked) fAutoDemote.checked = false;
+		});
+		fAutoDemote.addEventListener('change', function() {
+			if (fAutoDemote.checked) fIfcAuto.checked = false;
+		});
 		var fDemoteSec = E('input', { 'type': 'number', 'min': '1', 'max': '15' });
 		var fGameHold = E('input', { 'type': 'number', 'min': '500', 'max': '30000', 'step': '1' });
 		var fRttProbe = E('input', { 'type': 'checkbox' });
@@ -548,6 +580,7 @@ return view.extend({
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('Game Hold Hysteresis (ms)')), fGameHold]),
 						]),
 						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Demote unclassified long connections during congestion or protection'))].concat(makeSwitch(fAutoDemote))),
+						ifcRow,
 						E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Optional 1Hz ICMP RTT Probe'))].concat(makeSwitch(fRttProbe))),
 						E('div', { 'class': 'ns-fgrid' }, [
 							E('label', { 'class': 'ns-field' }, [E('span', {}, _('RTT Probe Target')), fRttTarget]),
@@ -717,6 +750,7 @@ return view.extend({
 				bulk_pct_idle: Number(fBulkIdle.value) || 95, bulk_pct_game: Number(fBulkGame.value) || 60,
 				bt_pct_idle: Number(fBtIdle.value) || 70, bt_pct_game: Number(fBtGame.value) || 25,
 				bucket_kib: Number(fBucket.value) || 128, auto_demote: fAutoDemote.checked ? 1 : 0,
+				ifc_auto: fIfcAuto.checked ? 1 : 0,
 				auto_demote_sec: Number(fDemoteSec.value) || 3, game_hold_ms: Number(fGameHold.value) || 3000,
 				wred: fWred.checked ? 1 : 0, rtt_probe: fRttProbe.checked ? 1 : 0,
 				rtt_target: (fRttTarget.value || '223.5.5.5').trim(), rtt_thresh_ms: Number(fRttThresh.value) || 15,
@@ -738,6 +772,7 @@ return view.extend({
 				cur.bt_pct_game !== (Number(cfg.bt_pct_game) || 25) ||
 				cur.bucket_kib !== (Number(cfg.bucket_kib) || 128) ||
 				cur.auto_demote !== (Number(cfg.auto_demote) !== 0 ? 1 : 0) ||
+				cur.ifc_auto !== (Number(cfg.ifc_auto) === 1 ? 1 : 0) ||
 				cur.auto_demote_sec !== (Number(cfg.auto_demote_sec) || 3) ||
 				cur.game_hold_ms !== (Number(cfg.game_hold_ms) || 3000) ||
 				cur.wred !== (Number(cfg.wred) !== 0 ? 1 : 0) ||
@@ -751,7 +786,7 @@ return view.extend({
 		}
 
 		[fEnabled, fDlMbps, fUlMbps, fBucket, fWred, fWanIf, fBulkIdle, fBulkGame, fBtIdle, fBtGame,
-			fAutoDemote, fDemoteSec, fGameHold, fRttProbe, fRttTarget, fRttThresh].forEach(function(inp) {
+			fAutoDemote, fIfcAuto, fDemoteSec, fGameHold, fRttProbe, fRttTarget, fRttThresh].forEach(function(inp) {
 			inp.addEventListener('input', updateDirtyIndicator);
 			inp.addEventListener('change', updateDirtyIndicator);
 		});
@@ -771,6 +806,7 @@ return view.extend({
 			fBtIdle.value = Number(cfg.bt_pct_idle) || 70;
 			fBtGame.value = Number(cfg.bt_pct_game) || 25;
 			fAutoDemote.checked = Number(cfg.auto_demote) !== 0;
+			fIfcAuto.checked = Number(cfg.ifc_auto) === 1;
 			fDemoteSec.value = Number(cfg.auto_demote_sec) || 3;
 			fGameHold.value = Number(cfg.game_hold_ms) || 3000;
 			fRttProbe.checked = Number(cfg.rtt_probe) === 1;
@@ -819,7 +855,8 @@ return view.extend({
 
 		function setControlsDisabled(dis) {
 			saveBtn.disabled = dis;
-			[fcEngine, fcWred, fcDemote, fcRtt].forEach(function(fc) { fc.cb.disabled = dis; });
+			[fcEngine, fcWred, fcRtt].forEach(function(fc) { fc.cb.disabled = dis; });
+			fcDemote.cb.disabled = dis || Number((state.data.config || {}).ifc_auto) === 1;
 			Object.keys(presetBtns).forEach(function(k) { presetBtns[k].disabled = dis; });
 			Object.keys(dPresetBtns).forEach(function(k) { dPresetBtns[k].disabled = dis; });
 		}
@@ -838,7 +875,7 @@ return view.extend({
 				Number(c.auto_demote_sec) || 3, Number(c.game_hold_ms) || 3000,
 				Number(c.wred) ? 1 : 0, Number(c.rtt_probe) ? 1 : 0,
 				String(c.rtt_target || '223.5.5.5').trim(), Number(c.rtt_thresh_ms) || 15,
-				0, String(c.wan_if || '').trim()
+				0, String(c.wan_if || '').trim(), Number(c.ifc_auto) === 1 ? 1 : 0
 			).then(function(res) {
 				if (!res || !res.ok) {
 					ui.addNotification(null, E('p', {}, _('Failed to apply SQM policy: %s').format((res && res.error) || _('unknown error'))), 'danger');
@@ -886,14 +923,16 @@ return view.extend({
 		function updateView(resp) {
 			if (!resp) return;
 			state.data = resp;
-			observer.textContent = observerText(resp.ifc_observer);
-			observer.style.display = observer.textContent ? '' : 'none';
 			var st = resp.status || {}, sqm = st.sqm || {}, cfg = resp.config || {};
+			var ifcConfigured = Number(cfg.ifc_auto) === 1;
+			ifcRow.style.display = sqm.ifc_auto_supported || ifcConfigured ? '' : 'none';
 			if (!drawer.classList.contains('open') && !state.saving) fillForm(cfg);
 			else if (!state.saving) syncTopPresetButtons(cfg.preset || 'balanced');
 
 			var active = !!(st.running && sqm.active);
 			var pending = active && (sqm.meter_pending || sqm.active_gen !== sqm.config_gen);
+			observer.textContent = observerText(resp.ifc_observer, ifcConfigured && Number(cfg.enabled) === 1, pending);
+			observer.style.display = observer.textContent ? '' : 'none';
 			var hardwareWred = active && sqm.wred && sqm.wred[sqm.wan_bank];
 			var wredLabel = !active || hardwareWred == null ? '—' : hardwareWred ? _('ON') : _('OFF');
 			statusBadge.className = 'ns-badge ' + (active ? 'ok' : '');
@@ -920,7 +959,9 @@ return view.extend({
 			fcWred.cb.checked = wredCfg; fcWred.el.classList.toggle('off', !wredCfg);
 			fcWred.sub.textContent = _('Hardware WRED') + ' · ' + wredLabel;
 			fcDemote.cb.checked = demCfg; fcDemote.el.classList.toggle('off', !demCfg);
-			fcDemote.sub.textContent = demCfg ? (_('Flow age ≥ %ds').format(Number(cfg.auto_demote_sec) || 3)) : _('Disabled');
+			fcDemote.cb.disabled = state.saving || ifcConfigured;
+			fcDemote.sub.textContent = ifcConfigured ? _('Persistent IFC scheduling') :
+				demCfg ? (_('Flow age ≥ %ds').format(Number(cfg.auto_demote_sec) || 3)) : _('Disabled');
 			fcRtt.cb.checked = rttCfg; fcRtt.el.classList.toggle('off', !rttCfg);
 			fcRtt.sub.textContent = rttCfg ? ((cfg.rtt_target || '223.5.5.5') + (sqm.rtt_ms ? (' · ' + sqm.rtt_ms + ' ms') : '')) : _('Disabled');
 			fcTune.sub.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps);
