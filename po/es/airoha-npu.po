@@ -2201,11 +2201,11 @@ msgstr "Planificación hardware de 8 colas"
 msgid "SP2 + WRR6 · Live QDMA TX & WRED Drops"
 msgstr "SP2 + WRR6 · TX QDMA y descartes WRED en vivo"
 
-msgid "Shaper Bucket Utilization"
-msgstr "Uso de cubos de conformación"
+msgid "Dynamic Meter Limits"
+msgstr "Límites dinámicos de los medidores"
 
-msgid "Bar = Live Rate · Line = Dynamic Cap"
-msgstr "Barra = tasa real · Línea = límite dinámico"
+msgid "Share of each direction’s line rate"
+msgstr "Porcentaje del ancho de banda de cada sentido"
 
 msgid "Rate Adjustment Events"
 msgstr "Eventos de ajuste de tasa"
@@ -2405,14 +2405,14 @@ msgstr "Subida WAN"
 msgid "Dynamic Bulk Shaper"
 msgstr "Conformador dinámico Bulk"
 
-msgid "SP2 + WRR6 · Particles = TX · Red Drop = WRED"
-msgstr "SP2 + WRR6 · Partículas = TX · Rojo = WRED"
+msgid "SP2 + WRR6 · TX and queue drops"
+msgstr "SP2 + WRR6 · TX y descartes en cola"
 
 msgid "Throughput, Shaper & Suppression (60s)"
 msgstr "Rendimiento, límite y supresión (60 s)"
 
-msgid "Y-axis fixed to %d Mbps"
-msgstr "Eje Y fijo en %d Mbps"
+msgid "Y-axis maximum %d Mbps"
+msgstr "Máximo del eje Y de %d Mbps"
 
 msgid "Throttling"
 msgstr "Limitando"
@@ -2465,8 +2465,8 @@ msgstr "Bajada BT / P2P (Q0 · Medidor 65)"
 msgid "Upload @bulk (Q1 · Meter 66)"
 msgstr "Subida Bulk (Q1 · Medidor 66)"
 
-msgid "Game Priority (Q7 · SP)"
-msgstr "Prioridad juegos (Q7 · SP)"
+msgid "Upload @bt (Q0 · Meter 67)"
+msgstr "Subida BT (Q0 · Medidor 67)"
 
 msgid "Copy diagnostics"
 msgstr "Copiar diagnóstico"
@@ -2683,3 +2683,36 @@ msgstr "Errores del medidor"
 
 msgid "Bulk bucket"
 msgstr "Cubeta de tráfico masivo"
+
+msgid "Counter isolated"
+msgstr "Contador aislado"
+
+msgid "Collecting samples"
+msgstr "Recopilando muestras"
+
+msgid "Large flow detected"
+msgstr "Flujo grande detectado"
+
+msgid "IFC test flow (observation only)"
+msgstr "Flujo de prueba IFC (solo observación)"
+
+msgid "Measurement failures"
+msgstr "Fallos de medición"
+
+msgid "Checking both directions"
+msgstr "Verificando ambos sentidos"
+
+msgid "IFC test flow (automatic selection)"
+msgstr "Flujo de prueba IFC (selección automática)"
+
+msgid "Rejected leases"
+msgstr "Reservas rechazadas"
+
+msgid "TCP calibration (read-only)"
+msgstr "Calibración TCP (solo lectura)"
+
+msgid "Samples"
+msgstr "Muestras"
+
+msgid "TCP payload rate lower bound"
+msgstr "Límite inferior de la tasa de carga útil TCP"

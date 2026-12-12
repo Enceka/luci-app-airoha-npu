@@ -105,8 +105,6 @@ var CSS = [
 	'.ns-bh em{font-style:normal;font-family:var(--mono);color:var(--fg2)}',
 	'.ns-bt{position:relative;height:12px;border-radius:6px;background:var(--sub)}',
 	'.ns-bt b{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .6s}',
-	'.ns-bt i{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--fg);border-radius:1px;transition:left .6s}',
-	'.ns-scale{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--muted);margin-top:-6px}',
 	'.ns-feed{display:flex;flex-direction:column;gap:2px;height:210px;overflow:auto}',
 	'.ns-ev{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;align-items:center;padding:5px 8px;border-radius:6px;font-size:12px}',
 	'.ns-ev:nth-child(odd){background:var(--sub)}',
@@ -146,6 +144,110 @@ function fmtRate(kbps) {
 	var n = Number(kbps) || 0;
 	if (n >= 1000) return (n / 1000).toFixed(1) + ' Mbps';
 	return n + ' kbps';
+}
+
+// The firmware exports programmed caps and aggregate WAN rates. It does
+// not count bytes per meter. Scale each cap against its own active line.
+function runtimeLimits(sqm, cfg, active, pending) {
+	var line = active ? sqm : cfg;
+	function value(key) {
+		var n = line[key];
+		return !pending && Number.isFinite(n) && n > 0 ? n : null;
+	}
+	var dl = value('dl_kbps'), ul = value('ul_kbps');
+	var bulk = value('bulk_pct_idle'), bt = value('bt_pct_idle');
+	return {
+		dl: dl, ul: ul, bucket: value('bucket_kib'),
+		idleBulk: dl && bulk ? dl * bulk / 100000 : null,
+		idleBt: dl && bt ? dl * bt / 100000 : null,
+		util: active && dl && Number.isFinite(sqm.wan_rx_kbps) ?
+			clamp(Math.round(100 * sqm.wan_rx_kbps / dl), 0, 100) : null,
+	};
+}
+
+function rateAxis(limits, history) {
+	return Math.ceil(Math.max(10, limits.dl / 1000, limits.ul / 1000,
+		amax(history.rx), amax(history.tx), amax(history.cap)));
+}
+
+function meterLimits(sqm, active, pending) {
+	function limit(name, kbps, line, color) {
+		var valid = active && !pending && Number.isFinite(kbps) && kbps > 0;
+		var pct = valid && Number.isFinite(line) && line > 0 ? 100 * kbps / line : null;
+		return { name: name, color: color, pct: pct,
+			label: valid ? fmtRate(kbps) + (pct == null ? '' : ' (' + Math.round(pct) + '%)') : '—' };
+	}
+	return [
+		limit(_('Download @bulk (Q1 · Meter 64)'), sqm.qdma0_bulk_kbps, sqm.dl_kbps, 'warn'),
+		limit(_('Download @bt (Q0 · Meter 65)'), sqm.qdma0_bt_kbps, sqm.dl_kbps, 'err'),
+		limit(_('Upload @bulk (Q1 · Meter 66)'), sqm.ul_bulk_kbps, sqm.ul_kbps, 'pri'),
+		limit(_('Upload @bt (Q0 · Meter 67)'), sqm.ul_bt_kbps, sqm.ul_kbps, 'teal'),
+	];
+}
+
+var WINDOW_MS = 60000;
+
+function appendHistory(h, now, rx, tx, cap, sup) {
+	h.time.push(now); h.rx.push(rx); h.tx.push(tx); h.cap.push(cap); h.sup.push(sup);
+	while (now - h.time[0] > WINDOW_MS) {
+		h.time.shift(); h.rx.shift(); h.tx.shift(); h.cap.shift(); h.sup.shift();
+	}
+}
+
+function timeFraction(times, i) {
+	return 1 - (times[times.length - 1] - times[i]) / WINDOW_MS;
+}
+
+function queueSample(sqm, now, prev) {
+	var banks = [], zeros = function() { return Array(8).fill(0); };
+	var result = { now: now, gen: sqm.active_gen, banks: banks, total: zeros(), tx: zeros(), drop: zeros(), seconds: 0 };
+	var valid = function(v) { return Number.isInteger(v) && v >= 0 && v <= 0xffffffff; };
+	for (var b = 0; b < 2; b++) {
+		if (!sqm.queue_armed || !sqm.queue_armed[b]) continue;
+		var tx = sqm.queue_tx && sqm.queue_tx[b], drop = sqm.queue_drop && sqm.queue_drop[b];
+		if (!sqm.queue_chan || !valid(sqm.queue_chan[b]) || sqm.queue_chan[b] >= 32 ||
+			!Array.isArray(tx) || !Array.isArray(drop) ||
+			tx.length !== 8 || drop.length !== 8 || !tx.every(valid) || !drop.every(valid)) return null;
+		banks.push({ id: b, chan: sqm.queue_chan[b], tx: tx, drop: drop });
+		for (var q = 0; q < 8; q++) result.total[q] += tx[q];
+	}
+	if (!banks.length) return null;
+	if (!prev || prev.gen !== result.gen || prev.banks.length !== banks.length ||
+		now <= prev.now || now - prev.now > 10000) return result;
+	for (var i = 0; i < banks.length; i++) {
+		var cur = banks[i], old = prev.banks[i];
+		if (cur.id !== old.id || cur.chan !== old.chan) return result;
+		for (var j = 0; j < 8; j++) {
+			if (cur.tx[j] < old.tx[j] || cur.drop[j] < old.drop[j]) return result;
+			result.tx[j] += cur.tx[j] - old.tx[j];
+			result.drop[j] += cur.drop[j] - old.drop[j];
+		}
+	}
+	result.seconds = (now - prev.now) / 1000;
+	return result;
+}
+
+function queueScope(sample) {
+	return sample ? sample.banks.map(function(bank) {
+		return 'QDMA' + bank.id + ' CH' + bank.chan;
+	}).join(' + ') : _('Unavailable');
+}
+
+function observerText(o) {
+	if (!o) return '';
+	var calibration = o.tcp && !o.bounded;
+	var label = o.isolated ? _('Counter isolated') : !o.ready ? _('Unavailable') :
+		o.arming ? _('Checking both directions') : !o.active ? _('Idle') :
+		calibration ? _('TCP calibration (read-only)') + ' · ' + _('Samples') + ' ' + o.samples :
+		!o.decision || !Number.isFinite(o.kbps) ? _('Collecting samples') :
+		(o.decision === 2 ? _('Large flow detected') : _('Normal')) + ' · ' + fmtRate(o.kbps);
+	var title = o.automatic ? _('IFC test flow (automatic selection)') : _('IFC test flow (observation only)');
+	if ((o.active || o.arming) && o.bounded) title += ' · ' + _('TCP payload rate lower bound');
+	if ((o.active || o.arming) && o.direction != null) title += o.direction ? ' ↓' : ' ↑';
+	if (o.ready && o.active && !o.isolated && !calibration && o.automatic && o.migrated && o.decision && Number.isInteger(o.qid))
+		label += ' · ' + _('Queue') + ' Q' + o.qid;
+	if (o.rejected) label += ' · ' + _('Rejected leases') + ' ' + o.rejected;
+	return title + ' · ' + label + ' · ' + _('Measurement failures') + ' ' + o.failures;
 }
 
 function fmtN(n) {
@@ -204,24 +306,18 @@ return view.extend({
 	},
 
 	render: function(initial) {
-		var HIST = 60;
 		var state = {
 			data: initial || {},
-			prevTx: null,
-			prevDrop: null,
-			qDeltaTx: [0, 0, 0, 0, 0, 0, 0, 0],
-			qDeltaDrop: [0, 0, 0, 0, 0, 0, 0, 0],
-			qTotalTx: [0, 0, 0, 0, 0, 0, 0, 0],
+			queues: null,
 			qFlows: [0, 0, 0, 0, 0, 0, 0, 0],
-			h: { rx: [], tx: [], cap: [], sup: [] },
+			h: { time: [], rx: [], tx: [], cap: [], sup: [] },
 			lastAdjustCount: -1,
 			lastReason: null,
 			events: [],
 			saving: false,
 			saveSeq: 0,
 			paused: false,
-			supPct: 0,
-			dlMaxMbps: 300,
+			axisMbps: 300,
 		};
 		var lp = QUEUES.map(function() { return { acc: 0, p: [] }; });
 
@@ -279,6 +375,8 @@ return view.extend({
 			'class': 'ns-btn',
 			'click': function() {
 				state.paused = !state.paused;
+				state.queues = null;
+				queueNote.textContent = queueScope(null);
 				pauseBtn.textContent = state.paused ? _('Resume Refresh') : _('Pause Refresh');
 			},
 		}, _('Pause Refresh'));
@@ -293,6 +391,7 @@ return view.extend({
 		]));
 
 		// Top Policy Summary Bar
+		var observer = E('span', { 'style': 'display:none' });
 		var sumText = E('span', {}, '--');
 		var dirtyTopBadge = E('span', { 'class': 'ns-badge warn', 'style': 'display:none' }, _('Unsaved changes'));
 		var presetBtns = {};
@@ -304,7 +403,7 @@ return view.extend({
 		});
 		var editBtn = E('button', { 'type': 'button', 'class': 'ns-btn pri', 'click': openDrawer }, _('Edit'));
 		root.appendChild(E('div', { 'class': 'ns-sbar' }, [
-			E('div', { 'class': 'ns-summary' }, [E('strong', {}, _('Policy Summary')), sumText, dirtyTopBadge]),
+			E('div', { 'class': 'ns-summary' }, [E('strong', {}, _('Policy Summary')), sumText, observer, dirtyTopBadge]),
 			presetBox,
 			editBtn,
 		]));
@@ -341,6 +440,7 @@ return view.extend({
 		var stCap = E('span', { 'class': 'st' }), vCap = E('div', { 'class': 'val' }, '--'), sCap = E('div', { 'class': 'sub' }, '--'), scCap = E('canvas');
 
 		var lanesCanvas = E('canvas', { 'style': 'height:300px' });
+		var queueNote = E('span', { 'class': 'note' }, queueScope(null));
 		var chBCanvas = E('canvas', { 'style': 'height:268px' });
 		var chBNote = E('span', { 'class': 'note' }, '--');
 		var legB = E('div', { 'class': 'ns-leg' });
@@ -363,7 +463,8 @@ return view.extend({
 				E('div', { 'class': 'lbl' }, [E('span', {}, _('Dynamic Bulk Shaper')), stCap]), vCap, sCap, scCap,
 			]),
 			E('div', { 'class': 'ns-card ns-c6' }, [
-				E('h3', {}, [E('span', {}, _('8-Queue Hardware Scheduling')), E('span', { 'class': 'note' }, _('SP2 + WRR6 · Particles = TX · Red Drop = WRED'))]),
+				E('h3', { 'style': 'flex-wrap:wrap' }, [E('span', {}, _('8-Queue Hardware Scheduling')), queueNote]),
+				E('div', { 'style': 'font-size:12px;color:var(--muted)' }, _('SP2 + WRR6 · TX and queue drops')),
 				lanesCanvas,
 			]),
 			E('div', { 'class': 'ns-card ns-c6' }, [
@@ -372,7 +473,7 @@ return view.extend({
 				legB,
 			]),
 			E('div', { 'class': 'ns-card ns-c6' }, [
-				E('h3', {}, [E('span', {}, _('Shaper Bucket Utilization')), E('span', { 'class': 'note' }, _('Bar = Live Rate · Line = Dynamic Cap'))]),
+				E('h3', {}, [E('span', {}, _('Dynamic Meter Limits')), E('span', { 'class': 'note' }, _('Share of each direction’s line rate'))]),
 				bulletsBox,
 			]),
 			E('div', { 'class': 'ns-card ns-c6' }, [
@@ -467,8 +568,8 @@ return view.extend({
 			var pal = getPal(), f = fitCanvas(c), ctx = f[0], w = f[1], h = f[2];
 			var n = arr.length;
 			if (n < 2) return;
-			var mx = Math.max(floor, amax(arr)), cc = pal[colorKey] || pal.pri, off = HIST - n;
-			var X = function(i) { return (i + off) / (HIST - 1) * (w - 4) + 1; };
+			var mx = Math.max(floor, amax(arr)), cc = pal[colorKey] || pal.pri;
+			var X = function(i) { return timeFraction(state.h.time, i) * (w - 4) + 1; };
 			var Y = function(v) { return h - 3 - (v / mx) * (h - 8); };
 			ctx.beginPath();
 			for (var i = 0; i < n; i++) i ? ctx.lineTo(X(i), Y(arr[i])) : ctx.moveTo(X(i), Y(arr[i]));
@@ -483,7 +584,7 @@ return view.extend({
 		function drawDualChart() {
 			var pal = getPal(), f = fitCanvas(chBCanvas), ctx = f[0], w = f[1], h = f[2];
 			var pl = 46, pr = 46, pt = 12, pb = 24, cw = w - pl - pr, ch = h - pt - pb;
-			var mx0 = Math.max(10, state.dlMaxMbps), mx1 = 100;
+			var mx0 = state.axisMbps, mx1 = 100;
 			var gc = hexAlpha(pal.grid, pal.ga);
 			ctx.font = '11px ' + MONO; ctx.textBaseline = 'middle';
 			for (var i = 0; i <= 4; i++) {
@@ -497,9 +598,9 @@ return view.extend({
 			}
 			ctx.textAlign = 'center'; ctx.textBaseline = 'top';
 			[-60, -45, -30, -15, 0].forEach(function(s) {
-				ctx.fillText(s ? (s + 's') : _('Now'), pl + cw * (1 + s / HIST), pt + ch + 7);
+				ctx.fillText(s ? (s + 's') : _('Now'), pl + cw * (1 + s * 1000 / WINDOW_MS), pt + ch + 7);
 			});
-			var X = function(idx) { return pl + cw * idx / (HIST - 1); };
+			var X = function(idx) { return pl + cw * timeFraction(state.h.time, idx); };
 			var series = [
 				{ d: state.h.rx, c: 'pri', area: 0.28, lw: 2, peak: 1, ax: 0 },
 				{ d: state.h.tx, c: 'teal', lw: 1.6, ax: 0 },
@@ -509,15 +610,15 @@ return view.extend({
 			series.forEach(function(s) {
 				var d = s.d;
 				if (d.length < 2) return;
-				var off = HIST - d.length, m = s.ax ? mx1 : mx0, cc = pal[s.c] || pal.pri;
+				var m = s.ax ? mx1 : mx0, cc = pal[s.c] || pal.pri;
 				var Y = function(v) { return pt + ch - (Math.min(v, m) / m) * ch; };
 				ctx.beginPath();
-				for (var j = 0; j < d.length; j++) j ? ctx.lineTo(X(j + off), Y(d[j])) : ctx.moveTo(X(j + off), Y(d[j]));
+				for (var j = 0; j < d.length; j++) j ? ctx.lineTo(X(j), Y(d[j])) : ctx.moveTo(X(j), Y(d[j]));
 				ctx.strokeStyle = cc; ctx.lineWidth = s.lw || 1.6;
 				if (s.dash) ctx.setLineDash([6, 4]);
 				ctx.stroke(); ctx.setLineDash([]);
 				if (s.area) {
-					ctx.lineTo(X(HIST - 1), pt + ch); ctx.lineTo(X(off), pt + ch); ctx.closePath();
+					ctx.lineTo(X(d.length - 1), pt + ch); ctx.lineTo(X(0), pt + ch); ctx.closePath();
 					var g = ctx.createLinearGradient(0, pt, 0, pt + ch);
 					g.addColorStop(0, hexAlpha(cc, s.area)); g.addColorStop(1, hexAlpha(cc, 0));
 					ctx.fillStyle = g; ctx.fill();
@@ -526,13 +627,13 @@ return view.extend({
 					var pi = 0;
 					for (var k = 1; k < d.length; k++) if (d[k] > d[pi]) pi = k;
 					if (d[pi] > 0.1) {
-						var px = X(pi + off), py = Y(d[pi]), rt = px > pl + cw - 80;
+						var px = X(pi), py = Y(d[pi]), rt = px > pl + cw - 80;
 						ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(px, py, 3.5, 0, 7); ctx.fill();
 						ctx.font = '11px ' + MONO; ctx.textBaseline = 'bottom'; ctx.textAlign = rt ? 'right' : 'left';
 						ctx.fillText(d[pi].toFixed(1) + 'M', px + (rt ? -6 : 6), py - 3);
 					}
 				}
-				ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X(HIST - 1), Y(d[d.length - 1]), 3, 0, 7); ctx.fill();
+				ctx.fillStyle = cc; ctx.beginPath(); ctx.arc(X(d.length - 1), Y(d[d.length - 1]), 3, 0, 7); ctx.fill();
 			});
 		}
 
@@ -540,11 +641,12 @@ return view.extend({
 			if (!lanesCanvas.isConnected) return;
 			var pal = getPal(), f = fitCanvas(lanesCanvas), ctx = f[0], w = f[1], h = f[2];
 			var lh = h / 8, L0 = Math.min(164, w * 0.36), R0 = w - Math.min(164, w * 0.34);
-			var maxD = Math.max(1, amax(state.qDeltaTx));
+			var sample = state.queues, live = sample && sample.seconds > 0 && performance.now() - sample.now <= 6000;
+			var maxD = live ? Math.max(1, amax(sample.tx)) : 1;
 			QUEUES.forEach(function(q, i) {
 				var qid = q.qid, cy = i * lh + lh / 2, cc = pal[q.color] || pal.pri;
-				var dtx = state.qDeltaTx[qid] || 0, ddr = state.qDeltaDrop[qid] || 0;
-				var fl = state.qFlows[qid] || 0, tot = state.qTotalTx[qid] || 0;
+				var dtx = live ? sample.tx[qid] : 0, ddr = live ? sample.drop[qid] : 0;
+				var fl = state.qFlows[qid] || 0, tot = sample ? fmtN(sample.total[qid]) : '—';
 				var laneCol = (qid === 0 && fl === 0 && ddr === 0) ? pal.muted : cc;
 
 				ctx.fillStyle = laneCol; ctx.beginPath(); ctx.arc(6, cy - 5, 4, 0, 7); ctx.fill();
@@ -554,17 +656,17 @@ return view.extend({
 
 				ctx.fillStyle = pal.sub;
 				if (rr(ctx, L0, cy - 9, R0 - L0, 18, 9)) ctx.fill();
-				var u = dtx > 0 ? clamp(dtx / maxD, 0.08, 1) : (fl > 0 ? 0.06 : 0);
+				var u = dtx > 0 ? clamp(dtx / maxD, 0.08, 1) : 0;
 				if (u > 0) {
 					ctx.fillStyle = hexAlpha(laneCol, 0.22);
 					if (rr(ctx, L0, cy - 9, (R0 - L0) * u, 18, 9)) ctx.fill();
 				}
 
 				var laneP = lp[i];
-				if (dtx > 0 || fl > 0) laneP.acc += dt * (dtx > 0 ? clamp(1.5 + dtx / 40, 1.5, 16) : 0.7);
+				if (dtx > 0 || ddr > 0) laneP.acc += dt * clamp(1.5 + (dtx + ddr) / sample.seconds / 20, 1.5, 16);
 				while (laneP.acc >= 1) {
 					laneP.acc -= 1;
-					var dropProb = ddr > 0 ? clamp(ddr / Math.max(1, dtx + ddr), 0.15, 0.7) : 0;
+					var dropProb = ddr > 0 ? ddr / (dtx + ddr) : 0;
 					laneP.p.push({ x: 0, dr: dropProb > 0 && Math.random() < dropProb });
 				}
 				var sp = i < 2 ? 0.65 : 0.38;
@@ -586,9 +688,9 @@ return view.extend({
 				ctx.globalAlpha = 1;
 
 				ctx.textAlign = 'right';
-				ctx.fillStyle = pal.fg; ctx.font = '600 12px ' + MONO; ctx.fillText(fmtN(Math.round(dtx / 2)) + '/s', w - 74, cy - 5);
+				ctx.fillStyle = pal.fg; ctx.font = '600 12px ' + MONO; ctx.fillText(live ? fmtN(Math.round(dtx / sample.seconds)) + '/s' : '—', w - 74, cy - 5);
 				ctx.fillStyle = pal.muted; ctx.font = '11px ' + SANS; ctx.fillText(fl + ' ' + _('flows'), w - 74, cy + 10);
-				ctx.fillStyle = ddr > 0 ? pal.err : pal.fg2; ctx.font = '12px ' + MONO; ctx.fillText(fmtN(tot), w - 2, cy - 5);
+				ctx.fillStyle = ddr > 0 ? pal.err : pal.fg2; ctx.font = '12px ' + MONO; ctx.fillText(tot, w - 2, cy - 5);
 				ctx.fillStyle = pal.muted; ctx.font = '11px ' + SANS; ctx.fillText(ddr > 0 ? ('↓' + fmtN(ddr)) : _('TX pkts'), w - 2, cy + 10);
 			});
 		}
@@ -781,14 +883,11 @@ return view.extend({
 			return map[r] || r || _('None');
 		}
 
-		function pushH(k, v) {
-			state.h[k].push(v);
-			if (state.h[k].length > HIST) state.h[k].shift();
-		}
-
 		function updateView(resp) {
 			if (!resp) return;
 			state.data = resp;
+			observer.textContent = observerText(resp.ifc_observer);
+			observer.style.display = observer.textContent ? '' : 'none';
 			var st = resp.status || {}, sqm = st.sqm || {}, cfg = resp.config || {};
 			if (!drawer.classList.contains('open') && !state.saving) fillForm(cfg);
 			else if (!state.saving) syncTopPresetButtons(cfg.preset || 'balanced');
@@ -805,11 +904,13 @@ return view.extend({
 			modeBadge.textContent = ml[0];
 
 			var presetNames = { gaming: _('Gaming'), balanced: _('Balanced'), speed: _('Max Speed') };
-			sumText.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps) +
+			var limits = runtimeLimits(sqm, cfg, active, pending);
+			sumText.textContent = '↓' + (limits.dl ? fmtRate(limits.dl) : '—') +
+				' / ↑' + (limits.ul ? fmtRate(limits.ul) : '—') +
 				' · SP2+WRR6 · WRED ' + wredLabel +
 				' · ' + _('Preset') + ': ' + (presetNames[cfg.preset] || cfg.preset || _('Balanced')) +
-				' · ' + _('Bucket') + ' ' + (cfg.bucket_kib || 128) + ' KiB' +
-				(active ? ' · ' + _('Bulk bucket') + ' ↓' + fmtN(sqm.dl_bucket_kib) + ' ↑' + fmtN(sqm.ul_bucket_kib) + ' KiB' +
+				' · ' + _('Bucket') + ' ' + (limits.bucket ? limits.bucket + ' KiB' : '—') +
+				(active && !pending ? ' · ' + _('Bulk bucket') + ' ↓' + fmtN(sqm.dl_bucket_kib) + ' ↑' + fmtN(sqm.ul_bucket_kib) + ' KiB' +
 					' · ' + (resp.wan_device || cfg.wan_if || 'WAN') + ' QDMA' + sqm.wan_bank + ' CH' + sqm.wan_chan : '');
 
 			var enCfg = Number(cfg.enabled) === 1, wredCfg = Number(cfg.wred) !== 0;
@@ -825,34 +926,32 @@ return view.extend({
 			fcTune.sub.textContent = '↓' + fmtRate(cfg.dl_kbps) + ' / ↑' + fmtRate(cfg.ul_kbps);
 
 			// Compute metrics + history
-			var dlMax = Math.max(10, (Number(cfg.dl_kbps) || 300000) / 1000);
-			var ulMax = Math.max(10, (Number(cfg.ul_kbps) || 100000) / 1000);
-			state.dlMaxMbps = dlMax;
+			var dlMax = Math.max(10, limits.dl / 1000);
 			var rxM = (Number(sqm.wan_rx_kbps) || 0) / 1000;
 			var txM = (Number(sqm.wan_tx_kbps) || 0) / 1000;
 			var capM = (Number(sqm.qdma0_bulk_kbps) || 0) / 1000;
 			var btM = (Number(sqm.qdma0_bt_kbps) || 0) / 1000;
-			var idleCapM = Number(cfg.dl_kbps) / 1000 * (Number(cfg.bulk_pct_idle) || 95) / 100;
-			var idleBtM = Number(cfg.dl_kbps) / 1000 * (Number(cfg.bt_pct_idle) || 70) / 100;
+			var idleCapM = limits.idleBulk, idleBtM = limits.idleBt;
 			var supPct = (active && idleCapM > 0 && capM > 0) ? clamp((1 - capM / idleCapM) * 100, 0, 100) : 0;
-			state.supPct = supPct;
+			var supLabel = active && idleCapM && capM ? Math.round(supPct) + '%' : '—';
 
-			pushH('rx', rxM); pushH('tx', txM); pushH('cap', capM); pushH('sup', supPct);
+			if (!pending) appendHistory(state.h, performance.now(), rxM, txM, capM, supPct);
+			state.axisMbps = rateAxis(limits, state.h);
 
 			// KPI 1: Engine + Gauge
 			var throttling = active && supPct > 2;
-			stEng.innerHTML = throttling ? '<b style="color:var(--warn)">● ' + _('Throttling') + '</b>' :
+			stEng.innerHTML = pending ? _('Meter update pending') : throttling ? '<b style="color:var(--warn)">● ' + _('Throttling') + '</b>' :
 				(active ? '<b>● ' + _('Normal') + '</b>' : '<span style="color:var(--muted)">● ' + _('Stopped') + '</span>');
-			vEng.textContent = !active ? _('Stopped') : (throttling ? ml[0] : (rxM > 1 ? _('Idle Full Speed') : _('Standby')));
-			sEng.textContent = 'SP2+WRR6 · WRED ' + wredLabel + ' · ' + _('Suppression') + ' ' + Math.round(supPct) + '%';
+			vEng.textContent = pending ? '—' : !active ? _('Stopped') : (throttling ? ml[0] : (rxM > 1 ? _('Idle Full Speed') : _('Standby')));
+			sEng.textContent = 'SP2+WRR6 · WRED ' + wredLabel + ' · ' + _('Suppression') + ' ' + supLabel;
 			var GL = Math.PI * 50;
 			gArc.setAttribute('stroke-dasharray', (GL * supPct / 100).toFixed(1) + ' 200');
-			gTx.textContent = _('Suppress') + ' ' + Math.round(supPct) + '%';
+			gTx.textContent = _('Suppress') + ' ' + supLabel;
 
 			// KPI 2: WAN RX
-			stRx.textContent = _('Util') + ' ' + Math.min(100, Math.round((rxM / dlMax) * 100)) + '%';
+			stRx.textContent = _('Util') + ' ' + (limits.util == null ? '—' : limits.util + '%');
 			vRx.innerHTML = rxM.toFixed(1) + '<small>Mbps ↓</small>';
-			sRx.textContent = _('60s Peak') + ' ' + amax(state.h.rx).toFixed(1) + ' · ' + _('Line') + ' ' + dlMax.toFixed(0) + ' Mbps';
+			sRx.textContent = _('60s Peak') + ' ' + amax(state.h.rx).toFixed(1) + ' · ' + _('Line') + ' ' + (limits.dl ? fmtRate(limits.dl) : '—');
 			drawSpark(scRx, state.h.rx, 'pri', 10);
 
 			// KPI 3: WAN TX / Game
@@ -863,69 +962,43 @@ return view.extend({
 
 			// KPI 4: Dynamic Bulk Cap
 			stCap.textContent = 'FOE ' + fmtN(sqm.foe_rewrite_ok) + (sqm.meter_prog_fail ? ' · ' + _('Meter errors') + ' ' + fmtN(sqm.meter_prog_fail) : '');
-			vCap.innerHTML = capM.toFixed(1) + '<small>/ ' + idleCapM.toFixed(0) + ' Mbps</small>';
-			sCap.textContent = 'BT ' + btM.toFixed(0) + ' / ' + idleBtM.toFixed(0) + ' · WED ' + fmtN(sqm.wed_qid_skipped);
+			vCap.innerHTML = active && idleCapM && capM ? capM.toFixed(1) + '<small>/ ' + idleCapM.toFixed(1) + ' Mbps</small>' : '—';
+			sCap.textContent = 'BT ' + (active && idleBtM && btM ? btM.toFixed(1) + ' / ' + idleBtM.toFixed(1) : '—') + ' · WED ' + fmtN(sqm.wed_qid_skipped);
 			drawSpark(scCap, state.h.cap, 'warn', dlMax);
 
 			// Queue hardware counters for animated Canvas lanes
-			var qtx = [0, 0, 0, 0, 0, 0, 0, 0], qdr = [0, 0, 0, 0, 0, 0, 0, 0];
-			for (var b = 0; b < 2; b++) {
-				if (sqm.queue_tx && sqm.queue_tx[b]) for (var i = 0; i < 8; i++) qtx[i] += Number(sqm.queue_tx[b][i]) || 0;
-				if (sqm.queue_drop && sqm.queue_drop[b]) for (var j = 0; j < 8; j++) qdr[j] += Number(sqm.queue_drop[b][j]) || 0;
-			}
-			for (var q = 0; q < 8; q++) {
-				state.qDeltaTx[q] = state.prevTx ? Math.max(0, qtx[q] - state.prevTx[q]) : 0;
-				state.qDeltaDrop[q] = state.prevDrop ? Math.max(0, qdr[q] - state.prevDrop[q]) : 0;
-				state.qTotalTx[q] = qtx[q];
-				state.qFlows[q] = (sqm.class_flows && sqm.class_flows[q]) || 0;
-			}
-			state.prevTx = qtx.slice();
-			state.prevDrop = qdr.slice();
+			state.queues = active && !pending ? queueSample(sqm, performance.now(), state.queues) : null;
+			queueNote.textContent = queueScope(state.queues);
+			for (var q = 0; q < 8; q++)
+				state.qFlows[q] = active && sqm.class_flows ? sqm.class_flows[q] : 0;
 
 			// Chart B + Legend
-			chBNote.textContent = _('Y-axis fixed to %d Mbps').format(Math.round(dlMax));
+			chBNote.textContent = _('Y-axis maximum %d Mbps').format(state.axisMbps);
 			drawDualChart();
 			legB.innerHTML =
 				'<span><i style="background:var(--pri)"></i>' + _('WAN Download') + '<b>' + rxM.toFixed(1) + 'M</b></span>' +
 				'<span><i style="background:var(--teal)"></i>' + _('WAN Upload') + '<b>' + txM.toFixed(1) + 'M</b></span>' +
-				'<span><i style="background:var(--warn)"></i>' + _('Bulk Cap') + '<b>' + capM.toFixed(1) + 'M</b></span>' +
-				'<span><i style="background:var(--pur)"></i>' + _('Suppression') + '<b>' + Math.round(supPct) + '%</b></span>';
+				'<span><i style="background:var(--warn)"></i>' + _('Bulk Cap') + '<b>' + (active && !pending && capM ? capM.toFixed(1) + 'M' : '—') + '</b></span>' +
+				'<span><i style="background:var(--pur)"></i>' + _('Suppression') + '<b>' + supLabel + '</b></span>';
 
 			// Bullet charts
 			var ulCapM = (Number(sqm.ul_bulk_kbps) || 0) / 1000;
-			var bullets = [
-				{ name: _('Download @bulk (Q1 · Meter 64)'), cur: rxM, cap: capM, max: dlMax, c: 'warn' },
-				{ name: _('Download @bt (Q0 · Meter 65)'), cur: Math.min(rxM, btM), cap: btM, max: dlMax, c: 'err' },
-				{ name: _('Upload @bulk (Q1 · Meter 66)'), cur: txM, cap: ulCapM, max: ulMax, c: 'pri' },
-				{ name: _('Game Priority (Q7 · SP)'), cur: (sqm.game_flows > 0 ? Math.min(rxM, 5) : 0), cap: 0, max: dlMax, c: 'pur' },
-			];
 			bulletsBox.innerHTML = '';
-			bullets.forEach(function(item) {
-				var curPct = clamp((item.cur / item.max) * 100, 0, 100);
-				var capPct = clamp((item.cap / item.max) * 100, 0, 100);
-				var util = item.cap > 0 ? Math.min(100, Math.round((item.cur / item.cap) * 100)) + '%' : _('Unlimited');
+			meterLimits(sqm, active, pending).forEach(function(item) {
+				var width = item.pct == null ? 0 : clamp(item.pct, 0, 100);
 				bulletsBox.appendChild(E('div', { 'class': 'ns-bl' }, [
 					E('div', { 'class': 'ns-bh' }, [
-						E('span', {}, item.name),
-						E('em', {}, item.cur.toFixed(1) + ' / ' + (item.cap ? (item.cap.toFixed(1) + ' Mbps (' + util + ')') : _('Unlimited'))),
+						E('span', {}, item.name), E('em', {}, item.label),
 					]),
 					E('div', { 'class': 'ns-bt' }, [
-						E('b', { 'style': 'width:' + curPct.toFixed(1) + '%;background:var(--' + item.c + ')' }),
-						item.cap ? E('i', { 'style': 'left:' + capPct.toFixed(1) + '%' }) : E('span', {}),
+						E('b', { 'style': 'width:' + width.toFixed(1) + '%;background:var(--' + item.color + ')' }),
 					]),
 				]));
 			});
-			bulletsBox.appendChild(E('div', { 'class': 'ns-scale' }, [
-				E('span', {}, '0'),
-				E('span', {}, Math.round(dlMax * 0.25)),
-				E('span', {}, Math.round(dlMax * 0.5)),
-				E('span', {}, Math.round(dlMax * 0.75)),
-				E('span', {}, Math.round(dlMax) + ' Mbps'),
-			]));
 
 			// Rate Adjustment Event Stream
 			var adjCnt = Number(sqm.adjust_count) || 0, reason = sqm.reason_name || 'none';
-			if (reason !== 'none' && (adjCnt !== state.lastAdjustCount || reason !== state.lastReason)) {
+			if (!pending && reason !== 'none' && (adjCnt !== state.lastAdjustCount || reason !== state.lastReason)) {
 				state.lastAdjustCount = adjCnt; state.lastReason = reason;
 				var col = reason === 'game_active' ? 'pri' : (reason === 'high_load' ? 'warn' : (reason === 'rtt_spike' ? 'err' : 'ok'));
 				state.events.unshift({

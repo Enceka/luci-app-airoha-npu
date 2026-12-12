@@ -2178,11 +2178,11 @@ msgstr "8 级硬件队列调度"
 msgid "SP2 + WRR6 · Live QDMA TX & WRED Drops"
 msgstr "SP2 + WRR6 · 实时 QDMA 出队与 WRED 丢弃"
 
-msgid "Shaper Bucket Utilization"
-msgstr "限速桶占用"
+msgid "Dynamic Meter Limits"
+msgstr "动态限速桶上限"
 
-msgid "Bar = Live Rate · Line = Dynamic Cap"
-msgstr "色条 = 实际速率 · 竖线 = 当前动态上限"
+msgid "Share of each direction’s line rate"
+msgstr "占对应方向配置带宽的比例"
 
 msgid "Rate Adjustment Events"
 msgstr "调速事件"
@@ -2382,14 +2382,14 @@ msgstr "WAN 上行"
 msgid "Dynamic Bulk Shaper"
 msgstr "大流动态限速桶"
 
-msgid "SP2 + WRR6 · Particles = TX · Red Drop = WRED"
-msgstr "SP2 + WRR6 · 粒子 = 出队包 · 红色下坠 = WRED 丢弃"
+msgid "SP2 + WRR6 · TX and queue drops"
+msgstr "SP2 + WRR6 · 发送与队列丢包"
 
 msgid "Throughput, Shaper & Suppression (60s)"
 msgstr "吞吐、限速桶与压制强度（60 秒）"
 
-msgid "Y-axis fixed to %d Mbps"
-msgstr "纵轴固定为线速 %d Mbps"
+msgid "Y-axis maximum %d Mbps"
+msgstr "纵轴上限 %d Mbps"
 
 msgid "Throttling"
 msgstr "调速中"
@@ -2442,8 +2442,8 @@ msgstr "BT / P2P 下载 (Q0 · 桶 65)"
 msgid "Upload @bulk (Q1 · Meter 66)"
 msgstr "Bulk 上行 (Q1 · 桶 66)"
 
-msgid "Game Priority (Q7 · SP)"
-msgstr "游戏保障 (Q7 · SP)"
+msgid "Upload @bt (Q0 · Meter 67)"
+msgstr "BT 上行 (Q0 · 桶 67)"
 
 msgid "Copy diagnostics"
 msgstr "复制诊断 JSON"
@@ -2660,3 +2660,36 @@ msgstr "限速器错误"
 
 msgid "Bulk bucket"
 msgstr "大流实际桶容量"
+
+msgid "Counter isolated"
+msgstr "计数组已隔离"
+
+msgid "Collecting samples"
+msgstr "正在采样"
+
+msgid "Large flow detected"
+msgstr "检测到大流"
+
+msgid "IFC test flow (observation only)"
+msgstr "IFC 测试流（仅观测）"
+
+msgid "Measurement failures"
+msgstr "计量失败次数"
+
+msgid "Checking both directions"
+msgstr "正在核对双向绑定"
+
+msgid "IFC test flow (automatic selection)"
+msgstr "IFC 测试流（自动选择）"
+
+msgid "Rejected leases"
+msgstr "拒绝计量次数"
+
+msgid "TCP calibration (read-only)"
+msgstr "TCP 校准（只读）"
+
+msgid "Samples"
+msgstr "采样次数"
+
+msgid "TCP payload rate lower bound"
+msgstr "TCP 载荷速率下限"

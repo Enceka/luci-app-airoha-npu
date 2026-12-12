@@ -2150,10 +2150,10 @@ msgstr ""
 msgid "SP2 + WRR6 · Live QDMA TX & WRED Drops"
 msgstr ""
 
-msgid "Shaper Bucket Utilization"
+msgid "Dynamic Meter Limits"
 msgstr ""
 
-msgid "Bar = Live Rate · Line = Dynamic Cap"
+msgid "Share of each direction’s line rate"
 msgstr ""
 
 msgid "Rate Adjustment Events"
@@ -2354,13 +2354,13 @@ msgstr ""
 msgid "Dynamic Bulk Shaper"
 msgstr ""
 
-msgid "SP2 + WRR6 · Particles = TX · Red Drop = WRED"
+msgid "SP2 + WRR6 · TX and queue drops"
 msgstr ""
 
 msgid "Throughput, Shaper & Suppression (60s)"
 msgstr ""
 
-msgid "Y-axis fixed to %d Mbps"
+msgid "Y-axis maximum %d Mbps"
 msgstr ""
 
 msgid "Throttling"
@@ -2414,7 +2414,7 @@ msgstr ""
 msgid "Upload @bulk (Q1 · Meter 66)"
 msgstr ""
 
-msgid "Game Priority (Q7 · SP)"
+msgid "Upload @bt (Q0 · Meter 67)"
 msgstr ""
 
 msgid "Copy diagnostics"
@@ -2631,4 +2631,37 @@ msgid "Meter errors"
 msgstr ""
 
 msgid "Bulk bucket"
+msgstr ""
+
+msgid "Counter isolated"
+msgstr ""
+
+msgid "Collecting samples"
+msgstr ""
+
+msgid "Large flow detected"
+msgstr ""
+
+msgid "IFC test flow (observation only)"
+msgstr ""
+
+msgid "Measurement failures"
+msgstr ""
+
+msgid "Checking both directions"
+msgstr ""
+
+msgid "IFC test flow (automatic selection)"
+msgstr ""
+
+msgid "Rejected leases"
+msgstr ""
+
+msgid "TCP calibration (read-only)"
+msgstr ""
+
+msgid "Samples"
+msgstr ""
+
+msgid "TCP payload rate lower bound"
 msgstr ""

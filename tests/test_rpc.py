@@ -146,6 +146,37 @@ esac
         check("audit off with SQM", call("getAuditSnapshot")["config"]["enabled"], 0)
         expect("setSqmConfig", {"bucket_kib": 4}, ok=True)
         check("partial update", call("getSqmStatus")["config"], {"ul_kbps": 0, "dl_kbps": 123456, "wan_if": "lan1"})
+        observer = "sys/kernel/debug/ppe/ifc_status"
+        check("legacy kernel", call("getSqmStatus")["ifc_observer"], None)
+        sample = "ready=1 active=1 isolated=0 epoch=5 samples=8 failures=0 seq=14 ack=14 kbps=24123 decision=2"
+        for old, new, expected in [("ack=14", "ack=14", 24123), ("ack=14", "ack=12", None),
+                                   ("isolated=0", "isolated=1", None), ("active=1", "active=0", None),
+                                   ("decision=2", "decision=0", None), ("kbps=24123", "kbps=0", 0)]:
+            write(observer, sample.replace(old, new) + "\n")
+            check("IFC " + new, call("getSqmStatus")["ifc_observer"]["kbps"], expected)
+        auto = sample + " automatic=1 direction=1 arming=0 migrated=1 rejected=3 qid=1"
+        write(observer, auto)
+        check("IFC queue", call("getSqmStatus")["ifc_observer"], {"direction": 1, "qid": 1, "rejected": 3})
+        for extra in ("", " tcp=0"):
+            write(observer, auto + extra)
+            check("UDP observer" + extra, call("getSqmStatus")["ifc_observer"], {"tcp": 0, "kbps": 24123, "qid": 1})
+        write(observer, auto + " tcp=1 ms=235 blo=4294967295 bhi=0 plo=80 phi=0")
+        check("TCP calibration", call("getSqmStatus")["ifc_observer"],
+              {"tcp": 1, "samples": 8, "kbps": None, "qid": None, "decision": 0})
+        write(observer, auto + " tcp=1 bounded=1")
+        check("TCP lower bound", call("getSqmStatus")["ifc_observer"],
+              {"tcp": 1, "bounded": 1, "kbps": 24123, "decision": 2, "qid": 1})
+        for row in [auto + " tcp=1 bounded=2", auto + " tcp=0 bounded=1", sample + " tcp=1 bounded=1"]:
+            write(observer, row)
+            check("invalid bounded sample", call("getSqmStatus")["ifc_observer"], None)
+        write(observer, auto + " tcp=2")
+        check("invalid TCP flag", call("getSqmStatus")["ifc_observer"], None)
+        write(observer, auto.replace("ack=14", "ack=8"))
+        check("stale queue", call("getSqmStatus")["ifc_observer"]["qid"], None)
+        write(observer, auto.replace("qid=1", "qid=9"))
+        check("invalid queue", call("getSqmStatus")["ifc_observer"], None)
+        write(observer, "ready=1 active=1 malformed\n")
+        check("invalid observer", call("getSqmStatus")["ifc_observer"], None)
         check("resolved WAN", "--wan-bank 0 --wan-chan 0" in shell("cat /tmp/sqm-args"), True)
         for key, invalid in [("bulk_pct_game", 101), ("bt_pct_game", 71), ("bucket_kib", 3),
                              ("auto_demote_sec", 16), ("rtt_thresh_ms", 1001), ("ul_kbps", -1),
