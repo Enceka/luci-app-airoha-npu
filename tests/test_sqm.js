@@ -60,8 +60,8 @@ for (const changed of [{ queue_chan: [2, 1] }, { queue_armed: [false, true] },
 assert.equal(queueSample(frame(200, 300), 20000, next).seconds, 0);
 console.log('PASS: SQM queue counters, elapsed time, channel changes, resets and missing banks');
 
-const { runtimeLimits, rateAxis } = new Function('rpc', '_', source.replace('return view.extend({',
-	'return { runtimeLimits, rateAxis }; return view.extend({'))({ declare() {} }, x => x);
+const { runtimeLimits, rateAxis, bucketSummary } = new Function('rpc', '_', source.replace('return view.extend({',
+	'return { runtimeLimits, rateAxis, bucketSummary }; return view.extend({'))({ declare() {} }, x => x);
 const saved = { dl_kbps: 300000, ul_kbps: 100000, bulk_pct_idle: 95, bt_pct_idle: 70, bucket_kib: 128 };
 const live = { dl_kbps: 20000, ul_kbps: 100000, bulk_pct_idle: 98, bt_pct_idle: 85, bucket_kib: 256, wan_rx_kbps: 16306 };
 const runtime = runtimeLimits(live, saved, true, false);
@@ -72,6 +72,15 @@ for (const missing of [runtimeLimits(live, saved, true, true), runtimeLimits({},
 	assert.ok(Object.values(missing).every(v => v == null));
 assert.equal(rateAxis(runtime, { rx: [], tx: [12], cap: [17.2] }), 100);
 assert.equal(rateAxis(runtime, { rx: [101.1], tx: [], cap: [17.2] }), 102);
+const meters = { dl_bucket_kib: 64, ul_bucket_kib: 256 };
+const buckets = { ...meters, dl_egress_bucket_kib: 32, ul_egress_bucket_kib: 256 };
+assert.equal(bucketSummary(buckets, runtime.bucket, true, false),
+	'Requested bucket 256 KiB · Egress bucket ↓32 ↑256 KiB · Bulk meter bucket ↓64 ↑256 KiB');
+assert.equal(bucketSummary(meters, 256, true, false), 'Requested bucket 256 KiB · Bulk meter bucket ↓64 ↑256 KiB');
+assert.equal(bucketSummary({ dl_egress_bucket_kib: 0, ul_egress_bucket_kib: 128 }, 128, true, false),
+	'Requested bucket 128 KiB · Egress bucket ↓— ↑128 KiB');
+assert.equal(bucketSummary(buckets, null, true, true), 'Requested bucket —');
+assert.equal(bucketSummary(buckets, 128, false, false), 'Requested bucket 128 KiB');
 console.log('PASS: live SQM profile, pending changes, utilization and asymmetric chart range');
 
 const declarations = {};

@@ -2322,8 +2322,11 @@ msgstr "不限速"
 msgid "Preset"
 msgstr "预设"
 
-msgid "Bucket"
-msgstr "令牌桶"
+msgid "Requested bucket"
+msgstr "配置桶"
+
+msgid "Egress bucket"
+msgstr "出口整形桶"
 
 msgid "Download @bulk (QDMA0/1 Meter 64)"
 msgstr "下行 @bulk (QDMA0/1 桶 64)"
@@ -2658,8 +2661,8 @@ msgstr "限速器等待更新"
 msgid "Meter errors"
 msgstr "限速器错误"
 
-msgid "Bulk bucket"
-msgstr "大流实际桶容量"
+msgid "Bulk meter bucket"
+msgstr "大流计量桶"
 
 msgid "Counter isolated"
 msgstr "计数组已隔离"

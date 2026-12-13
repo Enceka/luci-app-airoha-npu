@@ -165,6 +165,18 @@ function runtimeLimits(sqm, cfg, active, pending) {
 	};
 }
 
+function bucketSummary(sqm, requested, active, pending) {
+	function pair(label, down, up) {
+		var dl = Number.isFinite(down) && down > 0 ? down : null;
+		var ul = Number.isFinite(up) && up > 0 ? up : null;
+		return dl || ul ? ' · ' + label + ' ↓' + (dl || '—') + ' ↑' + (ul || '—') + ' KiB' : '';
+	}
+	var text = _('Requested bucket') + ' ' + (requested ? requested + ' KiB' : '—');
+	if (!active || pending) return text;
+	return text + pair(_('Egress bucket'), sqm.dl_egress_bucket_kib, sqm.ul_egress_bucket_kib) +
+		pair(_('Bulk meter bucket'), sqm.dl_bucket_kib, sqm.ul_bucket_kib);
+}
+
 function rateAxis(limits, history) {
 	return Math.ceil(Math.max(10, limits.dl / 1000, limits.ul / 1000,
 		amax(history.rx), amax(history.tx), amax(history.cap)));
@@ -960,9 +972,8 @@ return view.extend({
 				' / ↑' + (limits.ul ? fmtRate(limits.ul) : '—') +
 				' · SP2+WRR6 · WRED ' + wredLabel +
 				' · ' + _('Preset') + ': ' + (presetNames[cfg.preset] || cfg.preset || _('Balanced')) +
-				' · ' + _('Bucket') + ' ' + (limits.bucket ? limits.bucket + ' KiB' : '—') +
-				(active && !pending ? ' · ' + _('Bulk bucket') + ' ↓' + fmtN(sqm.dl_bucket_kib) + ' ↑' + fmtN(sqm.ul_bucket_kib) + ' KiB' +
-					' · ' + (resp.wan_device || cfg.wan_if || 'WAN') + ' QDMA' + sqm.wan_bank + ' CH' + sqm.wan_chan : '');
+				' · ' + bucketSummary(sqm, limits.bucket, active, pending) +
+				(active && !pending ? ' · ' + (resp.wan_device || cfg.wan_if || 'WAN') + ' QDMA' + sqm.wan_bank + ' CH' + sqm.wan_chan : '');
 
 			var enCfg = Number(cfg.enabled) === 1, wredCfg = Number(cfg.wred) !== 0;
 			var demCfg = Number(cfg.auto_demote) !== 0, rttCfg = Number(cfg.rtt_probe) === 1;

@@ -2345,8 +2345,11 @@ msgstr "Sin límite"
 msgid "Preset"
 msgstr "Preajuste"
 
-msgid "Bucket"
-msgstr "Cubo"
+msgid "Requested bucket"
+msgstr "Cubeta solicitada"
+
+msgid "Egress bucket"
+msgstr "Cubeta de salida"
 
 msgid "Download @bulk (QDMA0/1 Meter 64)"
 msgstr "Bajada @bulk (Medidor QDMA0/1 64)"
@@ -2681,8 +2684,8 @@ msgstr "Actualización del medidor pendiente"
 msgid "Meter errors"
 msgstr "Errores del medidor"
 
-msgid "Bulk bucket"
-msgstr "Cubeta de tráfico masivo"
+msgid "Bulk meter bucket"
+msgstr "Cubeta del medidor de tráfico masivo"
 
 msgid "Counter isolated"
 msgstr "Contador aislado"
