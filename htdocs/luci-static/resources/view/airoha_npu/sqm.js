@@ -16,7 +16,7 @@ var callSetSqmConfig = rpc.declare({
 		'enabled', 'preset', 'ul_kbps', 'dl_kbps',
 		'bulk_pct_idle', 'bulk_pct_game', 'bt_pct_idle', 'bt_pct_game',
 		'bucket_kib', 'auto_demote', 'auto_demote_sec', 'game_hold_ms',
-		'wred', 'rtt_probe', 'rtt_target', 'rtt_thresh_ms', 'dscp_mark', 'wan_if', 'ifc_auto',
+		'wred', 'rtt_probe', 'rtt_target', 'rtt_thresh_ms', 'dscp_mark', 'wan_if', 'ifc_auto', 'preserve_ecn',
 	],
 });
 
@@ -260,7 +260,8 @@ function observerText(o, expected, pending) {
 	if (o.active && !perGroup && o.bounded) title += ' · ' + _('TCP payload rate lower bound');
 	if ((o.active || o.arming) && o.direction != null && !(o.arming && o.scheduler === 3)) title += o.direction ? ' ↓' : ' ↑';
 	if (o.scheduler && o.ready && !o.isolated) {
-		if (o.retryms) label = _('Candidate limit exceeded') + ' · ' + _('Retry interval') + ' ' + o.retryms / 1000 + ' s';
+		if (o.retryms === 500) label = _('Meter update pending');
+		else if (o.retryms) label = _('Candidate limit exceeded') + ' · ' + _('Retry interval') + ' ' + o.retryms / 1000 + ' s';
 		else if (o.arming) label = o.eligible ? _('Checking both directions') : _('Waiting for pressure or candidates');
 		label += ' · ' + _('Measured flows') + ' ' + o.measured + '/' + o.eligible +
 			' · ' + _('Waiting flows') + ' ' + o.waiting + ' · ' + _('Longest wait') + ' ' +
@@ -519,6 +520,11 @@ return view.extend({
 		var fUlMbps = E('input', { 'type': 'number', 'min': '0', 'max': '10000', 'step': '0.001', 'required': 'required' });
 		var fBucket = E('input', { 'type': 'number', 'min': '4', 'max': '1024', 'step': '1' });
 		var fWred = E('input', { 'type': 'checkbox' });
+		var fPreserveEcn = E('input', { 'type': 'checkbox' });
+		var ecnRow = E('label', { 'class': 'ns-swrow' }, [
+			E('span', {}, [ _('Preserve ECN'), E('br'),
+				E('small', {}, _('Off by default for full PPE hardware offload. Turn on to keep changing ECN marks on the software fast path for ECN-marked flows.')) ])
+		].concat(makeSwitch(fPreserveEcn)));
 		var fWanIf = E('input', { 'type': 'text', 'placeholder': _('Auto-detect') });
 		var fBulkIdle = E('input', { 'type': 'number', 'min': '10', 'max': '100' });
 		var fBulkGame = E('input', { 'type': 'number', 'min': '10', 'max': '100' });
@@ -527,7 +533,7 @@ return view.extend({
 		var fAutoDemote = E('input', { 'type': 'checkbox' });
 		var fIfcAuto = E('input', { 'type': 'checkbox' });
 		var ifcRow = E('label', { 'class': 'ns-swrow' }, [
-			E('span', {}, _('Use IFC to measure eligible wired IPv4 flows and disable age-based demotion'))
+			E('span', {}, _('Measure eligible wired IPv4 flows and Wi-Fi uploads with IFC instead of using flow age'))
 		].concat(makeSwitch(fIfcAuto)));
 		fIfcAuto.addEventListener('change', function() {
 			if (fIfcAuto.checked) fAutoDemote.checked = false;
@@ -567,6 +573,7 @@ return view.extend({
 						E('label', { 'class': 'ns-field' }, [E('span', {}, _('WAN Interface (Optional)')), fWanIf]),
 					]),
 					E('label', { 'class': 'ns-swrow' }, [E('span', {}, _('Enable Hardware WRED'))].concat(makeSwitch(fWred))),
+					ecnRow,
 				]),
 				E('details', { 'class': 'ns-det' }, [
 					E('summary', {}, _('Advanced Tuning')),
@@ -751,6 +758,7 @@ return view.extend({
 				bt_pct_idle: Number(fBtIdle.value) || 70, bt_pct_game: Number(fBtGame.value) || 25,
 				bucket_kib: Number(fBucket.value) || 128, auto_demote: fAutoDemote.checked ? 1 : 0,
 				ifc_auto: fIfcAuto.checked ? 1 : 0,
+				preserve_ecn: fPreserveEcn.checked ? 1 : 0,
 				auto_demote_sec: Number(fDemoteSec.value) || 3, game_hold_ms: Number(fGameHold.value) || 3000,
 				wred: fWred.checked ? 1 : 0, rtt_probe: fRttProbe.checked ? 1 : 0,
 				rtt_target: (fRttTarget.value || '223.5.5.5').trim(), rtt_thresh_ms: Number(fRttThresh.value) || 15,
@@ -773,6 +781,7 @@ return view.extend({
 				cur.bucket_kib !== (Number(cfg.bucket_kib) || 128) ||
 				cur.auto_demote !== (Number(cfg.auto_demote) !== 0 ? 1 : 0) ||
 				cur.ifc_auto !== (Number(cfg.ifc_auto) === 1 ? 1 : 0) ||
+				cur.preserve_ecn !== (Number(cfg.preserve_ecn) === 1 ? 1 : 0) ||
 				cur.auto_demote_sec !== (Number(cfg.auto_demote_sec) || 3) ||
 				cur.game_hold_ms !== (Number(cfg.game_hold_ms) || 3000) ||
 				cur.wred !== (Number(cfg.wred) !== 0 ? 1 : 0) ||
@@ -785,7 +794,7 @@ return view.extend({
 			dirtyTopBadge.style.display = dirty ? '' : 'none';
 		}
 
-		[fEnabled, fDlMbps, fUlMbps, fBucket, fWred, fWanIf, fBulkIdle, fBulkGame, fBtIdle, fBtGame,
+		[fEnabled, fDlMbps, fUlMbps, fBucket, fWred, fPreserveEcn, fWanIf, fBulkIdle, fBulkGame, fBtIdle, fBtGame,
 			fAutoDemote, fIfcAuto, fDemoteSec, fGameHold, fRttProbe, fRttTarget, fRttThresh].forEach(function(inp) {
 			inp.addEventListener('input', updateDirtyIndicator);
 			inp.addEventListener('change', updateDirtyIndicator);
@@ -807,6 +816,7 @@ return view.extend({
 			fBtGame.value = Number(cfg.bt_pct_game) || 25;
 			fAutoDemote.checked = Number(cfg.auto_demote) !== 0;
 			fIfcAuto.checked = Number(cfg.ifc_auto) === 1;
+			fPreserveEcn.checked = Number(cfg.preserve_ecn) === 1;
 			fDemoteSec.value = Number(cfg.auto_demote_sec) || 3;
 			fGameHold.value = Number(cfg.game_hold_ms) || 3000;
 			fRttProbe.checked = Number(cfg.rtt_probe) === 1;
@@ -875,7 +885,8 @@ return view.extend({
 				Number(c.auto_demote_sec) || 3, Number(c.game_hold_ms) || 3000,
 				Number(c.wred) ? 1 : 0, Number(c.rtt_probe) ? 1 : 0,
 				String(c.rtt_target || '223.5.5.5').trim(), Number(c.rtt_thresh_ms) || 15,
-				0, String(c.wan_if || '').trim(), Number(c.ifc_auto) === 1 ? 1 : 0
+				0, String(c.wan_if || '').trim(), Number(c.ifc_auto) === 1 ? 1 : 0,
+				Number(c.preserve_ecn) === 1 ? 1 : 0
 			).then(function(res) {
 				if (!res || !res.ok) {
 					ui.addNotification(null, E('p', {}, _('Failed to apply SQM policy: %s').format((res && res.error) || _('unknown error'))), 'danger');
@@ -926,6 +937,7 @@ return view.extend({
 			var st = resp.status || {}, sqm = st.sqm || {}, cfg = resp.config || {};
 			var ifcConfigured = Number(cfg.ifc_auto) === 1;
 			ifcRow.style.display = sqm.ifc_auto_supported || ifcConfigured ? '' : 'none';
+			ecnRow.style.display = resp.preserve_ecn != null || Number(cfg.preserve_ecn) === 1 ? '' : 'none';
 			if (!drawer.classList.contains('open') && !state.saving) fillForm(cfg);
 			else if (!state.saving) syncTopPresetButtons(cfg.preset || 'balanced');
 

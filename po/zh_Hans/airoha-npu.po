@@ -2721,8 +2721,14 @@ msgstr "重试间隔"
 msgid "Candidate overflows"
 msgstr "候选超限次数"
 
-msgid "Use IFC to measure eligible wired IPv4 flows and disable age-based demotion"
-msgstr "启用 IFC 常驻测速识别符合条件的有线 IPv4 大流，同时关闭按时长降级"
+msgid "Measure eligible wired IPv4 flows and Wi-Fi uploads with IFC instead of using flow age"
+msgstr "使用 IFC 测量符合条件的有线 IPv4 流和 Wi-Fi 上传流，不再按连接时长降级"
+
+msgid "Preserve ECN"
+msgstr "保留 ECN 标记"
+
+msgid "Off by default for full PPE hardware offload. Turn on to keep changing ECN marks on the software fast path for ECN-marked flows."
+msgstr "默认关闭，保留完整的 PPE 硬件卸载。开启后，带 ECN 标记的流走软件快速路径，保留每个数据包的动态 ECN 标记。"
 
 msgid "Rate-based demotion"
 msgstr "按实测速率降级"

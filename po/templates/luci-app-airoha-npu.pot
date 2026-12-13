@@ -2693,7 +2693,13 @@ msgstr ""
 msgid "Candidate overflows"
 msgstr ""
 
-msgid "Use IFC to measure eligible wired IPv4 flows and disable age-based demotion"
+msgid "Measure eligible wired IPv4 flows and Wi-Fi uploads with IFC instead of using flow age"
+msgstr ""
+
+msgid "Preserve ECN"
+msgstr ""
+
+msgid "Off by default for full PPE hardware offload. Turn on to keep changing ECN marks on the software fast path for ECN-marked flows."
 msgstr ""
 
 msgid "Rate-based demotion"

@@ -47,6 +47,7 @@ const retry = { ...pending, persistent: 1, retryms: 30000, overflow: 5 };
 assert.match(label(retry), /Persistent IFC scheduling.*Candidate limit exceeded.*Retry interval 30 s.*Candidate overflows 5/);
 assert.doesNotMatch(label(retry), /Waiting for pressure|Mbps|Queue|↓|↑/);
 assert.equal(label(retry, true), label(retry));
+assert.match(label({ ...retry, retryms: 500, overflow: 0 }), /Meter update pending/);
 const recovered = { ...rotating, persistent: 1, retryms: 0, overflow: 5 };
 assert.match(label(recovered), /Persistent IFC scheduling.*Queue Q1.*Queue Q3.*Candidate overflows 5/);
 assert.doesNotMatch(label(recovered), /limit exceeded|Retry interval/);

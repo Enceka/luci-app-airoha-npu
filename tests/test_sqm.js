@@ -73,3 +73,25 @@ for (const missing of [runtimeLimits(live, saved, true, true), runtimeLimits({},
 assert.equal(rateAxis(runtime, { rx: [], tx: [12], cap: [17.2] }), 100);
 assert.equal(rateAxis(runtime, { rx: [101.1], tx: [], cap: [17.2] }), 102);
 console.log('PASS: live SQM profile, pending changes, utilization and asymmetric chart range');
+
+const declarations = {};
+new Function('rpc', '_', source.split('return view.extend({')[0])({
+	declare(spec) { declarations[spec.method] = spec.params; }
+}, text => text);
+const args = source.split('callSetSqmConfig(')[1].split(').then(')[0];
+const payload = new Function('c', 'currentPreset', `return [${args}]`);
+for (const value of [undefined, 0, 1, 0]) {
+	const values = payload({ ifc_auto: 1, preserve_ecn: value });
+	const params = declarations.setSqmConfig;
+	assert.equal(values.length, params.length);
+	assert.equal(values[params.indexOf('ifc_auto')], 1);
+	assert.equal(values[params.indexOf('preserve_ecn')], value || 0);
+}
+for (const lang of ['zh_Hans', 'es']) {
+	const po = fs.readFileSync(path.join(__dirname, '../po', lang, 'airoha-npu.po'), 'utf8');
+	const strings = [...source.matchAll(/_\('([^']*ECN[^']*)'\)/g)];
+	assert.equal(strings.length, 2);
+	for (const [, key] of strings)
+		assert.ok(po.split(`msgid "${key}"\nmsgstr "`)[1]?.match(/^[^"\n]+"/));
+}
+console.log('PASS: ECN RPC defaults, round trip and Chinese/Spanish labels');

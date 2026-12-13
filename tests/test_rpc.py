@@ -118,6 +118,7 @@ esac
             ("setAuditConfig", "enabled", "Integer"),
             ("setSqmConfig", "ul_kbps", "Integer"),
             ("setSqmConfig", "ifc_auto", "Integer"),
+            ("setSqmConfig", "preserve_ecn", "Integer"),
             ("setAuditRules", "rules", "Array"),
             ("getStatus", "skip_ppe_counts", "Boolean"),
         ]:
@@ -233,6 +234,19 @@ esac
         check("invalid observer", call("getSqmStatus")["ifc_observer"], None)
         check("resolved WAN", "--wan-bank 0 --wan-chan 0" in shell("cat /tmp/sqm-args"), True)
         check("legacy IFC default", call("getSqmStatus")["config"]["ifc_auto"], 0)
+        check("ECN default", call("getSqmStatus")["config"]["preserve_ecn"], 0)
+        expect("setSqmConfig", {"preserve_ecn": 1}, ok=False, error="ECN preservation unavailable")
+        write("sys/kernel/debug/ppe/preserve_ecn", "0\n")
+        for value in (1, 0):
+            expect("setSqmConfig", {"preserve_ecn": value}, ok=True)
+            result = call("getSqmStatus")
+            check("ECN configured", result["config"]["preserve_ecn"], value)
+            check("ECN live", result["preserve_ecn"], value)
+            check("ECN debugfs", shell("cat /sys/kernel/debug/ppe/preserve_ecn"), str(value))
+            expect("setSqmConfig", {"bucket_kib": 8}, ok=True)
+            check("ECN retained", call("getSqmStatus")["preserve_ecn"], value)
+        for invalid in (-1, 2):
+            expect("setSqmConfig", {"preserve_ecn": invalid}, ok=False, error="invalid preserve_ecn")
         expect("setSqmConfig", {"ifc_auto": 1}, ok=False, error="IFC scheduling unavailable")
         control = "sys/kernel/debug/ppe/ifc_auto"
         write(control, "0\n")

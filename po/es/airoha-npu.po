@@ -2744,8 +2744,14 @@ msgstr "Intervalo de reintento"
 msgid "Candidate overflows"
 msgstr "Veces que se superó el límite de candidatos"
 
-msgid "Use IFC to measure eligible wired IPv4 flows and disable age-based demotion"
-msgstr "Medir con IFC los flujos IPv4 por cable compatibles y desactivar la degradación por duración"
+msgid "Measure eligible wired IPv4 flows and Wi-Fi uploads with IFC instead of using flow age"
+msgstr "Medir con IFC los flujos IPv4 por cable y las subidas por Wi-Fi compatibles en vez de usar la duración del flujo"
+
+msgid "Preserve ECN"
+msgstr "Conservar ECN"
+
+msgid "Off by default for full PPE hardware offload. Turn on to keep changing ECN marks on the software fast path for ECN-marked flows."
+msgstr "Desactivado de forma predeterminada para mantener la aceleración completa por hardware PPE. Al activarlo, los flujos con ECN usan la vía rápida por software para conservar las marcas de cada paquete."
 
 msgid "Rate-based demotion"
 msgstr "Degradación por tasa medida"
