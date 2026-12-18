@@ -48,6 +48,12 @@
 
 固件和软件包不内置任何规则。在 **规则库导入与管理** 中按需上传 `oaf.db`（上限 384 KiB）或 UTF-8 `custom_oaf.cfg`（上限 256 KiB）。可在线编辑文本规则、编译并下载二进制库，或清空任一文件。文件保存在路由器的 `/etc/airoha-npu-audit/`，启用审计服务时可直接热加载到 Core 6。
 
+### 8. NPU 硬件 SQM
+
+`exp/npu-sqm` 分支的 LuCI 1.4.0-r19 配合 [PonWrt 同名分支](https://github.com/Enceka/ponwrt/tree/exp/npu-sqm) 使用。dualrx10 镜像搭配 `airoha-npu-audit` 3-r34，固件负责执行整形和更新硬件队列。
+
+在 **状态 → NPU 硬件 SQM** 设置上下行带宽、自动降级和逐流策略。保存后核对生效值、队列流量及 IFC 计数。策略摘要分别显示请求的桶大小、出口桶和大流计量器桶。排查限速时按方向查看硬件实际值。SQM 和审计可分别保存，应用失败时回滚对应配置。
+
 ## 依赖
 
 - OpenWrt / PonWrt / ImmortalWrt（LuCI 24.10+）
@@ -64,7 +70,7 @@
 ### 编译进固件
 
 ```sh
-git clone https://github.com/Enceka/luci-app-airoha-npu.git package/luci-app-airoha-npu
+git clone -b exp/npu-sqm https://github.com/Enceka/luci-app-airoha-npu.git package/luci-app-airoha-npu
 make menuconfig   # LuCI -> Applications -> luci-app-airoha-npu (+ luci-i18n-airoha-npu-zh-cn)
 make package/luci-app-airoha-npu/compile V=s
 ```
